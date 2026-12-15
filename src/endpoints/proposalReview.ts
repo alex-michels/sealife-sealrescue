@@ -10,7 +10,9 @@ export const proposalReview: Endpoint = {
       return Response.json({ error: 'editor_required' }, { status: 403 })
     // Cookie-authenticated mutations must originate from this CMS. API-key callers may omit Origin.
     const origin = req.headers.get('origin')
-    if (origin && origin !== new URL(req.url!).origin)
+    // Standalone Next may construct req.url from its internal listener behind the reverse proxy.
+    // Use the configured public CMS origin exclusively when set, never a forwarded client header.
+    if (origin && origin !== new URL(req.payload.config.serverURL || req.url!).origin)
       return Response.json({ error: 'origin_forbidden' }, { status: 403 })
     const id = Number(req.routeParams?.id)
     if (!Number.isSafeInteger(id) || id <= 0)

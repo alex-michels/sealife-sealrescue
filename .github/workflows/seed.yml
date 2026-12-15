@@ -3,9 +3,6 @@ name: Seed database
 # Manually seed the database pointed to by the DATABASE_URI secret. Use this to bootstrap a fresh
 # DB (new Neon branch, prod, etc.) with the MUST-HAVE baseline records. Idempotent.
 #
-# Runs on Node 22 ON PURPOSE: `payload run` uses tsx, which doesn't yet support Node 24's module
-# loader. (The app build + runtime run on Node 24; only these tsx-based seed scripts need 22.)
-#
 # Uses secrets: DATABASE_URI (the target DB), PAYLOAD_SECRET.
 
 on:
@@ -38,20 +35,22 @@ jobs:
       - name: Confirm the target seed
         if: inputs.confirm != inputs.seed
         run: |
-          echo "::error::confirm='${{ inputs.confirm }}' не совпадает с seed='${{ inputs.seed }}' — запуск отменён."
+          echo "::error::Подтверждение не совпадает с именем сида — запуск отменён."
           exit 1
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
+          check-latest: true
           cache: npm
 
       - run: npm ci
 
       - name: Seed (${{ inputs.seed }})
-        run: npm run seed:${{ inputs.seed }}
+        run: npm run "seed:$SEED"
         env:
+          SEED: ${{ inputs.seed }}
           DATABASE_URI: ${{ secrets.DATABASE_URI }}
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}

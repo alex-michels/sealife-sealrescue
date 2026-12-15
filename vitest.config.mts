@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 
 /**
  * Два слоя Vitest (QA-10, карта уровней — docs/local-development.md § Тесты):
@@ -9,7 +8,8 @@ import tsconfigPaths from 'vite-tsconfig-paths'
  * `npm run test:unit` / `test:int` — по отдельности, `test:coverage` — оба + порог покрытия.
  */
 export default defineConfig({
-  plugins: [tsconfigPaths(), react()],
+  plugins: [react()],
+  resolve: { tsconfigPaths: true },
   test: {
     projects: [
       {

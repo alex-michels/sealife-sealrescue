@@ -46,6 +46,11 @@ const eslintConfig = [
   {
     ignores: [
       '.next/',
+      // Browser reports, cached comparison builds and coverage contain generated bundles.
+      'playwright/.cache/',
+      'playwright-report/',
+      'test-results/',
+      'coverage/',
       'src/payload-types.ts',
       'src/payload-generated-schema.ts',
       // vendored минифицированный бандл (Phaser) — не наш код, не линтится

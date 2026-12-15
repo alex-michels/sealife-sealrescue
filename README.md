@@ -18,11 +18,11 @@
 
 ## Быстрый старт
 
-Требования: Node `^18.20.2 || >=20.9.0`, доступный Postgres (локальный или облачный — Neon/Supabase в EU).
+Требования: Node 24 (от 24.22.3, `.nvmrc`), npm и Postgres с PostGIS (локальный или облачный — Neon/Supabase в EU).
 
 ```bash
 # 1. зависимости
-npm install
+npm ci
 
 # 2. окружение
 cp .env.example .env        # затем заполнить значения (см. ниже)

@@ -8,13 +8,20 @@
 - name: Install Node.js
   ansible.builtin.apt:
     name: nodejs
-    state: present
+    state: latest
     update_cache: true
 
 - name: Verify node is on the expected path for systemd
   ansible.builtin.command: /usr/bin/node --version
   register: node_version
   changed_when: false
+
+- name: Check Payload runtime requirement
+  ansible.builtin.assert:
+    that:
+      - node_version.stdout is match('^v' ~ node_major ~ '[.]')
+      - node_version.stdout[1:] is version('24.22.3', '>=')
+    fail_msg: "Check NodeSource configuration. Payload needs Node 24.22.3 or later on the 24.x line."
 
 - name: Show installed Node version
   ansible.builtin.debug:

@@ -40,11 +40,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
+          check-latest: true
           cache: npm
 
       - run: npm ci
@@ -81,13 +82,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
 
       - name: Assemble artifact (standalone + static + public)
-        run: |
-          set -e
-          rm -rf artifact && mkdir -p artifact
-          cp -r .next/standalone/. artifact/
-          mkdir -p artifact/.next
-          cp -r .next/static artifact/.next/static
-          cp -r public artifact/public
+        run: bash scripts/assemble-standalone.sh artifact
 
       - uses: actions/upload-artifact@v7
         with:

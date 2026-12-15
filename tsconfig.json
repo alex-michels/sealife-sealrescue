@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
+    "types": ["node"],
     "lib": [
       "DOM",
       "DOM.Iterable",

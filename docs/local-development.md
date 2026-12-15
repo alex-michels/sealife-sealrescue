@@ -3,18 +3,15 @@
 Краткий быстрый старт — в корневом [`README.md`](../README.md). Здесь — детали для разработки.
 
 ## Требования
-- **Node** `^18.20.2 || >=20.9.0` в `package.json engines`; `.nvmrc` пинит **24** (совпадает со сборкой/
-  рантаймом в CI/на VPS — `nvm use`/`fnm use` без аргумента даёт правильную версию для `dev`/`build`).
-  ⚠️ **Кроме сидов** — `payload run` (сиды, `tsx`) пока не поддерживает Node 24 module loader
-  (`node:crypto` ENOENT); сиды гонять на **Node 22**: `fnm use 22 && npm run seed:baseline` (см. §«Сиды»,
-  и inline-комментарий вверху `src/seed/seedBaseline.ts`).
-- **pnpm** упомянут в `package.json engines`/`pnpm.onlyBuiltDependencies` (наследие шаблона Payload), но
-  **фактический менеджер пакетов проекта — npm**: канонический lockfile — `package-lock.json`
-  (`pnpm-lock.yaml` в `.gitignore`), CI использует `npm ci`/`npm run build`. `.npmrc` содержит
-  `legacy-peer-deps=true` (влияет на `npm install`). `playwright.config.ts` `webServer` локально
-  поднимает `npm run dev` сам (уже запущенный dev-сервер переиспользуется), в CI — `npm run start`
-  против прод-сборки.
-- Доступный **Postgres**: локальный, или облачный в EU (Neon/Supabase). Адаптер — `@payloadcms/db-postgres`.
+- Для сборки, разработки и сидов используем **Node 24.22.3+ в ветке 24** (`.nvmrc`). Минимум
+  задают [требования Payload](https://payloadcms.com/docs/getting-started/installation).
+  Если 24-я ветка уже установлена, проверьте `node -v` и обновите её через менеджер версий.
+- **npm** и `package-lock.json` общие для разработки и CI. Установка из чистого checkout — `npm ci`.
+  Основные версии — Payload 3.96.0, Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.5.
+  GraphQL остаётся на 16 по требованиям Payload, TypeScript на 6 по требованиям
+  `eslint-config-next`, ESLint на 9 для совместимости с `eslint-plugin-react`.
+- **Postgres с PostGIS** (поле `rescue-centers.location` использует `geometry`).
+  Локально доступен Docker Compose, для облачной БД выбирайте регион EU/EEA.
 
 ## ENV (`.env`)
 ```
@@ -28,7 +25,7 @@ SERVER_URL=http://localhost:3000                                           # ser
 
 ## Запуск
 ```bash
-npm install
+npm ci
 cp .env.example .env     # заполнить значения
 npm run dev              # Next + Payload; схема БД синхронизируется push-режимом (dev)
 ```
@@ -153,13 +150,9 @@ npm run seed:m1         # демо статьи/новости/мемы/виды
 ```
 Данные правятся в `src/seed/` (`glossaryTerms.ts`, `m1SeedData.ts`); логика записи — `src/seed/lib.ts`
 (экспортируемые функции, QA-18), а `seedBaseline.ts`/`seedGlossary.ts`/`seedM1.ts` — тонкие
-`payload run`-обёртки. Сиды идемпотентны (upsert по slug/source) — закреплено
-`tests/int/seeds.int.spec.ts`. Запуск через `payload run` — корректное завершение через top-level
-await (иначе запись в БД не успевает; см. историю проекта).
-
-⚠️ **Сиды гонять на Node 22, не 24** (`payload run`/`tsx` пока не поддерживает Node 24 module loader —
-inline-комментарий в `seedBaseline.ts`/`seedGlossary.ts`/`seedM1.ts`): `fnm use 22 && npm run seed:baseline`.
-Сборка/dev-сервер — на Node 24 (`.nvmrc`), это разные версии для разных команд. См. также `DEPLOYMENT.md` §5.7/§9.
+обёртки. Сиды идемпотентны (upsert по slug/source), это проверяет
+`tests/int/seeds.int.spec.ts`. Команды сидов и `game:standalone` запускают `tsx` напрямую
+на той же версии Node, что и приложение, и закрывают соединения через `payload.destroy()`.
 
 ## Перед коммитом
 
@@ -307,8 +300,10 @@ npm run test:e2e      # затронутые спеки, если менял e2e
     форма пока демо — DB-ассерты придут с M2-T04, серверный контракт премодерации —
     `tests/int/user-submissions.int.spec.ts`).
 - **CI-гейт (QA-08 + QA-09 + QA-10):** `.github/workflows/test.yml`, на каждый PR и push в `main`:
-  job `test` — `lint` + `typecheck` + `test:coverage` (unit+int+пороги); job `e2e` — схема через
-  `scripts/push-dev-schema.mts` → `next build` → Playwright поднимает `next start` и гоняет весь
+  job `test` проверяет lint, актуальность `src/payload-types.ts` после `generate:types`, типы
+  и `test:coverage` (unit + int с порогами). Job `e2e` сначала создаёт схему через
+  `scripts/push-dev-schema.mts`, затем выполняет `next build` и `scripts/assemble-standalone.sh`.
+  Playwright запускает `node server.js` из `PLAYWRIGHT_STANDALONE_DIR` и гоняет весь
   e2e-набор на chromium headless shell (трейсы/отчёт — артефакты при фейле). Обе джобы — против
   ephemeral Postgres (PostGIS-образ; поле `point` требует расширение). Required check на `main`
   пока только `test`; `e2e` добавить в protection после недели стабильности.
@@ -342,19 +337,20 @@ npm run test:e2e
   `core/sim.js` + `tools/fairness-sim.mjs`).
 
 ## Docker (опционально)
-- `docker-compose.yml` — **только Postgres**-сервис (алтернатива Neon для локальной БД; в комментарии
-  файла отмечено, что требует Docker Desktop, который по умолчанию не установлен). Приложение в
-  `docker-compose.yml` НЕ описано.
-- `Dockerfile` — не задействован нигде в реальном деплое (прод собирается как `.next/standalone` +
-  systemd, см. `DEPLOYMENT.md`); это неадаптированный boilerplate из примера Next.js `with-docker`.
-  Не полагаться на него как на актуальный деплой-путь.
+- `docker compose up -d` поднимает PostgreSQL 18 с PostGIS 3.7 на `127.0.0.1:5432`.
+  [Образ PostgreSQL 18](https://github.com/postgis/docker-postgis) использует точку
+  монтирования `/var/lib/postgresql`. Для новой базы выделен отдельный том `pgdata18`.
+  Если использовали прежний Compose, **до пересоздания контейнера** сделайте `pg_dump`
+  нужной базы и проверьте восстановление. Старый том `pgdata` и анонимные тома
+  автоматически не переносятся. Не удаляйте их до проверки данных.
+- `Dockerfile` — пример для Next standalone. CI собирает приложение непосредственно на runner,
+  деплой на VPS использует systemd. См. [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Стиль кода
 - TypeScript **strict**, без `any`; внешний/агентный ввод валидировать (Zod).
 - ESLint + Prettier (`.prettierrc.json`, `eslint.config.mjs`) настроены и рабочие.
-  ⚠️ **Pre-commit хука (husky/lint-staged) сейчас фактически НЕТ** — `.git/hooks/` без активных хуков,
-  `package.json` без `prepare`/`husky`; lint/typecheck не проверяются автоматически ни локально при
-  коммите, ни в CI (см. Roadmap **M0-T07**). Запускать `npm run lint` вручную до коммита.
+  Pre-commit hook локально не установлен. Запускайте `npm run lint` до коммита.
+  CI проверяет lint, типы и тесты на каждом PR (M0-T07).
 - В компонентах — только **semantic-токены** (не raw `--baltic`); см. [DESIGN_BRIEF.md](DESIGN_BRIEF.md).
 - Conventional commits, маленькие PR; ветка/коммит со ссылкой на ID задачи из [Roadmap.md](Roadmap.md);
   после выполнения — `[ ]`→`[x]` в Roadmap.

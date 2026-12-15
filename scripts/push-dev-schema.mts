@@ -9,8 +9,7 @@ import config from '../src/payload.config.js'
  * страницы live-запросами к Payload И не делает push — на пустом ephemeral Postgres сборка
  * упала бы. Боот Payload вне production включает push и готовит схему ДО `npm run build`.
  *
- * Запуск: `npx tsx scripts/push-dev-schema.mts` (tsx, НЕ `payload run` — тот сломан на Node 24,
- * см. docs/DEPLOYMENT.md §9). Идемпотентно: на актуальной схеме push — no-op.
+ * Запуск: `npx tsx scripts/push-dev-schema.mts`. Идемпотентно: на актуальной схеме push — no-op.
  */
 const payload = await getPayload({ config })
 await payload.db.destroy?.()
