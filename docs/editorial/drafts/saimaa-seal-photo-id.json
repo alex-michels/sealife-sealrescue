@@ -1,0 +1,50 @@
+{
+  "slug": "saimaa-seal-photo-id",
+  "topics": ["science", "conservation"],
+  "title": {
+    "en": "Is this the same Saimaa seal as last spring?",
+    "ru": "Та же нерпа, что прошлой весной?"
+  },
+  "summary": {
+    "en": "Matching rings on a seal’s coat can turn a pile of photographs into a record of return visits.",
+    "ru": "Если сопоставить узоры на боках сайменских нерп, в ворохе фотографий можно заметить тех, кто вернулся через год."
+  },
+  "paragraphs": [
+    {
+      "en": "Think of two photographs taken a year apart on Lake Saimaa. The seals in both pictures have pale rings on their flanks. Compare the arrangement of the rings on the same side of each animal. The pattern is individual and survives the annual change of coat.",
+      "ru": "Представьте два снимка с озера Сайма, сделанных с разницей в год. На обоих у нерп на боках светлые кольца. Сравните их расположение на одном и том же боку у каждого зверя. Узор у каждой нерпы свой, он сохраняется и после ежегодной линьки.",
+      "sourceIds": ["cameras"]
+    },
+    {
+      "en": "Now suppose one photograph shows only the left flank and the other only the right. Counting two animals could count the same seal twice. In one study researchers used right-side photographs for their analysis to avoid just that trap.",
+      "ru": "А если на первом снимке виден только левый бок, а на втором только правый? Записав двух животных, легко посчитать одну нерпу дважды. Чтобы этого избежать, в одном исследовании для анализа отобрали фотографии правого бока.",
+      "sourceIds": ["cameras"]
+    },
+    {
+      "en": "Between 2010 and 2014, camera traps and other cameras produced about 220,000 seal images for the team. From that enormous album the researchers identified 164 individual seals. Some returned to the cameras in later years.",
+      "ru": "С 2010 по 2014 год с помощью фотоловушек и обычных камер команда собрала около 220 тысяч снимков нерп. В этом огромном альбоме исследователи различили 164 особи. Некоторых из них камеры встречали снова в следующие годы.",
+      "sourceIds": ["cameras"]
+    },
+    {
+      "en": "That repeat appearance is valuable. Once a seal is known by its rings, a new photograph counts as another encounter with a known animal. Comparing repeat visitors with newcomers helps researchers estimate how many seals they may have missed altogether.",
+      "ru": "Такие повторы особенно ценны. Когда нерпу уже знают по узору колец, новый снимок становится записью об очередной встрече. Сопоставляя число старых знакомых и новичков, исследователи могут оценить, сколько нерп вообще не попало в кадр.",
+      "sourceIds": ["cameras", "estimate"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "cameras",
+      "title": "Koivuniemi et al. · Camera traps for Saimaa ringed seals, Endangered Species Research (2016), fig. 2",
+      "url": "https://www.int-res.com/articles/esr2016/30/n030p029.pdf#page=1",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "estimate",
+      "title": "Koivuniemi et al. · Photo identification and mark–recapture estimates on Lake Saimaa (2019)",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0214269",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

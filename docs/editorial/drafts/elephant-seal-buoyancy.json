@@ -1,0 +1,57 @@
+{
+  "slug": "elephant-seal-buoyancy",
+  "topics": ["science", "biology"],
+  "title": {
+    "en": "Can a dive tell you how much fat a seal has gained?",
+    "ru": "Как по нырку понять, что тюлень нагулял жир?"
+  },
+  "summary": {
+    "en": "Look for a pause in the swimming. A slow drift can reveal a change in a northern elephant seal’s energy reserves.",
+    "ru": "Посмотрим, что происходит, когда северный морской слон перестаёт грести. По медленному дрейфу можно судить о запасах энергии."
+  },
+  "paragraphs": [
+    {
+      "en": "A recorder on a northern elephant seal keeps a log of depth against time. In some dives, after the steep descent, the line changes slope. For a while the seal drifts passively through the water. That quiet stretch is especially interesting to a biologist.",
+      "ru": "Прибор на северном морском слоне записывает, как со временем меняется глубина. На графике некоторых погружений после крутого спуска линия меняет наклон. Какое-то время тюлень пассивно дрейфует в толще воды. Вот этот спокойный отрезок особенно интересен биологу.",
+      "sourceIds": ["tracking"]
+    },
+    {
+      "en": "The layer of blubber under a seal’s skin stores energy. As the proportion of fat in its body changes, so does its buoyancy. A lean animal may sink during a drift. With more fat on board it may sink more slowly, or even rise.",
+      "ru": "Подкожный жир тюленя служит запасом энергии. Вместе с долей жира в теле меняется и плавучесть. Похудевший зверь во время дрейфа может опускаться глубже. Набрав жиру, он может погружаться медленнее или даже начать всплывать.",
+      "sourceIds": ["anatomy", "experiments"]
+    },
+    {
+      "en": "Researchers following female northern elephant seals on feeding trips have recorded that very switch. Early in the journey the animals sank as they drifted. Later, as they built up their reserves, the direction reversed.",
+      "ru": "Именно такую перемену зафиксировали у самок северного морского слона во время походов за кормом. В начале путешествия при дрейфе они опускались глубже. Позже, когда самки пополнили запасы, направление сменилось.",
+      "sourceIds": ["tracking", "experiments"]
+    },
+    {
+      "en": "Try reading a dive graph with depth increasing down the page. A gently rising drift segment means the animal is getting shallower. Compare many such segments over a trip and you can follow changes in body condition between visits to land.",
+      "ru": "Попробуйте прочитать график, на котором глубина увеличивается сверху вниз. Если участок дрейфа плавно идёт вверх, зверь приближается к поверхности. Сравнив много таких отрезков за весь поход, можно проследить, как менялась упитанность тюленя между выходами на берег.",
+      "sourceIds": ["tracking", "anatomy"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "tracking",
+      "title": "UC Santa Cruz · Dive records and buoyancy during northern elephant seal migration (2021)",
+      "url": "https://news.ucsc.edu/2021/03/elephant-seal-migration/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "anatomy",
+      "title": "UC Santa Cruz · Phocid integument and blubber",
+      "url": "https://mmapl.ucsc.edu/phocid-normal-anatomy/phocic-integumentary-system",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "experiments",
+      "title": "Effects of buoyancy on the diving behavior of northern elephant seals (1998)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9679097/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

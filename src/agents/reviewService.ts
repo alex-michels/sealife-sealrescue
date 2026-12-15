@@ -1,3 +1,5 @@
+import { isPack } from './editorialPack'
+import { createPackDraft, validatePack } from './editorialReview'
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from 'payload'
 import { APPLY_PROPOSAL, REVIEW_PROPOSAL } from '@/hooks/proposalLifecycle'
@@ -25,8 +27,7 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
   req.locale = 'en'
   try {
     const db = payload.db.sessions?.[transactionID]?.db as
-      | Pick<PostgresAdapter['drizzle'], 'execute'>
-      | undefined
+      Pick<PostgresAdapter['drizzle'], 'execute'> | undefined
     if (!db) throw new ReviewError('transactions_required', 503)
     await db.execute(sql`SELECT id FROM agent_proposals WHERE id = ${id} FOR UPDATE`)
     const doc = await payload.findByID({
@@ -66,7 +67,10 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
     if (action.action !== 'apply') {
       if (action.action === 'approve' || action.action === 'reject') {
         if (doc.status !== 'pending') throw new ReviewError('pending_proposal_required')
-        if (action.action === 'approve') storedResearcherProposal(doc)
+        if (action.action === 'approve') {
+          if (isPack(doc)) await validatePack(req, doc)
+          else storedResearcherProposal(doc)
+        }
       }
       const result = await payload.update({
         ...common,
@@ -89,36 +93,42 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
       return { status: result.status, targetId: result.targetId }
     }
     if (doc.status !== 'approved') throw new ReviewError('approved_proposal_required')
-    const proposal = storedResearcherProposal(doc)
-    let target = null
-    if (proposal.targetId !== null) {
-      const targetId = Number(proposal.targetId)
-      if (!Number.isSafeInteger(targetId) || targetId <= 0)
-        throw new ReviewError('invalid_target', 422)
-      // Also blocks version inserts via the parent FK while the current draft is compared and written.
-      await db.execute(sql`SELECT id FROM rescue_centers WHERE id = ${targetId} FOR UPDATE`)
-      target = await payload.findByID({
-        ...common,
-        collection: 'rescue-centers',
-        id: targetId,
-        draft: true,
-      })
+    let draftId: number
+    if (isPack(doc)) {
+      draftId = await createPackDraft(req, doc)
+    } else {
+      const proposal = storedResearcherProposal(doc)
+      let target = null
+      if (proposal.targetId !== null) {
+        const targetId = Number(proposal.targetId)
+        if (!Number.isSafeInteger(targetId) || targetId <= 0)
+          throw new ReviewError('invalid_target', 422)
+        // Also blocks version inserts via the parent FK while the current draft is compared and written.
+        await db.execute(sql`SELECT id FROM rescue_centers WHERE id = ${targetId} FOR UPDATE`)
+        target = await payload.findByID({
+          ...common,
+          collection: 'rescue-centers',
+          id: targetId,
+          draft: true,
+        })
+      }
+      const data = centerDraftData(proposal, target)
+      const draft = target
+        ? await payload.update({
+            ...common,
+            collection: 'rescue-centers',
+            id: target.id,
+            draft: true,
+            data,
+          })
+        : await payload.create({
+            ...common,
+            collection: 'rescue-centers',
+            draft: true,
+            data: data as RequiredDataFromCollectionSlug<'rescue-centers'>,
+          })
+      draftId = draft.id
     }
-    const data = centerDraftData(proposal, target)
-    const draft = target
-      ? await payload.update({
-          ...common,
-          collection: 'rescue-centers',
-          id: target.id,
-          draft: true,
-          data,
-        })
-      : await payload.create({
-          ...common,
-          collection: 'rescue-centers',
-          draft: true,
-          data: data as RequiredDataFromCollectionSlug<'rescue-centers'>,
-        })
     await payload.update({
       ...common,
       collection: 'agent-proposals',
@@ -126,13 +136,13 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
       context: { ...req.context, [APPLY_PROPOSAL]: true },
       data: {
         status: 'applied',
-        targetId: String(draft.id),
+        targetId: String(draftId),
         reviewerNotes: action.notes,
-        evidence: { ...reviewedEvidence, appliedTargetId: draft.id },
+        evidence: { ...reviewedEvidence, appliedTargetId: draftId },
       },
     })
     await payload.db.commitTransaction(transactionID)
-    return { status: 'applied', targetId: draft.id }
+    return { status: 'applied', targetId: draftId }
   } catch (error) {
     await payload.db.rollbackTransaction(transactionID)
     if (error instanceof ReviewError) throw error

@@ -1,0 +1,50 @@
+{
+  "slug": "hawaiian-monk-seal-electric-rocks",
+  "topics": ["science", "behavior"],
+  "title": {
+    "en": "Who turned over the rocks on a Hawaiian reef?",
+    "ru": "Кто перевернул камни на гавайском рифе?"
+  },
+  "summary": {
+    "en": "To study monk seals looking for a meal, scientists gave some artificial rocks a memory.",
+    "ru": "Чтобы узнать, как гавайские тюлени-монахи ищут еду, исследователи снабдили искусственные камни памятью."
+  },
+  "paragraphs": [
+    {
+      "en": "A rock lying coral-side down is a curious sight. In one survey, divers found 38 per cent of the larger stones they examined had flipped over, leaving the face covered in living coral and algae underneath. Who had been rearranging the seabed?",
+      "ru": "Камень лежит кораллами вниз. Странно, правда? На обследованных участках водолазы нашли в таком положении 38 процентов крупных камней. Сторона, заросшая живыми кораллами и водорослями, оказалась снизу. Кто устроил перестановку на морском дне?",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "Cameras riding on Hawaiian monk seals offered a suspect. The seals visited patches of loose rock and tipped stones over to reach prey hiding below. A camera could show what one seal did. The researchers wanted a much longer watch.",
+      "ru": "Камеры на гавайских тюленях-монахах подсказали, где искать ответ. Тюлени приплывали к россыпям камней и переворачивали их, чтобы добраться до спрятавшейся добычи. Камера показывала действия одного тюленя. А как наблюдать за самими камнями подолгу?",
+      "sourceIds": ["paper", "data"]
+    },
+    {
+      "en": "Enter the electric rocks. Inside each artificial stone was a device that recorded when it moved. The records showed quick runs of activity from rock to rock and more movement near places where the seals came out to rest.",
+      "ru": "Так появились «электрические камни». Внутри каждого искусственного камня стоял прибор, который записывал время движения. По записям было видно, как камни переворачивались один за другим с короткими промежутками. Ближе к залёжкам тюленей камни двигались чаще.",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "Both patterns fit the video. The recorders could tell the team exactly when a stone moved. Naming the visitor still took detective work, since a timestamp alone can’t identify a seal or tell us whether it found lunch.",
+      "ru": "Картина совпала с тем, что учёные видели на видео. Приборы точно засекали время движения камня. А вот личность гостя приходилось устанавливать по косвенным уликам. По одной отметке времени не узнаешь, кто перевернул камень и достался ли ему обед.",
+      "sourceIds": ["paper", "data"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "paper",
+      "title": "Parrish et al. · Hawaiian monk seals and electric rocks, Endangered Species Research (2023)",
+      "url": "https://repository.library.noaa.gov/view/noaa/58463",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "data",
+      "title": "NOAA Pacific Islands Fisheries Science Center · Event logger data and limits of attribution",
+      "url": "https://www.fisheries.noaa.gov/inport/item/70346",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    }
+  ]
+}

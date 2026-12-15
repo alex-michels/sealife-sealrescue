@@ -88,7 +88,7 @@ test('editor reviews, edits, approves and applies a proposal without publishing'
     await page.getByRole('combobox', { name: 'Queue status' }).selectOption('approved')
     await expect(card).toBeVisible()
     await card.getByRole('button', { name: 'Apply as draft' }).click()
-    await expect(card.getByRole('link', { name: 'Open centre draft' })).toHaveAttribute(
+    await expect(card.getByRole('link', { name: 'Open draft' })).toHaveAttribute(
       'href',
       `/admin/collections/rescue-centers/${centre.id}`,
     )

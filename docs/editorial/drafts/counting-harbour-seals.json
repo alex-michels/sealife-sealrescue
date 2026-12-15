@@ -1,0 +1,50 @@
+{
+  "slug": "counting-harbour-seals",
+  "topics": ["science", "conservation"],
+  "title": {
+    "en": "How can 19,978 seals become an estimate of 27,750?",
+    "ru": "Как из 19 978 тюленей получается оценка в 27 750?"
+  },
+  "summary": {
+    "en": "Follow a Scottish harbour seal survey from the helicopter window to the population estimate.",
+    "ru": "Пройдём путь от снимка обыкновенных тюленей с вертолёта до оценки их численности у берегов Шотландии."
+  },
+  "paragraphs": [
+    {
+      "en": "An excellent time to count harbour seals in Scotland is low tide during the August moult. More animals are ashore then, and their numbers on land tend to vary less. On a rocky coast the next challenge is spotting them among the seaweed.",
+      "ru": "В Шотландии обыкновенных тюленей удобно считать в отлив во время августовской линьки. В эти дни на берег выходит больше зверей и их число на суше меньше колеблется. На каменистом побережье остаётся разглядеть тюленей среди водорослей.",
+      "sourceIds": ["report", "survey"]
+    },
+    {
+      "en": "From a helicopter a thermal camera picks up warm bodies against cooler rocks. The survey team takes detailed photographs of the animals it detects. The pictures help sort out who’s who, since grey seals use these shores too.",
+      "ru": "Тепловизор на вертолёте улавливает тепло тел на фоне прохладных камней. Каждую обнаруженную группу учёные подробно фотографируют. По снимкам можно разобраться, кто есть кто, ведь на эти берега выходят и серые тюлени.",
+      "sourceIds": ["report"]
+    },
+    {
+      "en": "Scotland’s surveys across 2021–2025 counted 19,978 harbour seals. Some animals would have been at sea during the counts. Tracking data helped researchers estimate how likely a seal was to be ashore when the survey came by.",
+      "ru": "В ходе учётов 2021–2025 годов в Шотландии насчитали 19 978 обыкновенных тюленей. Часть животных во время подсчётов оставалась в море. По данным наблюдений за мечеными тюленями учёные оценили вероятность того, что зверь на момент съёмки окажется на берегу.",
+      "sourceIds": ["report"]
+    },
+    {
+      "en": "Allowing for the missing swimmers gave an estimate of about 27,750 animals. Keep the range beside the headline figure. The report gives a 95 per cent confidence interval from 22,700 to 37,000, a reminder of how much room there is for uncertainty even with a precise count.",
+      "ru": "С поправкой на тех, кто был в море, получилось около 27 750 животных. К этой цифре стоит приписать и границы оценки. В отчёте приведён 95-процентный доверительный интервал от 22 700 до 37 000. Даже при подсчёте до последнего тюленя на снимке в общей оценке остаётся ощутимая неопределённость.",
+      "sourceIds": ["report"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "report",
+      "title": "NatureScot · Research Report 1421, Scotland aerial seal surveys 2021–2025, summary and methods",
+      "url": "https://www.nature.scot/doc/naturescot-research-report-1421-aerial-surveys-seals-scotland-during-harbour-seal-moult-2021-2025",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "survey",
+      "title": "Sea Mammal Research Unit · SCOS 2024, UK harbour seal survey protocol",
+      "url": "https://www.smru.st-andrews.ac.uk/files/2025/05/SCOS-2024.pdf#page=14",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

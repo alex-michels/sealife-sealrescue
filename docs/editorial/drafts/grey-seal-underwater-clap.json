@@ -1,0 +1,50 @@
+{
+  "slug": "grey-seal-underwater-clap",
+  "topics": ["behavior", "science"],
+  "title": {
+    "en": "Who clapped underwater near the Farne Islands?",
+    "ru": "Кто хлопнул под водой у Фарнских островов?"
+  },
+  "summary": {
+    "en": "A sharp sound on a recording gained a visible source when a diver caught a grey seal in the act.",
+    "ru": "Резкий стук уже встречался на подводных записях. Установить источник звука помогло видео с серым тюленем."
+  },
+  "paragraphs": [
+    {
+      "en": "An underwater microphone picks up a short, sharp knock in the company of grey seals. Is somebody calling? Researchers listening to earlier recordings had classified similar knocks as vocal sounds. Then a diver brought back a picture to go with the sound.",
+      "ru": "Подводный микрофон улавливает резкий короткий стук среди серых тюленей. Кто-то подал голос? На старых записях исследователи относили похожие звуки к голосовым сигналам. А потом водолаз принёс запись, где к звуку прилагалась и картинка.",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "In October 2017 Ben Burville filmed a male near the Farne Islands off north-east England. At 21 seconds into the footage the seal brings his front flippers together under his chest. The clap lasts less than a tenth of a second.",
+      "ru": "В октябре 2017 года Бен Бёрвилл снял самца у Фарнских островов на северо-востоке Англии. На 21-й секунде записи тюлень с силой сводит передние ласты под грудью. Хлопок длится меньше десятой доли секунды.",
+      "sourceIds": ["paper", "monash"]
+    },
+    {
+      "en": "Keep watching. Another male crosses his path and the first seal claps again. Later a female swims into view. Two more claps follow in quick succession. The researchers counted seven from the male on camera.",
+      "ru": "Смотрим дальше. Наперерез плывёт второй самец, и первый снова хлопает ластами. Чуть позже в кадре появляется самка. Вслед за этим раздаются два быстрых хлопка подряд. Всего у главного героя насчитали семь хлопков.",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "What was he saying? The team suggested that males might warn rivals or attract mates. The film answers the question of how one seal made those sounds. A translation of each clap will have to wait.",
+      "ru": "Что он хотел сказать? Авторы предположили, что такими сигналами самцы могут предупреждать соперников или привлекать самок. На видео хорошо видно, как именно тюлень издавал эти звуки. А с переводом каждого хлопка придётся повременить.",
+      "sourceIds": ["paper", "monash"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "paper",
+      "title": "Hocking et al. · Percussive underwater signaling in wild gray seals, Marine Mammal Science (2020)",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1111/mms.12666",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "monash",
+      "title": "Monash University · Grey seal clapping footage and interpretation",
+      "url": "https://www.monash.edu/science/news-events/news/2020/grey-seals-discovered-clapping-underwater-to-communicate",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    }
+  ]
+}

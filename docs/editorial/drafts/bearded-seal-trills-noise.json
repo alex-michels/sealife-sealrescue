@@ -1,0 +1,57 @@
+{
+  "slug": "bearded-seal-trills-noise",
+  "topics": ["conservation", "science"],
+  "title": {
+    "en": "Can a bearded seal keep singing louder?",
+    "ru": "Может ли морской заяц петь всё громче?"
+  },
+  "summary": {
+    "en": "A male’s trill can last minutes. Recordings from Alaska reveal what happens when the background swells.",
+    "ru": "Трель самца может длиться несколько минут. По записям у берегов Аляски проследим, как меняется его голос, когда вокруг становится шумнее."
+  },
+  "paragraphs": [
+    {
+      "en": "The bearded seal owes its English name to a magnificent spray of pale whiskers. Its underwater voice deserves a moment too. Alongside moans and groans, a male can produce a long trill. Some trills last up to three minutes.",
+      "ru": "У морского зайца великолепные светлые усы. Именно за них этот тюлень получил английское имя bearded seal, «бородатый тюлень». Подводный голос тоже заслуживает внимания. Кроме протяжных стонов и ворчания самец может выдать трель длиной до трёх минут.",
+      "sourceIds": ["noaa", "cornell"]
+    },
+    {
+      "en": "Males call during courtship and to defend territories. What happens when the water gets noisy? A research team listened to thousands of calls recorded over two years in Arctic Alaska and compared their strength with the surrounding noise.",
+      "ru": "Самцы подают голос во время ухаживания и при защите территории. Что происходит, когда под водой становится шумно? Исследователи прослушали тысячи криков, записанных за два года у арктического побережья Аляски, и сопоставили их силу с уровнем фонового шума.",
+      "sourceIds": ["noaa", "study", "cornell"]
+    },
+    {
+      "en": "At first, louder surroundings went with louder calls. Then the pattern flattened out. Beyond a certain noise level the estimated strength of the calls stopped rising, even as the background grew louder.",
+      "ru": "Поначалу чем шумнее было вокруг, тем громче звучали тюлени. А потом кривая вышла на плато. По расчётам учёных, после определённого порога сила криков перестала расти, хотя фон становился всё громче.",
+      "sourceIds": ["study", "cornell"]
+    },
+    {
+      "en": "Think of the seal listening at the other end. Once the singer stops turning up the volume, extra noise can bury more of the trill. The recordings leave open whether the males had reached a physical limit or simply stopped increasing their effort.",
+      "ru": "А теперь представьте тюленя, который слушает. Если певец перестал прибавлять громкость, нарастающий шум может заглушить часть трели. Почему самцы останавливаются на этом уровне? По записям трудно понять, достигли ли они физического предела или просто перестали стараться перекричать шум.",
+      "sourceIds": ["study", "cornell"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "noaa",
+      "title": "NOAA Fisheries · Bearded seal, behaviour and diet",
+      "url": "https://www.fisheries.noaa.gov/species/bearded-seal/science",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "study",
+      "title": "Fournet et al. · Limits of noise compensation in bearded seals, Proceedings B (2021)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7934916/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "cornell",
+      "title": "Cornell Chronicle · Alaskan recordings and audio sample",
+      "url": "https://news.cornell.edu/stories/2021/02/bearded-seals-are-loud-not-loud-enough",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    }
+  ]
+}
