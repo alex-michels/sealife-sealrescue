@@ -8,6 +8,7 @@ import { ReviewError } from '@/agents/proposalReview'
 const request = (overrides: Record<string, unknown> = {}) =>
   ({
     user: { role: 'editor' },
+    payload: { config: { serverURL: '' } },
     routeParams: { id: '1' },
     url: 'https://cms.example/api/agent-proposals/1/review',
     headers: new Headers({ Origin: 'https://cms.example' }),
@@ -23,6 +24,23 @@ it.each(['agent', 'translator', 'viewer', null])(
     expect(text).not.toHaveBeenCalled()
   },
 )
+it('uses only the public CMS origin behind the standalone listener', async () => {
+  const proxied = {
+    payload: { config: { serverURL: 'https://cms.example/' } },
+    url: 'http://127.0.0.1:3000/api/agent-proposals/1/review',
+  }
+  mocks.review.mockResolvedValueOnce({ status: 'pending' })
+  expect((await proposalReview.handler(request(proxied))).status).toBe(200)
+
+  const text = vi.fn()
+  for (const origin of ['http://127.0.0.1:3000', 'https://other.example', 'https://cms.example:8443']) {
+    const headers = new Headers({ Origin: origin, 'X-Forwarded-Host': new URL(origin).host })
+    const response = await proposalReview.handler(request({ ...proxied, headers, text }))
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'origin_forbidden' })
+  }
+  expect(text).not.toHaveBeenCalled()
+})
 it('rejects cross-origin requests, malformed IDs and oversized/invalid bodies', async () => {
   expect(
     (

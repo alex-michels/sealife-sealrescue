@@ -121,10 +121,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          key: playwright-shell-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
-      - name: Install Playwright chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium headless shell
+        run: npx playwright install --with-deps --only-shell chromium
 
       # Ubuntu restricts unprivileged namespaces for unregistered browser binaries.
       # Permit only this ephemeral runner's Playwright headless shell to use its OS sandbox.
