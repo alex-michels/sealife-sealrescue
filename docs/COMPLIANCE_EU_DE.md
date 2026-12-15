@@ -59,6 +59,10 @@
 ## 3. Cookies / consent (§ 25 TDDDG)
 
 * **Активный opt-in** до любого не-необходимого хранения/чтения на устройстве (cookies, localStorage, tracking-ID). Opt-out / «продолжение серфинга» = недостаточно (EuGH «Planet49»).
+* **[Реакции SeaLife](reactions.md)** работают без хранения на устройстве. Для отметок между визитами
+  предусмотрен отдельный opt-in. Выбор записывается в `sl-reaction-consent` на срок до 30 дней.
+  Отзыв под материалом или в настройках cookie очищает `sl-reaction-memory` при доступном
+  хранилище. Отзыв не меняет общие счётчики. Подробности добавлены на страницы Privacy RU/EN/DE.
 * Первый слой — **равноценная «Reject all»**; без преднастроенных галочек и dark patterns; **отзыв так же прост, как согласие**; настройки cookies — из footer. CMP логирует согласия revisionssicher.
 * **Хранение consent:** только как strictly-necessary consent-storage (consent-cookie/CMP), НЕ как часть аналитики/персонализации. **Выбор языка** — хранить только после явного выбора пользователя и задокументировать.
 * **Аналитика:** Plausible/Umami в режиме **no-cookie, no-localStorage, no-fingerprinting, IP-анонимизация, без cross-site**, задокументировано в Privacy. Self-host сам по себе НЕ делает аналитику законной без consent — решает фактическая конфигурация. НЕ Google Analytics.

@@ -48,7 +48,7 @@ const getDoc = cache(async function getDoc(locale: Locale, slug: string) {
     limit: 1,
     depth: 1,
   })
-  return docs[0] ?? null
+  return { doc: docs[0] ?? null, preview }
 })
 
 /** В каких локалях документ реально существует — для честного hreflang (CR-01). */
@@ -69,7 +69,7 @@ export async function generateMetadata({
   const { site, locale, slug } = await params
   if (!isSite(site) || !isLocale(locale) || site !== contentSite) return {}
 
-  const doc = await getDoc(locale, slug)
+  const { doc } = await getDoc(locale, slug)
   if (!doc) return {}
 
   const title = doc.seo?.metaTitle || doc.title
@@ -97,7 +97,7 @@ export default async function ContentPage({
   // самоканонизировался на двух доменах.
   if (!isSite(site) || !isLocale(locale) || site !== contentSite) notFound()
 
-  const doc = await getDoc(locale, slug)
+  const { doc, preview } = await getDoc(locale, slug)
   if (!doc) notFound()
 
   return (
@@ -115,7 +115,7 @@ export default async function ContentPage({
           isNews: doc.type === 'news',
         })}
       />
-      <ContentDetail doc={doc} locale={locale} />
+      <ContentDetail doc={doc} locale={locale} preview={preview} />
     </>
   )
 }
