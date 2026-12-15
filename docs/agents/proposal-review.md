@@ -11,15 +11,22 @@ JSON editor, retaining the same supported fields and original `from` values. Edi
 proposal to pending and require fresh approval. Review events retain actor ID, time, notes and
 the reviewed diff inside proposal evidence. The original CMS record remains accessible.
 
-Researcher v1 proposals require retained snapshots. A separate [editorial pack](../editorial/review.md)
+Researcher v1 **directory** proposals require retained snapshots. A separate [editorial pack](../editorial/review.md)
 path accepts only exact matches from the release manifest. It verifies source IDs and URLs, permits
 new bilingual drafts only, and disables free-form edits in the queue. No source automatically receives
 trusted status. Other unstructured entries remain readable and rejectable.
 
+[Centre news signals](researcher-news.md) keep one short English quotation and the digest of
+the original snapshot. Open the source and verify the event before approving. The queue offers
+no JSON editor for these signals. Both approval and application validate the centre, source,
+freshness, quotation and proposed values. Applying creates an EN-only `content` news draft with
+a centre link. The centre itself stays unchanged. A stored hash cannot authenticate a client or
+replace reading the original report.
+
 ## Applying
 
-**Apply as draft** is available after approval. The server revalidates the stored proposal, locks
-its row, reads the centre's latest draft and compares every `from` value. A mismatch returns
+**Apply as draft** is available after approval. The server locks and revalidates the stored proposal.
+For directory updates it reads the centre's latest draft and compares every `from` value. A mismatch returns
 `target_changed` and changes nothing. Edits to unrelated fields are preserved. Generated social-link
 row IDs are excluded from semantic comparison; malformed before-values are never treated as empty lists.
 A stale review form returns `proposal_changed`.

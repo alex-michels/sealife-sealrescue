@@ -1,5 +1,6 @@
 # Документация — sealife-sealrescue
 
+- Researcher — [проверка центров](agents/researcher-verification.md), [новости](agents/researcher-news.md), [бюджет и cron](agents/researcher-budget.md)
 - [Инструкция и квест в CMS](rescue-guidance.md) и [проверка рекомендаций](rescue-guidance-sources.md)
 - [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
 - [Форма обращений и Turnstile](reporting.md)

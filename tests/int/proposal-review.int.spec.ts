@@ -49,14 +49,14 @@ afterAll(async () => {
   await payload.db.destroy?.()
 }, 120_000)
 
-async function fixture(newCentre = false) {
+async function fixture(newCentre = false, live = false) {
   const slug = `review-${randomUUID()}`
   const target = newCentre
     ? null
     : await payload.create({
         collection: 'rescue-centers',
         data: {
-          name: 'Review test centre',
+          name: live ? 'Seal Rescue Ireland' : 'Review test centre',
           slug,
           country: 'Test',
           address: null,
@@ -79,6 +79,7 @@ async function fixture(newCentre = false) {
   const prepared = prepareResearcherProposal(
     {
       ...example,
+      confidence: live ? 0.9 : example.confidence,
       proposalType: newCentre ? 'new_center' : 'center_update',
       targetId: target ? String(target.id) : null,
       diff: fields,
@@ -93,7 +94,14 @@ async function fixture(newCentre = false) {
   )!
   const doc = await payload.create({
     collection: 'agent-proposals',
-    data: { ...prepared, evidence: { ...(prepared.evidence as object), snapshots } },
+    data: {
+      ...prepared,
+      evidence: {
+        ...(prepared.evidence as object),
+        snapshots,
+        ...(live ? { kind: 'researcher-center' } : {}),
+      },
+    },
   })
   proposals.push(doc.id)
   return { doc, target }
@@ -112,6 +120,23 @@ async function approve(doc: AgentProposal) {
   return current(doc.id)
 }
 
+it('M2-T08 rechecks live contacts against the locked official source before writing a draft', async () => {
+  const { doc } = await fixture(false, true)
+  const approved = await approve(doc)
+  await payload.update({ collection: 'sources', id: sourceID, data: { trustLevel: 0.4 } })
+  try {
+    await expect(act(approved, 'apply')).rejects.toThrow('target_changed')
+    expect((await current(doc.id)).status).toBe('approved')
+  } finally {
+    await payload.update({ collection: 'sources', id: sourceID, data: { trustLevel: 0.9 } })
+  }
+  await expect(act(approved, 'apply')).resolves.toMatchObject({ status: 'applied' })
+})
+it('M2-T08 rejects a rewritten value that lost support in the quotation', async () => {
+  const { doc } = await fixture(false, true)
+  await act(doc, 'edit', { values: { address: 'Unrelated office' } })
+  await expect(approve(await current(doc.id))).rejects.toThrow('target_changed')
+})
 it('applies an approved change to a draft and preserves the published centre', async () => {
   const { doc, target } = await fixture()
   const approved = await approve(doc)

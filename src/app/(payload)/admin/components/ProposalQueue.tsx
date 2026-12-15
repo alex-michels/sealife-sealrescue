@@ -18,6 +18,8 @@ const copy = {
     field: 'Field',
     changes: 'Proposed changes',
     evidence: 'Sources and evidence',
+    news: 'English news draft. Read the original report and check the event date before approval.',
+    subject: 'Open rescue centre',
     approve: 'Approve',
     reject: 'Reject',
     edit: 'Edit proposed values (JSON)',
@@ -54,6 +56,8 @@ const copy = {
     field: 'Поле',
     changes: 'Предлагаемые изменения',
     evidence: 'Источники и доказательства',
+    news: 'Черновик новости на английском. Прочитайте оригинал и проверьте дату события перед одобрением.',
+    subject: 'Открыть карточку центра',
     approve: 'Одобрить',
     reject: 'Отклонить',
     edit: 'Изменить значения (JSON)',
@@ -216,6 +220,7 @@ function ProposalCard({
   }))
   const evidence = record(doc.evidence)
   const pack = doc.proposalType === 'other' && evidence.format === 'editorial-v1'
+  const news = doc.proposalType === 'news_draft'
   const sources = Array.isArray(evidence.sources) ? evidence.sources.map(record) : []
   const claims = Array.isArray(evidence.claims) ? evidence.claims.map(record) : []
   const [values, setValues] = useState(
@@ -266,6 +271,14 @@ function ProposalCard({
   return (
     <article style={{ marginBlock: '2rem' }} aria-label={doc.summary}>
       <h2>{doc.summary}</h2>
+      {news && (
+        <p>
+          {t.news}{' '}
+          {typeof evidence.centerId === 'number' && Number.isSafeInteger(evidence.centerId) && (
+            <a href={`/admin/collections/rescue-centers/${evidence.centerId}`}>{t.subject}</a>
+          )}
+        </p>
+      )}
       <p>
         {t.confidence}:{' '}
         {typeof doc.confidence === 'number' ? `${Math.round(doc.confidence * 100)}%` : t.unknown} ·{' '}
@@ -334,7 +347,7 @@ function ProposalCard({
               onChange={(event) => setNotes(event.target.value)}
             />
           </label>
-          {!pack && (
+          {!pack && !news && (
             <details>
               <summary>{t.edit}</summary>
               <textarea

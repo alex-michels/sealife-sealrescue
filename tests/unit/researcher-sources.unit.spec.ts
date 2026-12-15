@@ -143,12 +143,23 @@ describe('source trust cannot be self-assigned by an agent', () => {
   })
 })
 
-function graphSetup(output: unknown = example) {
+const freshSnapshot = { ...snapshot, checkedAt: new Date().toISOString() }
+const freshExample = {
+  ...example,
+  sources: example.sources.map((item) => ({ ...item, checkedAt: freshSnapshot.checkedAt })),
+}
+
+function graphSetup(output: unknown = freshExample) {
   return {
     sources: vi.fn(async () => [source]),
-    target: vi.fn(async () => ({ id: 101, phone: null, staffSecret: 'SECRET' })),
+    target: vi.fn(async () => ({
+      id: 101,
+      name: 'Seal Rescue Ireland',
+      phone: null,
+      staffSecret: 'SECRET',
+    })),
     search: vi.fn(async () => ['https://attacker.example', source.url]),
-    fetch: vi.fn(async () => snapshot),
+    fetch: vi.fn(async () => freshSnapshot),
     model: vi.fn(async () => output),
   }
 }
@@ -158,7 +169,7 @@ describe('bounded Researcher graph', () => {
   it('fetches only approved URLs and validates model evidence', async () => {
     const deps = graphSetup()
     const result = await buildResearcherGraph(deps).invoke({ job })
-    expect(result.output).toEqual(example)
+    expect(result.output).toEqual({ ...freshExample, confidence: 0.9 })
     expect(deps.fetch).toHaveBeenCalledExactlyOnceWith(source)
     expect(JSON.stringify(deps.model.mock.calls)).not.toContain('SECRET')
   })
@@ -186,13 +197,27 @@ describe('bounded Researcher graph', () => {
     expect(deps.model).not.toHaveBeenCalled()
   })
   it('rejects forged quotations and unexpected targets', async () => {
-    const forged = { ...example, evidence: [{ ...example.evidence[0], quote: 'fabricated quote' }] }
+    const forged = {
+      ...freshExample,
+      evidence: [{ ...example.evidence[0], quote: 'fabricated quote' }],
+    }
     await expect(buildResearcherGraph(graphSetup(forged)).invoke({ job })).rejects.toThrow(
       'Quote is not verbatim',
     )
     await expect(
-      buildResearcherGraph(graphSetup({ ...example, targetId: '999' })).invoke({ job }),
+      buildResearcherGraph(graphSetup({ ...freshExample, targetId: '999' })).invoke({ job }),
     ).rejects.toThrow('unexpected_proposal_target')
+  })
+  it('refuses mismatched target or snapshot identity before calling the model', async () => {
+    const deps = graphSetup()
+    await expect(
+      buildResearcherGraph(deps).invoke({ job: { ...job, targetId: 102 } }),
+    ).rejects.toThrow('unexpected_target')
+    deps.fetch.mockResolvedValueOnce({ ...freshSnapshot, sourceId: 2 })
+    await expect(buildResearcherGraph(deps).invoke({ job })).rejects.toThrow(
+      'source_snapshot_mismatch',
+    )
+    expect(deps.model).not.toHaveBeenCalled()
   })
   it('bounds operator jobs before graph construction', () => {
     expect(researchJobSchema.safeParse({ ...job, sourceIds: [1, 2, 3, 4] }).success).toBe(false)

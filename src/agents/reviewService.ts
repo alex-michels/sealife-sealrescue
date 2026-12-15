@@ -1,5 +1,9 @@
+import { z } from 'zod'
+import { allowedSources } from './sourcePolicy'
+import { verifyResearcherFacts } from './researcherVerification'
 import { isPack } from './editorialPack'
 import { createPackDraft, validatePack } from './editorialReview'
+import { createNewsDraft, validateNews } from './newsReview'
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from 'payload'
 import { APPLY_PROPOSAL, REVIEW_PROPOSAL } from '@/hooks/proposalLifecycle'
@@ -60,15 +64,72 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
           notes: action.notes,
           // Preserve the reviewed revision's diff even if a later edit supersedes it.
           diff: doc.diff ?? null,
+          ...(doc.proposalType === 'news_draft' && action.action === 'approve'
+            ? { signalHash: evidence.signalHash }
+            : {}),
         },
       ],
     }
     const common = { req, overrideAccess: false as const, depth: 0 }
+    // A reviewer can return after the center or source has changed. Check live
+    // evidence against the current draft and the locked source rows on both actions.
+    const liveCenter = evidence.kind === 'researcher-center'
+    const checkedCenter = async () => {
+      const proposal = storedResearcherProposal(doc)
+      let target = null
+      if (proposal.targetId !== null) {
+        const targetId = Number(proposal.targetId)
+        if (!Number.isSafeInteger(targetId) || targetId <= 0)
+          throw new ReviewError('invalid_target', 422)
+        await db.execute(sql`SELECT id FROM rescue_centers WHERE id = ${targetId} FOR UPDATE`)
+        target = await payload.findByID({
+          ...common,
+          collection: 'rescue-centers',
+          id: targetId,
+          draft: true,
+        })
+      }
+      if (liveCenter) {
+        const ids = proposal.sources.map((s) => s.sourceId).sort((a, b) => a - b)
+        if (ids.length > 3) throw new ReviewError('invalid_source_count', 422)
+        const snapshots = z
+          .array(
+            z.object({
+              sourceId: z.number(),
+              url: z.string(),
+              checkedAt: z.string(),
+              text: z.string(),
+            }),
+          )
+          .parse(evidence.snapshots)
+        for (const sourceId of ids)
+          await db.execute(sql`SELECT id FROM sources WHERE id = ${sourceId} FOR SHARE`)
+        const { docs } = await payload.find({
+          ...common,
+          collection: 'sources',
+          where: { id: { in: ids } },
+          pagination: false,
+          select: { url: true, type: true, trustLevel: true },
+        })
+        const verified = verifyResearcherFacts(proposal, {
+          target: target ? { ...target } : null,
+          sources: allowedSources(docs),
+          snapshots,
+        })
+        if (!verified || verified.confidence !== proposal.confidence)
+          throw new ReviewError('target_changed')
+      }
+      return { proposal, target }
+    }
     if (action.action !== 'apply') {
+      if (doc.proposalType === 'news_draft' && action.action === 'edit')
+        throw new ReviewError('news_edit_unsupported', 422)
       if (action.action === 'approve' || action.action === 'reject') {
         if (doc.status !== 'pending') throw new ReviewError('pending_proposal_required')
         if (action.action === 'approve') {
           if (isPack(doc)) await validatePack(req, doc)
+          else if (doc.proposalType === 'news_draft') await validateNews(req, doc)
+          else if (liveCenter) await checkedCenter()
           else storedResearcherProposal(doc)
         }
       }
@@ -96,22 +157,10 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
     let draftId: number
     if (isPack(doc)) {
       draftId = await createPackDraft(req, doc)
+    } else if (doc.proposalType === 'news_draft') {
+      draftId = await createNewsDraft(req, doc)
     } else {
-      const proposal = storedResearcherProposal(doc)
-      let target = null
-      if (proposal.targetId !== null) {
-        const targetId = Number(proposal.targetId)
-        if (!Number.isSafeInteger(targetId) || targetId <= 0)
-          throw new ReviewError('invalid_target', 422)
-        // Also blocks version inserts via the parent FK while the current draft is compared and written.
-        await db.execute(sql`SELECT id FROM rescue_centers WHERE id = ${targetId} FOR UPDATE`)
-        target = await payload.findByID({
-          ...common,
-          collection: 'rescue-centers',
-          id: targetId,
-          draft: true,
-        })
-      }
+      const { proposal, target } = await checkedCenter()
       const data = centerDraftData(proposal, target)
       const draft = target
         ? await payload.update({

@@ -244,12 +244,19 @@ Run score ≤494500 (API cap 500000); сортировка по score и created
 коллекционный `isEditor`** (не `canUpdateContent`!) — т.е. агент не может редактировать предложение
 вообще после создания, не только поле `status`; field-access `isEditorField` на `status` — доп.
 защитный слой, а не единственное ограничение.
-Переход `approved` → `applied` реализован для Researcher v1 / rescue-centers: серверная транзакция пишет только draft и проверяет прежние значения. Хук запрещает прямое выставление applied, applied-запись неизменяема. См. [review workflow](agents/proposal-review.md).
+Применение после одобрения создаёт или меняет только черновик. Проверяются прежние значения
+и доказательства Researcher. У [новостного сигнала](agents/researcher-news.md) сохраняются цитата,
+дата, связь с центром и хэши. Новость создаётся отдельно от центра. Прямое выставление applied
+запрещено, применённая запись неизменяема. См. [процесс ревью](agents/proposal-review.md).
 
 ### `agent-runs` — audit log прогонов
 Аудит + бюджет-контроль. `agentName` (researcher/content_admin/translator/sysadmin/seo), `status`,
 `startedAt`/`finishedAt`, `proposalsCreated`, `cost` (USD), `logs` (json). Audit-логи без public-user PII;
 секреты/тела запросов редактируются.
+При запуске Researcher с провайдерами стоимость рассчитывается по фактическим счётчикам и тарифам
+воркера. Если ответ потерян, стоимость остаётся пустой. [Бюджет](agents/researcher-budget.md)
+контролируют отдельные таблицы PostgreSQL в схеме `researcher_budget`. Изменение аудита в Payload
+не возвращает средства и не снимает защиту от повторного запуска.
 
 ## Пользователи
 

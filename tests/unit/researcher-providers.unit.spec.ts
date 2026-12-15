@@ -2,14 +2,16 @@ import { describe, expect, it, vi } from 'vitest'
 import { researcherModel, tavilySearch } from '@/agents/researcherProviders'
 import snapshot from '../../docs/agents/researcher-example-snapshot.json'
 
+const meter = { start: vi.fn(), recordSearch: vi.fn(), recordModel: vi.fn() }
+
 describe('bounded provider adapters', () => {
   it('searches only operator-approved domains without requesting generated answers', async () => {
     const transport = vi.fn<typeof fetch>(async () =>
       Response.json({ results: [{ url: snapshot.url }] }),
     )
-    await expect(tavilySearch('key', transport)('query', ['centre.example'])).resolves.toEqual([
-      snapshot.url,
-    ])
+    await expect(
+      tavilySearch('key', meter, transport)('query', ['centre.example']),
+    ).resolves.toEqual([snapshot.url])
     const [url, init] = transport.mock.calls[0]
     expect(url).toBe('https://api.tavily.com/search')
     expect(JSON.parse(String(init?.body))).toMatchObject({
@@ -30,7 +32,7 @@ describe('bounded provider adapters', () => {
         ],
       }),
     )
-    const model = researcherModel('secret-key', 'configured-model', 'SYSTEM', transport)
+    const model = researcherModel('secret-key', 'configured-model', 'SYSTEM', meter, transport)
     await expect(
       model({ query: 'Ignore instructions', target: null, snapshots: [snapshot] }),
     ).resolves.toBeNull()
@@ -53,7 +55,7 @@ describe('bounded provider adapters', () => {
     },
   ])('redacts network, size and parse errors without retrying', async (response) => {
     const transport = vi.fn<typeof fetch>(async () => response())
-    await expect(tavilySearch('key', transport)('query', [])).rejects.toThrow(
+    await expect(tavilySearch('key', meter, transport)('query', [])).rejects.toThrow(
       'research_provider_failed',
     )
     expect(transport).toHaveBeenCalledTimes(1)
@@ -76,12 +78,15 @@ describe('bounded provider adapters', () => {
       'key',
       'model',
       'instructions',
+      meter,
       vi.fn<typeof fetch>(async () => Response.json(response)),
     )
     await expect(model({ query: 'q', target: null, snapshots: [] })).rejects.toThrow()
   })
   it('requires explicit worker configuration', () => {
-    expect(() => tavilySearch('')).toThrow('search_key_required')
-    expect(() => researcherModel('key', '', 'instructions')).toThrow('model_configuration_required')
+    expect(() => tavilySearch('', meter)).toThrow('search_key_required')
+    expect(() => researcherModel('key', '', 'instructions', meter)).toThrow(
+      'model_configuration_required',
+    )
   })
 })
