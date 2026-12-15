@@ -8,23 +8,66 @@ const url = 'http://localhost:3000'
 const slug = 'reaction-' + randomUUID()
 const memory = 'sl-reaction-memory'
 const api = '/api/reactions/increment'
+const entries = [
+  { type: 'article', slug, en: 'Test reactions', ru: 'Проверка реакций' },
+  { type: 'news', slug: slug + '-news', en: 'Test news', ru: 'Тестовая новость' },
+  { type: 'meme', slug: slug + '-meme', en: 'Test meme', ru: 'Тестовый мем' },
+] as const
+const species = { slug: slug + '-species', en: 'Test species', ru: 'Тестовый вид' }
 let payload: Payload
 let contentId: number
 
 test.beforeAll(async () => {
   test.setTimeout(120_000)
   payload = await getPayload({ config })
-  const post = await payload.create({
+  for (const entry of entries) {
+    const post = await payload.create({
+      collection: 'content',
+      locale: 'en',
+      data: {
+        slug: entry.slug,
+        title: entry.en,
+        type: entry.type,
+        _status: 'published',
+        topics: ['biology'],
+        provenance: { aiAssisted: true },
+      },
+    })
+    if (entry.type === 'article') contentId = post.id
+    await payload.update({
+      collection: 'content',
+      id: post.id,
+      locale: 'ru',
+      data: { title: entry.ru, _status: 'published', provenance: { aiTranslated: true } },
+    })
+  }
+  const sp = await payload.create({
+    collection: 'species',
+    locale: 'en',
+    data: {
+      name: species.en,
+      slug: species.slug,
+      latin: 'Test fixture',
+      _status: 'published',
+      provenance: { aiAssisted: true },
+    },
+  })
+  await payload.update({
+    collection: 'species',
+    id: sp.id,
+    locale: 'ru',
+    data: { name: species.ru, _status: 'published', provenance: { aiTranslated: true } },
+  })
+  await payload.create({
     collection: 'content',
     locale: 'en',
-    data: { slug, title: 'Test reactions', type: 'article', _status: 'published' },
-  })
-  contentId = post.id
-  await payload.update({
-    collection: 'content',
-    id: contentId,
-    locale: 'ru',
-    data: { title: 'Проверка реакций', _status: 'published' },
+    data: {
+      slug: slug + '-other',
+      title: 'Other topic',
+      topics: ['science'],
+      type: 'article',
+      _status: 'published',
+    },
   })
   await payload.create({
     collection: 'content',
@@ -34,16 +77,76 @@ test.beforeAll(async () => {
 })
 test.afterAll(async () => {
   test.setTimeout(120_000)
-  if (!payload || !contentId) return
+  if (!payload) return
+  if (contentId)
+    await payload.delete({
+      collection: 'reactions',
+      where: { key: { equals: reactionKey(contentId) } },
+    })
   await payload.delete({
-    collection: 'reactions',
-    where: { key: { equals: reactionKey(contentId) } },
+    collection: 'content',
+    where: { slug: { in: [...entries.map((e) => e.slug), slug + '-page', slug + '-other'] } },
   })
-  await payload.delete({ collection: 'content', where: { slug: { in: [slug, slug + '-page'] } } })
+  await payload.delete({ collection: 'species', where: { slug: { equals: species.slug } } })
 })
 
 test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: 'sl-consent', value: 'denied.v1', url }])
+})
+
+// QA-21. The same publications exercise the locale and provenance gates around the reaction bar.
+for (const locale of ['en', 'ru'] as const) {
+  test(`QA-21 · provenance and reaction visibility on translated ${locale} details`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000)
+    for (const entry of [...entries, species]) {
+      const path = 'type' in entry ? entry.slug : 'species/' + entry.slug
+      const response = await page.goto(url + '/' + locale + '/' + path)
+      expect(response?.status()).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry[locale])
+      const provenance = page.getByRole('list', {
+        name: locale === 'en' ? 'Content provenance' : 'Происхождение материала',
+      })
+      await expect(provenance).toContainText(
+        locale === 'en' ? 'Draft written by AI' : 'Машинный перевод',
+      )
+      await expect(provenance).not.toContainText(
+        locale === 'en' ? 'Machine translation' : 'Черновик готовил AI',
+      )
+      const controls = page.getByRole('group', { name: locale === 'en' ? 'Reactions' : 'Реакции' })
+      if ('type' in entry) {
+        await expect(controls.getByRole('button')).toHaveCount(4)
+      } else {
+        await expect(controls).toHaveCount(0)
+      }
+      if (locale === 'en') {
+        const de = await page.request.get(url + '/de/' + path, { maxRedirects: 0 })
+        expect(de.status()).toBe(404)
+      }
+    }
+  })
+}
+
+test('QA-21 · article topic selection persists in the URL and hides unrelated posts', async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await page.goto(url + '/en/articles')
+  const article = page.locator(`main a[href="/en/${slug}"]`).first()
+  const other = page.locator(`main a[href="/en/${slug}-other"]`).first()
+  await expect(article).toBeVisible()
+  await expect(other).toBeVisible()
+  const topic = page.locator('a[href="/en/articles?topic=biology"]')
+  await topic.click()
+  await expect(page).toHaveURL(url + '/en/articles?topic=biology')
+  await expect(topic).toHaveAttribute('aria-current', 'true')
+  await expect(article).toBeVisible()
+  await expect(other).toHaveCount(0)
+  await page.reload()
+  await expect(topic).toHaveAttribute('aria-current', 'true')
+  await expect(article).toBeVisible()
+  await expect(other).toHaveCount(0)
 })
 
 test('anonymous votes work without storage, only opted-in marks persist across translations', async ({
