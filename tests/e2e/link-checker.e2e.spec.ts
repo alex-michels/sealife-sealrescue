@@ -4,7 +4,16 @@ import { siteBaseUrl, siteIds, sites, type SiteId } from '@/site/config'
 import { legalSlugs } from '@/site/legalRoutes'
 
 const local = 'http://localhost:3000'
-const filters = new Set(['page', 'topic', 'center', 'country', 'region', 'phone', 'status'])
+const filters = new Set([
+  'page',
+  'topic',
+  'center',
+  'country',
+  'region',
+  'phone',
+  'emergency',
+  'status',
+])
 
 // Host, port and protocol never come from the document. Use an explicit site on
 // every request because the two virtual hosts set the same localhost cookie.

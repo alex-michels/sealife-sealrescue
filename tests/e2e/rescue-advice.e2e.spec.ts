@@ -3,13 +3,7 @@ import { test, expect, type Page } from '@playwright/test'
 /**
  * BIO-01..BIO-06 — safety contract of the public «found a seal» guidance.
  *
- * Эти проверки не про вёрстку. Они запирают формулировки, отсутствие которых предметный аудит
- * 2026-07-26 счёл опасным: без «одинокий детёныш обычно НЕ брошен» страница подталкивает
- * забирать здоровых животных, а без «никогда не сталкивайте в воду» — совершать самую частую
- * смертельную ошибку очевидцев. Если кто-то сократит копирайт, тест обязан покраснеть.
- *
- * Тон намеренно проверяется через ПОРЯДОК: «обычно норма» должно стоять выше запретов, иначе
- * читатель, ушедший после первого экрана, унесёт неверный вывод.
+ * Порядок блоков важен. Сначала объясняем нормальное поведение, затем запреты и причины позвонить.
  */
 
 const BASE = 'http://localhost:3000'
@@ -27,17 +21,15 @@ test.describe('«Нашёл тюленя» — контракт безопасн
     await page.goto(url('ru'))
   })
 
-  test('главное сообщение: тюлень на берегу обычно в порядке, детёныш НЕ брошен', async ({
+  test('главное сообщение: тюлень на берегу обычно в порядке, одиночество не доказывает, что детёныша бросили', async ({
     page,
   }) => {
-    const lead = page.getByText(/одинокий детёныш обычно НЕ брошен/i)
+    const lead = page.getByText(/одинокий детёныш не обязательно брошен/i)
     await expect(lead).toBeVisible()
-    await expect(page.getByText(/мать кормится в море и возвращается/i)).toBeVisible()
+    await expect(page.getByText(/люди рядом могут помешать ей вернуться/i)).toBeVisible()
   })
 
-  test('есть запрет возвращать тюленя в воду — самая частая смертельная ошибка', async ({
-    page,
-  }) => {
+  test('есть запрет возвращать тюленя в воду', async ({ page }) => {
     await expect(page.getByText(/не сталкивайте и не относите тюленя в воду/i)).toBeVisible()
     await expect(page.getByText(/не поливайте водой и не накрывайте/i)).toBeVisible()
     await expect(page.getByText(/не кормите и не поите/i)).toBeVisible()
@@ -47,16 +39,19 @@ test.describe('«Нашёл тюленя» — контракт безопасн
   test('есть предупреждение про укусы и зоонозы — защита читателя, а не только животного', async ({
     page,
   }) => {
-    const bite = page.getByText(/кусается/i)
+    const bite = page.getByText(/может сильно укусить/i)
     await expect(bite).toBeVisible()
-    await expect(page.getByText(/палец тюленя|микоплазмоз/i)).toBeVisible()
+    await expect(page.getByText(/передача инфекций.*промойте рану водой с мылом/i)).toBeVisible()
   })
 
   test('вместо пустого «оцените состояние» — наблюдаемые признаки', async ({ page }) => {
-    await expect(page.getByText(/видимая рана или кровь/i)).toBeVisible()
+    await expect(page.getByText(/видна рана или кровь/i)).toBeVisible()
     await expect(page.getByText(/запутался в сети, леске или пластике/i)).toBeVisible()
     await expect(page.getByText(/тяжёлое, шумное дыхание/i)).toBeVisible()
-    await expect(page.getByText(/не отпала пуповина/i)).toBeVisible()
+    await expect(page.getByText(/густая слизь/i)).toBeVisible()
+    await expect(page.getByText(/выступают рёбра/i)).toBeVisible()
+    await expect(page.getByText(/не будите его и не проверяйте реакцию/i)).toBeVisible()
+    await expect(page.getByText(/одиноком детёныше.*не подходя для осмотра/i)).toBeVisible()
   })
 
   test('у дистанции есть числовой порог, а не только «зависит от страны»', async ({ page }) => {
@@ -64,9 +59,9 @@ test.describe('«Нашёл тюленя» — контракт безопасн
   })
 
   test('порядок: «обычно норма» стоит ВЫШЕ блока запретов и признаков', async ({ page }) => {
-    const normal = await topOf(page, /одинокий детёныш обычно НЕ брошен/i)
-    const never = await topOf(page, /Чего НЕ делать никогда/i)
-    const signs = await topOf(page, /Когда всё-таки звонить/i)
+    const normal = await topOf(page, /одинокий детёныш не обязательно брошен/i)
+    const never = await topOf(page, /Чего нельзя делать/i)
+    const signs = await topOf(page, /Когда звонить спасателям/i)
     expect(normal).toBeLessThan(never)
     expect(never).toBeLessThan(signs)
   })
@@ -80,9 +75,9 @@ test.describe('«Нашёл тюленя» — контракт безопасн
 test.describe('«Нашёл тюленя» — контракт безопасности (EN)', () => {
   test('английская версия несёт те же три обязательных сообщения', async ({ page }) => {
     await page.goto(url('en'))
-    await expect(page.getByText(/pup on its own is usually NOT abandoned/i)).toBeVisible()
+    await expect(page.getByText(/pup on its own is not necessarily abandoned/i)).toBeVisible()
     await expect(page.getByText(/Never push or carry a seal into the water/i)).toBeVisible()
-    await expect(page.getByText(/seals bite/i)).toBeVisible()
+    await expect(page.getByText(/pups can inflict serious bites/i)).toBeVisible()
     await expect(page.getByText(/at least 100 metres/i).first()).toBeVisible()
   })
 })
@@ -101,8 +96,10 @@ test.describe('rescue-квест учит правильному (BIO-01/BIO-05)
     await answer(page, /Держать дистанцию, убрать собак/i)
 
     await page.getByRole('button', { name: /Забрать — он брошен/i }).click()
-    await expect(page.getByText(/это самая частая ошибка/i)).toBeVisible()
-    await expect(page.getByText(/мать кормится в море/i)).toBeVisible()
+    await expect(page.getByText(/одинокий детёныш не обязательно брошен/i)).toBeVisible()
+    await expect(page.getByText(/люди рядом могут помешать ей вернуться/i)).toBeVisible()
+    await page.getByRole('button', { name: /Оставить и наблюдать издалека/i }).click()
+    await expect(page.getByText(/отойдите подальше, чтобы мать могла вернуться/i)).toBeVisible()
   })
 
   test('при клинических признаках наблюдения НЕДОСТАТОЧНО — надо звонить', async ({ page }) => {
@@ -116,6 +113,27 @@ test.describe('rescue-квест учит правильному (BIO-01/BIO-05)
     // Сценарий с раной и тяжёлым дыханием: «наблюдать» здесь — НЕВЕРНО.
     await page.getByRole('button', { name: /Наблюдать издалека и подождать/i }).click()
     await expect(page.getByText(/Здесь наблюдения мало/i)).toBeVisible()
-    await expect(page.getByText(/признаки беды, а не отдыха/i)).toBeVisible()
+    await expect(page.getByText(/позвоните в центр, не приближаясь/i)).toBeVisible()
+  })
+
+  test('EN — все пять шагов, переход в каталог и повторный запуск', async ({ page }) => {
+    await page.goto(`${BASE}/en/rescue-quest?site=sealrescue`)
+    for (const option of [
+      /Keep distance, move dogs away/i,
+      /Leave it and watch/i,
+      /Leave it be/i,
+      /Call a centre/i,
+      /Keep your distance and move people/i,
+    ]) {
+      await page.getByRole('button', { name: option }).click()
+      await expect(page.getByRole('status').filter({ hasText: /^Right\./ })).toBeVisible()
+      await page.getByRole('button', { name: /Next →|See result →/ }).click()
+    }
+    await expect(page.getByRole('link', { name: /Open center directory/i })).toHaveAttribute(
+      'href',
+      '/en/rescue-centers',
+    )
+    await page.getByRole('button', { name: /Start over/i }).click()
+    await expect(page.getByRole('heading', { name: /A seal is alone/i })).toBeVisible()
   })
 })

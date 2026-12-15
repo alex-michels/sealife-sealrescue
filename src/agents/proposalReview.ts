@@ -115,6 +115,16 @@ export function centerDraftData(proposal: ResearcherProposal, target: RescueCent
     status: (changes.status === 'link_broken' || changes.status === 'unconfirmed'
       ? changes.status
       : 'needs_check') as RescueCenter['status'],
+    ...(changes.status === 'link_broken'
+      ? { websiteStatus: 'broken' as const }
+      : 'website' in changes
+        ? { websiteStatus: 'unknown' as const }
+        : {}),
+    ...(target?.fieldChecks?.length
+      ? {
+          fieldChecks: target.fieldChecks.filter((check) => !Object.hasOwn(changes, check.field)),
+        }
+      : {}),
     verificationScore: null,
     lastCheckedAt: null,
     verifiedByAgentAt: null,

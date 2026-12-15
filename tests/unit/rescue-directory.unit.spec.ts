@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { fingerprint } from '@/rescue/verification'
 import type { RescueCenter, Source } from '@/payload-types'
 import {
   centerSlug,
@@ -70,6 +71,65 @@ describe('M2-T02 · published directory projection', () => {
       website: null,
       verifiedByHumanAt: null,
     })
+  })
+
+  it('BIO-15 separates emergency routing, broken URLs and stale or ambiguous field evidence', () => {
+    const mobile: RescueCenter = {
+      ...center,
+      dispatchOnly: true,
+      location: [-8, 43],
+      websiteStatus: 'broken',
+      emergencyPhone: '+1 555 0100',
+    }
+    expect(directions(mobile)).toBeNull()
+    const base = {
+      field: 'emergencyPhone' as const,
+      source: source.id,
+      confidence: 1,
+      scope: 'shared' as const,
+      checkedAt: date,
+    }
+    const check = { ...base, fingerprint: fingerprint(mobile, base, source.url) }
+    const current = { ...mobile, fieldChecks: [check] }
+    expect(publicCenter(current, [source], now)).toMatchObject({
+      website: null,
+      emergencyHref: 'tel:+15550100',
+      status: 'active',
+      verifiedFields: ['emergencyPhone'],
+    })
+    for (const change of [
+      { fieldChecks: [check, check] },
+      { fieldChecks: [{ ...check, scope: 'en' as const }] },
+      { emergencyPhone: '+1 555 0101' },
+      { country: 'US' },
+      { status: 'needs_check' as const },
+    ])
+      expect(publicCenter({ ...current, ...change }, [source], now).verifiedFields).toEqual([])
+    for (const override of [
+      { confidence: 0.6 },
+      { checkedAt: '2024-01-01' },
+      { checkedAt: '2035-01-01' },
+    ]) {
+      const row = { ...base, ...override }
+      const fieldChecks = [{ ...row, fingerprint: fingerprint(mobile, row, source.url) }]
+      expect(publicCenter({ ...mobile, fieldChecks }, [source], now).verifiedFields).toEqual([])
+    }
+    expect(
+      fingerprint(
+        { ...center, operatorType: 'unknown' },
+        { ...check, field: 'operatorType' },
+        source.url,
+      ),
+    ).toBeNull()
+    expect(fingerprint(center, { ...check, field: 'socialLinks' }, source.url)).toBeNull()
+    const social = (id: string) =>
+      fingerprint(
+        { ...center, socialLinks: [{ id, platform: 'other', url: source.url }] },
+        { ...check, field: 'socialLinks' },
+        source.url,
+      )
+    expect(social('a')).toBeTruthy()
+    expect(social('a')).toBe(social('b'))
   })
 
   it('does not turn unsupported links or ambiguous phone numbers into actions', () => {

@@ -28,7 +28,17 @@ const target = {
 
 it('revalidates stored evidence and builds an unpublished draft with verification reset', () => {
   const proposal = storedResearcherProposal(doc)
-  expect(centerDraftData(proposal, target)).toMatchObject({
+  const check = {
+    source: 2,
+    scope: 'shared' as const,
+    confidence: 1,
+    checkedAt: snapshot.checkedAt,
+  }
+  const phone = { ...check, field: 'phone' as const }
+  expect(
+    centerDraftData(proposal, { ...target, fieldChecks: [{ ...check, field: 'address' }, phone] }),
+  ).toMatchObject({
+    fieldChecks: [phone],
     address: example.diff[0].to,
     _status: 'draft',
     status: 'needs_check',

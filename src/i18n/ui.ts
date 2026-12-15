@@ -55,6 +55,18 @@ type UIKey =
   | 'socialLink'
   | 'region'
   | 'withPhone'
+  | 'withEmergency'
+  | 'emergencyPhone'
+  | 'operatingHours'
+  | 'serviceArea'
+  | 'dispatchOnly'
+  | 'operatorType'
+  | 'operatorGovernment'
+  | 'operatorNgo'
+  | 'operatorOther'
+  | 'websiteBroken'
+  | 'fieldVerified'
+  | 'fieldUnverified'
   | 'applyFilters'
   // 404 (микрокопия различается по сайту — бриф §7)
   | 'notFoundTitle'
@@ -173,6 +185,18 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     socialLink: 'Соцсеть',
     region: 'Регион',
     withPhone: 'Есть телефон',
+    withEmergency: 'Есть экстренная линия',
+    emergencyPhone: 'Экстренная линия',
+    operatingHours: 'Часы работы',
+    serviceArea: 'Зона обслуживания',
+    dispatchOnly: 'Не привозите животное в центр. Специалисты выезжают сами.',
+    operatorType: 'Тип организации',
+    operatorGovernment: 'Государственная служба',
+    operatorNgo: 'Негосударственная организация',
+    operatorOther: 'Другая организация',
+    websiteBroken: 'Ссылка на сайт не работает',
+    fieldVerified: 'Подтверждено',
+    fieldUnverified: 'Не подтверждено',
     applyFilters: 'Применить',
     latest: 'Свежее',
     empty: 'Тут пока тихо, как тюлень после обеда.',
@@ -225,38 +249,34 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     speciesConservation: 'Охранный статус',
     rescueHeadline: 'Нашёл тюленя на берегу?',
     rescueNormal:
-      'Скорее всего, с ним всё в порядке. Тюлени выходят на сушу отдыхать, греться и линять — ' +
-      'это их нормальная жизнь, а не беда. Одинокий детёныш обычно НЕ брошен: мать кормится в ' +
-      'море и возвращается, иногда через несколько часов. Понаблюдайте издалека и не вмешивайтесь.',
+      'Тюлени отдыхают и линяют на берегу. Одинокий детёныш не обязательно брошен. У некоторых видов мать уходит за кормом. Люди рядом могут помешать ей вернуться.',
     rescueDoTitle: 'Что делать',
-    rescueStep1: 'Отойдите и наблюдайте с расстояния — не ближе 100 метров.',
-    rescueStep2:
-      'Возьмите собаку на поводок и уведите: собака и тюлень легко травмируют друг друга.',
-    rescueStep3: 'Не подходите ради фото, не обступайте животное, говорите тихо.',
+    rescueStep1:
+      'Оставайтесь не ближе 100 метров. Если местные правила требуют большей дистанции, отойдите дальше.',
+    rescueStep2: 'Уведите детей и собак. Держите собаку на поводке.',
+    rescueStep3: 'Соблюдайте тишину. Не окружайте животное. Для фото используйте зум.',
     rescueStep4:
-      'Осмотрите его издалека по признакам ниже — и звоните в центр, если хоть один есть.',
-    rescueNeverTitle: 'Чего НЕ делать никогда',
+      'При травме, запутывании или затруднённом дыхании сразу звоните спасателям. Сообщите точное место. Если сомневаетесь, позвоните за советом.',
+    rescueNeverTitle: 'Чего нельзя делать',
     rescueNever1:
-      'Не сталкивайте и не относите тюленя в воду. Он вышел на берег намеренно — отдохнуть, ' +
-      'согреться или потому что болен. Ослабевшее животное в воде тонет. Это самая частая ' +
-      'ошибка очевидцев, и она убивает.',
-    rescueNever2: 'Не поливайте водой и не накрывайте — тюлень перегреется или запаникует.',
-    rescueNever3: 'Не кормите и не поите: неправильная еда и вода в лёгких убивают вернее голода.',
-    rescueNever4: 'Не перевозите сами. Центр приедет или подскажет, что делать.',
+      'Не сталкивайте и не относите тюленя в воду. Детёныш может выбиться из сил и утонуть.',
+    rescueNever2: 'Не поливайте водой и не накрывайте.',
+    rescueNever3: 'Не кормите и не поите.',
+    rescueNever4: 'Не перевозите сами. Дождитесь указаний спасателей.',
     rescueBite:
-      'И не трогайте руками: тюлень кусается — быстро и сильно. Укусы и просто контакт передают ' +
-      'инфекции («палец тюленя», микоплазмоз и другие), опасные и для людей, и для собак.',
-    rescueSignsTitle: 'Когда всё-таки звонить',
-    rescueSign1: 'видимая рана или кровь;',
-    rescueSign2: 'запутался в сети, леске или пластике;',
-    rescueSign3: 'тяжёлое, шумное дыхание или кашель;',
-    rescueSign4: 'выделения или корки вокруг глаз и носа;',
-    rescueSign5: 'заметная худоба — торчат рёбра, складки на шее;',
-    rescueSign6: 'не реагирует на обычный шум пляжа, подпускает вплотную;',
-    rescueSign7: 'детёныш в белом пушистом мехе один, или у него не отпала пуповина.',
-    rescueDistance:
-      'Держитесь не ближе 100 метров — а где местные правила требуют больше, соблюдайте их: ' +
-      'точная норма зависит от страны и от места.',
+      'Не трогайте тюленя. Даже детёныш может сильно укусить. При контакте возможна передача инфекций. Если вас укусили, промойте рану водой с мылом и обратитесь за медицинской помощью.',
+    rescueSignsTitle: 'Когда звонить спасателям',
+    rescueSign1: 'Видна рана или кровь.',
+    rescueSign2: 'Тюлень запутался в сети, леске или пластике. Не пытайтесь освободить его сами.',
+    rescueSign3: 'Слышно тяжёлое, шумное дыхание или кашель.',
+    rescueSign4:
+      'Из глаз или носа идёт густая слизь. Влажное пятно у глаз само по себе бывает нормой.',
+    rescueSign5: 'Выступают рёбра или кости таза, кожа свисает складками.',
+    rescueSign6:
+      'Тюлень выглядит обессиленным и почти не реагирует на происходящее. Возможно, он спит. Не будите его и не проверяйте реакцию.',
+    rescueSign7:
+      'Вы беспокоитесь об одиноком детёныше, который выглядит совсем маленьким. Позвоните за советом, не подходя для осмотра.',
+    rescueDistance: 'Если тюлень следит за вами или беспокоится, отойдите ещё дальше.',
     rescueCta: 'Открыть каталог центров →',
     centersTitle: 'Центры реабилитации',
     crossLife: 'Устали от серьёзного?',
@@ -313,6 +333,18 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     socialLink: 'Social profile',
     region: 'Region',
     withPhone: 'Has phone',
+    withEmergency: 'Has emergency line',
+    emergencyPhone: 'Emergency line',
+    operatingHours: 'Operating hours',
+    serviceArea: 'Service area',
+    dispatchOnly: 'Do not bring the animal to the center. The team travels to the animal.',
+    operatorType: 'Operator',
+    operatorGovernment: 'Government service',
+    operatorNgo: 'Non-governmental organization',
+    operatorOther: 'Other organization',
+    websiteBroken: 'Website link is broken',
+    fieldVerified: 'Verified',
+    fieldUnverified: 'Unverified',
     applyFilters: 'Apply',
     latest: 'Latest',
     empty: 'Quiet here — like a seal after lunch.',
@@ -365,39 +397,35 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     speciesConservation: 'Conservation status',
     rescueHeadline: 'Found a seal on the beach?',
     rescueNormal:
-      'It is most likely fine. Seals come ashore to rest, warm up and moult — that is normal ' +
-      'life, not trouble. A pup on its own is usually NOT abandoned: the mother is feeding at ' +
-      'sea and comes back, sometimes hours later. Watch from a distance and leave it alone.',
+      'Seals rest and moult on land. A pup on its own is not necessarily abandoned. In some species the mother leaves to feed. People nearby can keep her from returning.',
     rescueDoTitle: 'What to do',
-    rescueStep1: 'Move away and watch from a distance — at least 100 metres.',
-    rescueStep2:
-      'Put your dog on a lead and take it away: dogs and seals injure each other easily.',
-    rescueStep3: 'Do not come closer for a photo, do not crowd the animal, keep your voice down.',
+    rescueStep1:
+      'Stay at least 100 metres away. Keep further back wherever local rules require it.',
+    rescueStep2: 'Move children and dogs away. Keep dogs on a lead.',
+    rescueStep3: 'Keep quiet. Give the seal space. Use zoom for photos.',
     rescueStep4:
-      'Check it from afar against the signs below — call a centre if you see any of them.',
-    rescueNeverTitle: 'Never do this',
+      'Call local rescuers immediately if the seal is injured, entangled or struggling to breathe. Give the exact location. If unsure, call for advice.',
+    rescueNeverTitle: 'What to avoid',
     rescueNever1:
-      'Never push or carry a seal into the water. It hauled out on purpose — to rest, to warm ' +
-      'up, or because it is ill. A weakened animal drowns in the water. This is the most common ' +
-      'bystander mistake, and it kills.',
-    rescueNever2: 'Do not pour water on it and do not cover it — it will overheat or panic.',
-    rescueNever3:
-      'Do not feed it or give it water: the wrong food and water in the lungs kill faster than hunger.',
-    rescueNever4: 'Do not transport it yourself. The centre will come out or tell you what to do.',
+      'Never push or carry a seal into the water. A pup could become exhausted and drown.',
+    rescueNever2: 'Do not pour water on it or cover it.',
+    rescueNever3: 'Do not offer food or water.',
+    rescueNever4: 'Do not transport it yourself. Wait for instructions from rescuers.',
     rescueBite:
-      'And keep your hands off: seals bite — fast and hard. Bites and even contact transmit ' +
-      'infections (seal finger, Mycoplasma and others) that affect both people and dogs.',
-    rescueSignsTitle: 'When to call after all',
-    rescueSign1: 'a visible wound or blood;',
-    rescueSign2: 'tangled in netting, fishing line or plastic;',
-    rescueSign3: 'laboured, noisy breathing or coughing;',
-    rescueSign4: 'discharge or crusting around the eyes and nose;',
-    rescueSign5: 'visibly thin — ribs showing, loose folds at the neck;',
-    rescueSign6: 'no reaction to normal beach noise, lets you walk right up;',
-    rescueSign7: 'a pup in white fluffy fur alone, or with the umbilical cord still attached.',
-    rescueDistance:
-      'Stay at least 100 metres away — and where local rules require more, follow them: the ' +
-      'exact figure depends on the country and the site.',
+      'Do not touch the seal. Even pups can inflict serious bites. Contact can spread infections. If bitten, wash the wound with soap and water and seek medical care.',
+    rescueSignsTitle: 'When to call rescuers',
+    rescueSign1: 'You see a wound or blood.',
+    rescueSign2:
+      'The seal is caught in netting, fishing line or plastic. Do not try to free it yourself.',
+    rescueSign3: 'You hear laboured, noisy breathing or coughing.',
+    rescueSign4:
+      'Thick mucus is coming from the eyes or nose. A wet patch by the eyes alone can be normal.',
+    rescueSign5: 'Ribs or hip bones stick out and the skin hangs in loose folds.',
+    rescueSign6:
+      'The seal appears weak and barely reacts to its surroundings. It might be asleep. Do not wake it or test its reactions.',
+    rescueSign7:
+      'You are concerned about a very young pup on its own. Call for advice without approaching to examine it.',
+    rescueDistance: 'If the seal watches you or seems disturbed, move further away.',
     rescueCta: 'Open center directory →',
     centersTitle: 'Rehabilitation centers',
     crossLife: 'Tired of the serious stuff?',

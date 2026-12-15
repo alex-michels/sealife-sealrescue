@@ -6,6 +6,12 @@ import { directions, type PublicCenter } from '@/rescue/directory'
 import { buttonClasses } from '../ui/Button'
 import { VerificationStamp } from '../ui/VerificationStamp'
 
+const operators = {
+  government: 'operatorGovernment',
+  ngo: 'operatorNgo',
+  other: 'operatorOther',
+} as const
+
 export function CenterCard({
   center,
   locale,
@@ -15,10 +21,51 @@ export function CenterCard({
   locale: Locale
   detail?: boolean
 }) {
-  const route = directions(center)
+  const route = center.dispatchOnly ? null : directions(center)
   const size = detail ? 'md' : 'sm'
   const languages = new Intl.DisplayNames(locale, { type: 'language' })
   const country = countryName(center.country, locale)
+  const operator =
+    center.operatorType && center.operatorType !== 'unknown'
+      ? t(locale, operators[center.operatorType])
+      : null
+  const fieldStatus = (field: PublicCenter['verifiedFields'][number]) => (
+    <span className="text-xs font-medium">
+      {t(locale, center.verifiedFields.includes(field) ? 'fieldVerified' : 'fieldUnverified')}
+    </span>
+  )
+  const phoneAction = (field: 'phone' | 'emergencyPhone') => {
+    const number = center[field]
+    if (!number?.trim()) return null
+    const emergency = field === 'emergencyPhone'
+    const href = emergency ? center.emergencyHref : center.phoneHref
+    const label = emergency ? t(locale, 'emergencyPhone') : href ? t(locale, 'call') : null
+    const statusId = `${field}-status-${center.slug}`
+    return (
+      <div className="flex max-w-full flex-col items-start gap-1">
+        {href ? (
+          <a
+            href={href}
+            className={buttonClasses(
+              emergency ? 'critical' : 'primary',
+              size,
+              'max-w-full flex-wrap',
+            )}
+            aria-describedby={statusId}
+          >
+            {label} <bdi>{number}</bdi>
+          </a>
+        ) : (
+          <span>
+            {label} <bdi>{number}</bdi>
+          </span>
+        )}
+        <span id={statusId} className="text-muted">
+          {fieldStatus(field)}
+        </span>
+      </div>
+    )
+  }
   return (
     <article
       id={`center-${center.slug}`}
@@ -40,7 +87,11 @@ export function CenterCard({
             </h2>
           )}
           <p className="mt-1 text-muted">{[country, center.region].filter(Boolean).join(' · ')}</p>
-          {center.address && <p className="mt-1 whitespace-pre-line">{center.address}</p>}
+          {center.address && (
+            <p className="mt-1 whitespace-pre-line">
+              {center.address} · {fieldStatus('address')}
+            </p>
+          )}
         </div>
         <VerificationStamp
           locale={locale}
@@ -49,30 +100,34 @@ export function CenterCard({
           humanReviewedAt={center.verifiedByHumanAt}
         />
       </div>
+      {center.dispatchOnly && (
+        <p className="mt-3 rounded-btn bg-surface-info p-3 font-semibold">
+          {t(locale, 'dispatchOnly')} {fieldStatus('dispatchOnly')}
+        </p>
+      )}
       {center.status !== 'active' && (
         <p className="mt-3 text-sm font-medium">{t(locale, 'verifyFirst')}</p>
       )}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {center.phoneHref ? (
-          <a href={center.phoneHref} className={buttonClasses('primary', size)}>
-            {t(locale, 'call')} <bdi>{center.phone}</bdi>
-          </a>
-        ) : (
-          center.phone && <bdi>{center.phone}</bdi>
+      <div className="mt-4 flex flex-wrap items-start gap-2">
+        {phoneAction('emergencyPhone')}
+        {phoneAction('phone')}
+        {center.websiteStatus === 'broken' && (
+          <span className="text-sm text-muted">{t(locale, 'websiteBroken')}</span>
         )}
         {center.website && (
           <a href={center.website} rel="noreferrer" className={buttonClasses('ghost', size)}>
-            {t(locale, 'website')}
+            {t(locale, 'website')} {fieldStatus('website')}
           </a>
         )}
         {center.socialLinks.map(({ platform, url }, i) => (
           <a key={i} href={url} rel="noreferrer" className={buttonClasses('ghost', size)}>
-            {platform === 'other' ? t(locale, 'socialLink') : platform.toUpperCase()}
+            {platform === 'other' ? t(locale, 'socialLink') : platform.toUpperCase()}{' '}
+            {fieldStatus('socialLinks')}
           </a>
         ))}
         {route && (
           <a href={route} rel="noreferrer" className={buttonClasses('ghost', size)}>
-            {t(locale, 'route')}
+            {t(locale, 'route')} {fieldStatus(center.location ? 'location' : 'address')}
           </a>
         )}
         <Link
@@ -82,6 +137,34 @@ export function CenterCard({
           {t(locale, 'reportIssue')}
         </Link>
       </div>
+      {(center.serviceArea || center.operatingHours || operator) && (
+        <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+          {center.serviceArea && (
+            <div>
+              <dt className="font-semibold">{t(locale, 'serviceArea')}</dt>
+              <dd className="whitespace-pre-line">
+                {center.serviceArea} · {fieldStatus('serviceArea')}
+              </dd>
+            </div>
+          )}
+          {center.operatingHours && (
+            <div>
+              <dt className="font-semibold">{t(locale, 'operatingHours')}</dt>
+              <dd className="whitespace-pre-line">
+                {center.operatingHours} · {fieldStatus('operatingHours')}
+              </dd>
+            </div>
+          )}
+          {operator && (
+            <div>
+              <dt className="font-semibold">{t(locale, 'operatorType')}</dt>
+              <dd>
+                {operator} · {fieldStatus('operatorType')}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
       {!!center.operatingLanguages?.length && (
         <p className="mt-4 text-sm">
           {t(locale, 'languages')} ·{' '}

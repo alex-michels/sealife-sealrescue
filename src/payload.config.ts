@@ -17,6 +17,7 @@ import { Sources } from './collections/Sources'
 import { Glossary } from './collections/Glossary'
 import { AgentProposals, AgentRuns } from './collections/Agents'
 import { UserSubmissions, Reactions } from './collections/Community'
+import { RescueGuidance } from './globals/RescueGuidance'
 import { SectionContent } from './globals/SectionContent'
 import { isEditor } from './access/roles'
 import { mediaDirWarning, mediaStaticDir } from './media/storage'
@@ -101,7 +102,12 @@ export default buildConfig({
     importMap: { baseDir: dirname },
     components: {
       afterNavLinks: ['/app/(payload)/admin/components/ProposalReviewLink#ProposalReviewLink'],
-      views: { agentReview: { Component: '/app/(payload)/admin/components/ProposalReviewView#ProposalReviewView', path: '/agent-review' } },
+      views: {
+        agentReview: {
+          Component: '/app/(payload)/admin/components/ProposalReviewView#ProposalReviewView',
+          path: '/agent-review',
+        },
+      },
     },
   },
   editor: lexicalEditor(),
@@ -121,7 +127,7 @@ export default buildConfig({
     Reactions,
     Media,
   ],
-  globals: [SectionContent],
+  globals: [SectionContent, RescueGuidance],
   endpoints: [leaderboardStart, leaderboardSubmit, leaderboardRead, gameConfigRead],
   localization: {
     // Контент-локали берутся из единого источника (src/i18n/config.ts): ru/en.
