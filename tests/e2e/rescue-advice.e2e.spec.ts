@@ -26,6 +26,9 @@ test.describe('«Нашёл тюленя» — контракт безопасн
   }) => {
     const lead = page.getByText(/одинокий детёныш не обязательно брошен/i)
     await expect(lead).toBeVisible()
+    await expect(page.getByRole('complementary', { name: 'Источники' })).toContainText(
+      'Машинный перевод',
+    )
     await expect(page.getByText(/люди рядом могут помешать ей вернуться/i)).toBeVisible()
   })
 
@@ -78,6 +81,13 @@ test.describe('«Нашёл тюленя» — контракт безопасн
     await expect(page.getByText(/pup on its own is not necessarily abandoned/i)).toBeVisible()
     await expect(page.getByText(/Never push or carry a seal into the water/i)).toBeVisible()
     await expect(page.getByText(/pups can inflict serious bites/i)).toBeVisible()
+    const sources = page.getByRole('complementary', { name: 'Sources' })
+    await expect(sources.getByRole('link', { name: 'Seal Rescue Ireland' })).toHaveAttribute(
+      'href',
+      'https://www.sealrescueireland.org/what-we-do/rescue/',
+    )
+    await expect(sources).toContainText('Facts checked by an agent')
+    await expect(sources).not.toContainText('Machine translation')
     await expect(page.getByText(/at least 100 metres/i).first()).toBeVisible()
   })
 })

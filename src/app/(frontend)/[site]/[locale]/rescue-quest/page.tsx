@@ -5,6 +5,7 @@ import {
 } from '@/app/(frontend)/_components/sections/section'
 import { SectionShell } from '@/app/(frontend)/_components/sections/SectionShell'
 import { RescueQuest } from '@/app/(frontend)/_components/rescue/RescueQuest'
+import { GuidanceSources } from '@/app/(frontend)/_components/rescue/GuidanceSources'
 import { readGuidance } from '@/rescue/readGuidance'
 
 const SLUG = 'rescue-quest'
@@ -24,6 +25,7 @@ export default async function RescueQuestPage({ params }: { params: RouteParams 
       narrow
     >
       <RescueQuest locale={locale} quest={quest} />
+      <GuidanceSources locale={locale} />
     </SectionShell>
   )
 }

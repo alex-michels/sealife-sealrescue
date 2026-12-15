@@ -110,6 +110,7 @@ type UIKey =
   // Порядок в UI намеренный: сначала «обычно норма», потом что делать, потом чего НЕ делать,
   // и только потом признаки, по которым звонить. Если начать с шагов, читатель считает, что
   // вмешаться надо всегда, — а изъятие здоровых детёнышей и есть главный реальный вред.
+  | 'guidanceEdition'
   | 'rescueHeadline'
   | 'rescueNormal'
   | 'rescueDoTitle'
@@ -247,6 +248,7 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     speciesRange: 'Ареал',
     speciesLength: 'Размер',
     speciesConservation: 'Охранный статус',
+    guidanceEdition: 'Источники исходной версии от 15 декабря 2026 года',
     rescueHeadline: 'Нашёл тюленя на берегу?',
     rescueNormal:
       'Тюлени отдыхают и линяют на берегу. Одинокий детёныш не обязательно брошен. У некоторых видов мать уходит за кормом. Люди рядом могут помешать ей вернуться.',
@@ -395,6 +397,7 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     speciesRange: 'Range',
     speciesLength: 'Size',
     speciesConservation: 'Conservation status',
+    guidanceEdition: 'Sources for the original guidance of 15 December 2026',
     rescueHeadline: 'Found a seal on the beach?',
     rescueNormal:
       'Seals rest and moult on land. A pup on its own is not necessarily abandoned. In some species the mother leaves to feed. People nearby can keep her from returning.',

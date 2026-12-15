@@ -48,6 +48,44 @@ it('revalidates stored evidence and builds an unpublished draft with verificatio
     sources: [2, 1],
   })
 })
+it('BIO-15 separates V1 broken links from operational status, even on legacy updates', () => {
+  const proposal = storedResearcherProposal(doc)
+  const expected = { status: 'needs_check', websiteStatus: 'broken', _status: 'draft' }
+  const website = proposal.sources[0].url
+  expect(centerDraftData(proposal, { ...target, website, status: 'link_broken' })).toMatchObject(
+    expected,
+  )
+  const broken = {
+    ...proposal,
+    proposalType: 'broken_link' as const,
+    targetId: '101',
+    diff: [{ field: 'status' as const, from: 'active', to: 'link_broken' as const }],
+    evidence: [{ ...proposal.evidence[0], field: 'status' as const }],
+  }
+  expect(centerDraftData(broken, { ...target, website })).toMatchObject(expected)
+  expect(() => centerDraftData(broken, target)).toThrow('target_changed')
+  expect(() => centerDraftData(broken, { ...target, website: 'https://new.example/' })).toThrow(
+    'target_changed',
+  )
+  expect(() =>
+    centerDraftData({ ...broken, evidence: proposal.evidence }, { ...target, website }),
+  ).toThrow('target_changed')
+  expect(() =>
+    centerDraftData(
+      {
+        ...broken,
+        diff: [...broken.diff, { field: 'website', from: website, to: 'https://new.example/' }],
+      },
+      { ...target, website },
+    ),
+  ).toThrow('target_changed')
+  expect(
+    centerDraftData(
+      { ...proposal, diff: [{ field: 'website', from: null, to: 'https://new.example/' }] },
+      { ...target, status: 'link_broken' },
+    ),
+  ).toMatchObject({ status: 'needs_check', websiteStatus: 'unknown' })
+})
 it.each([
   { evidence: {} },
   { diff: { _status: { from: 'draft', to: 'published' } } },

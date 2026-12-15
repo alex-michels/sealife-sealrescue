@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { t } from '@/i18n/ui'
 import { doKeys } from '@/rescue/guidanceFields'
+import { GuidanceSources } from '@/app/(frontend)/_components/rescue/GuidanceSources'
 import { readGuidance } from '@/rescue/readGuidance'
 import { Card } from '../ui/Card'
 import { EqualCardGrid } from '../ui/EqualCardGrid'
@@ -47,13 +48,12 @@ export async function SealrescueHome({
         >
           {field('rescueCta')}
         </Link>
+        <GuidanceSources locale={locale} />
       </section>
 
       {/* Хаб разделов спасения — вход во весь sealrescue (M0-T19). */}
       <section>
-        <h2 className="mb-4 text-2xl">
-          {{ ru: 'Разделы', en: 'Sections', de: 'Bereiche' }[locale]}
-        </h2>
+        <h2 className="mb-4 text-2xl">{{ ru: 'Разделы', en: 'Sections' }[locale]}</h2>
         <EqualCardGrid>
           {sections.map((s) => (
             <li key={s.slug}>

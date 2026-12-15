@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { doKeys, neverKeys, signKeys } from '@/rescue/guidanceFields'
+import { GuidanceSources } from '@/app/(frontend)/_components/rescue/GuidanceSources'
 import { readGuidance } from '@/rescue/readGuidance'
 import {
   requireSection,
@@ -74,6 +75,7 @@ export default async function WhatToDoPage({ params }: { params: RouteParams }) 
           {field('questCta')}
         </Link>
       </div>
+      <GuidanceSources locale={locale} />
     </SectionShell>
   )
 }

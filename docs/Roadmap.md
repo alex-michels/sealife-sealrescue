@@ -708,7 +708,7 @@
   — **2026-09-10:** REST-клиент и `runResearcher()` проверяют роль и контракт, сохраняют только pending, связывают предложение с audit run; null = abstention. Без секретов/сырых ответов в логах, без автоматического повтора неоднозначного POST. Unit + e2e с настоящим API-ключом; инструкция: `docs/agents/researcher-runner.md`. Cron/idempotency/budget остаются M2-T10.
 * [ ] **M2-T10** Cron + бюджет-лимит AI API + лог `cost`. *[M]* → SEC
 * [x] **M2-T11** Allowlist источников через `Source.trustLevel`. *[S]* → SEC
-  — **2026-09-10:** порог trustLevel >= 0.8, точные HTTPS URL; агенты создают только trust=0 и не меняют URL/type/trust. Поиск не расширяет allowlist; новые источники одобряет editor/admin.
+  — **2026-09-10:** порог trustLevel >= 0.8, точные HTTPS URL; агенты создают только trust=0 и не меняют URL/type/trust и дату загрузки (BIO-15). Поиск не расширяет allowlist; новые источники одобряет editor/admin.
 
 ### Дашборд (ревью)
 
