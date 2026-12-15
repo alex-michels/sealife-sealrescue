@@ -47,11 +47,14 @@ export default defineConfig({
     command: standaloneDir ? 'node server.js' : process.env.CI ? 'npm run start' : 'npm run dev',
     ...(standaloneDir && {
       cwd: standaloneDir,
+      // Ubuntu's localhost resolves to both ::1 and 127.0.0.1. Match next start's dual-stack listener.
       // The test runner's tsx loader is a dev dependency outside the release.
-      env: { HOSTNAME: '127.0.0.1', PORT: '3000', NODE_OPTIONS: '--no-deprecation' },
+      env: { HOSTNAME: '::', PORT: '3000', NODE_OPTIONS: '--no-deprecation' },
+      stdout: 'pipe',
+      stderr: 'pipe',
     }),
     reuseExistingServer: !standaloneDir && !process.env.CI,
-    url: 'http://localhost:3000',
+    url: standaloneDir ? 'http://127.0.0.1:3000/en' : 'http://localhost:3000',
     // Холодный старт dev-сервера (первый компайл) занимает ~90 с — дефолтных 60 с мало.
     timeout: 180_000,
   },

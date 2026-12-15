@@ -789,13 +789,7 @@ export interface AgentProposal {
   id: number;
   summary: string;
   proposalType:
-    | 'center_update'
-    | 'new_center'
-    | 'news_draft'
-    | 'broken_link'
-    | 'stale_translation'
-    | 'seo_suggestion'
-    | 'other';
+    'center_update' | 'new_center' | 'news_draft' | 'broken_link' | 'stale_translation' | 'seo_suggestion' | 'other';
   /**
    * slug целевой коллекции, напр. rescue-centers
    */
