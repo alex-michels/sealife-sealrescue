@@ -470,7 +470,7 @@ export interface Species {
      */
     sourceUrl?: string | null;
     /**
-     * Какой это реестр. Разные системы путают: «Threatened» у морского зайца — это US ESA, а не код IUCN (в IUCN он LC).
+     * Выберите реестр оценки. Категории US ESA и глобальной Красной книги IUCN различаются.
      */
     listingSystem?: ('iucn' | 'helcom' | 'national' | 'esa') | null;
   };
@@ -773,7 +773,36 @@ export interface Glossary {
    */
   doNotTranslate?: boolean | null;
   /**
-   * Источник термина/статуса. Охранные статусы в заметках непроверяемы — при переносе в структурные поля указывайте ссылку (BIO-10/BIO-13).
+   * Код охранного статуса. Для терминов без подтверждённой оценки оставьте поле пустым.
+   */
+  conservationStatus?: ('LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'DD') | null;
+  /**
+   * Контекст охранного статуса. Без него «VU» невозможно отличить от «VU у подвида» — и невозможно перепроверить.
+   */
+  conservationAssessment?: {
+    /**
+     * ЧТО именно оценено. Обязателен по смыслу: глобальный статус вида и статус подвида/субпопуляции часто различаются на несколько ступеней.
+     */
+    scope?: ('species' | 'subspecies' | 'subpopulation' | 'regional') | null;
+    /**
+     * Что стоит в оценке, если это не сам вид: напр. «Pusa hispida botnica» (балтийский подвид). Латынь не локализуется.
+     */
+    assessedEntity?: string | null;
+    /**
+     * Год оценки. Статусы пересматриваются — без года они непроверяемы.
+     */
+    assessmentYear?: number | null;
+    /**
+     * Ссылка на первоисточник оценки (страница IUCN Red List). По ней агент сверяет статус при перепроверке.
+     */
+    sourceUrl?: string | null;
+    /**
+     * Выберите реестр оценки. Категории US ESA и глобальной Красной книги IUCN различаются.
+     */
+    listingSystem?: ('iucn' | 'helcom' | 'national' | 'esa') | null;
+  };
+  /**
+   * Дополнительные источники термина. Ссылку на оценку указывайте в её контексте.
    */
   sources?: (number | Source)[] | null;
   updatedAt: string;
@@ -1293,6 +1322,16 @@ export interface GlossarySelect<T extends boolean = true> {
       };
   note?: T;
   doNotTranslate?: T;
+  conservationStatus?: T;
+  conservationAssessment?:
+    | T
+    | {
+        scope?: T;
+        assessedEntity?: T;
+        assessmentYear?: T;
+        sourceUrl?: T;
+        listingSystem?: T;
+      };
   sources?: T;
   updatedAt?: T;
   createdAt?: T;

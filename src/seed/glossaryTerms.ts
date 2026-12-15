@@ -1,3 +1,5 @@
+import type { ConservationAssessmentSeed, SpeciesSeed } from './m1SeedData'
+
 /**
  * Стартовый набор глоссария/TM. Пополняется в админке; здесь — посевные данные.
  * `note` — на русском (исходная локаль); en-перевод термина — в `en`.
@@ -5,13 +7,8 @@
  * `variants` — локализованные: отдельные списки для ru и en (поле variants в схеме
  * стало localized). У варианта может быть свой тег `category`; пусто = тег записи.
  *
- * ## Коды IUCN здесь — фактура, а не украшение (BIO-10)
- * Аудит 2026-07-26 нашёл четыре неверных кода. Правило на будущее: код в заметке — это
- * ГЛОБАЛЬНАЯ оценка ВИДА по IUCN. Национальные красные книги и US ESA — другие инструменты
- * с другими словами («Threatened» у морского зайца — именно ESA), и в код IUCN они не
- * подставляются. Оценка подвида/субпопуляции живёт не здесь, а в структурном поле
- * `conservationAssessment` у `species` (BIO-13). Занижать статус нельзя ни в какую сторону,
- * но для природоохранного сайта занижение опаснее завышения.
+ * BIO-10 / BIO-13. В сиде указываем глобальную оценку вида. Ссылки, даты сверки, ограничения
+ * и разбор расхождений с прежними заметками — в docs/migrations/BIO-13-glossary-conservation.md.
  *
  * ## Терминология haul-out (BIO-12)
  * «Лежбище»/«rookery» — про ушастых тюленей и птиц. У настоящих тюленей место выхода на
@@ -29,6 +26,26 @@ export type GlossarySeed = {
   note?: string
   variants?: { ru?: VariantSeed[]; en?: VariantSeed[] }
   doNotTranslate?: boolean
+  conservationStatus?: SpeciesSeed['conservationStatus']
+  conservationAssessment?: ConservationAssessmentSeed
+}
+
+function iucn(
+  assessedEntity: string,
+  conservationStatus: NonNullable<SpeciesSeed['conservationStatus']>,
+  assessmentYear: number,
+  assessmentPath: `${number}/${number}`,
+) {
+  return {
+    conservationStatus,
+    conservationAssessment: {
+      scope: 'species',
+      assessedEntity,
+      assessmentYear,
+      listingSystem: 'iucn',
+      sourceUrl: `https://www.iucnredlist.org/species/${assessmentPath}`,
+    } satisfies ConservationAssessmentSeed,
+  }
 }
 
 export const glossaryTerms: GlossarySeed[] = [
@@ -97,7 +114,8 @@ export const glossaryTerms: GlossarySeed[] = [
     source: 'морж',
     en: 'walrus',
     category: 'term',
-    note: 'Odobenus rosmarus, сем. Odobenidae (моржовые) — единственный современный вид семейства. IUCN: VU.',
+    note: 'Odobenus rosmarus, сем. Odobenidae (моржовые) — единственный современный вид семейства.',
+    ...iucn('Odobenus rosmarus', 'VU', 2025, '15106/272356023'),
   },
 
   // — Виды: ушастые тюлени (Otariidae) — морские котики —
@@ -105,39 +123,45 @@ export const glossaryTerms: GlossarySeed[] = [
     source: 'северный морской котик',
     en: 'northern fur seal',
     category: 'term',
-    note: 'Callorhinus ursinus, сем. Otariidae. IUCN: VU.',
+    note: 'Callorhinus ursinus, сем. Otariidae.',
+    ...iucn('Callorhinus ursinus', 'VU', 2015, '3590/45224953'),
   },
   {
     source: 'южноамериканский морской котик',
     en: 'South American fur seal',
     category: 'term',
-    note: 'Arctocephalus australis, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus australis, сем. Otariidae.',
+    ...iucn('Arctocephalus australis', 'LC', 2016, '2055/45223529'),
   },
   {
     source: 'новозеландский морской котик',
     en: 'New Zealand fur seal',
     category: 'term',
-    note: 'Arctocephalus forsteri, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus forsteri, сем. Otariidae.',
+    ...iucn('Arctocephalus forsteri', 'LC', 2014, '41664/45230026'),
   },
   {
     source: 'галапагосский морской котик',
     en: 'Galápagos fur seal',
     category: 'term',
-    note: 'Arctocephalus galapagoensis, сем. Otariidae. IUCN: EN (вымирающий).',
+    note: 'Arctocephalus galapagoensis, сем. Otariidae.',
+    ...iucn('Arctocephalus galapagoensis', 'EN', 2014, '2057/45223722'),
   },
   {
     source: 'кергеленский морской котик',
     en: 'Antarctic fur seal',
     category: 'term',
     variants: { ru: [{ value: 'антарктический морской котик' }] },
-    note: 'Arctocephalus gazella, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus gazella, сем. Otariidae.',
+    ...iucn('Arctocephalus gazella', 'EN', 2026, '2058/293563664'),
   },
   {
     source: 'фернандесский морской котик',
     en: 'Juan Fernández fur seal',
     category: 'term',
     variants: { ru: [{ value: 'морской котик Хуан-Фернандеса' }] },
-    note: 'Arctocephalus philippii, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus philippii, сем. Otariidae.',
+    ...iucn('Arctocephalus philippii', 'LC', 2014, '2059/61953525'),
   },
   {
     source: 'капский морской котик',
@@ -147,20 +171,23 @@ export const glossaryTerms: GlossarySeed[] = [
       ru: [{ value: 'южноафриканский морской котик' }, { value: 'бурый морской котик' }],
       en: [{ value: 'brown fur seal' }],
     },
-    note: 'Arctocephalus pusillus, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus pusillus, сем. Otariidae.',
+    ...iucn('Arctocephalus pusillus', 'LC', 2015, '2060/45224212'),
   },
   {
     source: 'гуадалупский морской котик',
     en: 'Guadalupe fur seal',
     category: 'term',
-    note: 'Arctocephalus townsendi, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus townsendi, сем. Otariidae.',
+    ...iucn('Arctocephalus townsendi', 'LC', 2014, '2061/45224420'),
   },
   {
     source: 'субантарктический морской котик',
     en: 'Subantarctic fur seal',
     category: 'term',
     variants: { ru: [{ value: 'субтропический морской котик' }] },
-    note: 'Arctocephalus tropicalis, сем. Otariidae. IUCN: LC.',
+    note: 'Arctocephalus tropicalis, сем. Otariidae.',
+    ...iucn('Arctocephalus tropicalis', 'LC', 2014, '2062/45224547'),
   },
 
   // — Виды: ушастые тюлени (Otariidae) — морские львы —
@@ -172,39 +199,45 @@ export const glossaryTerms: GlossarySeed[] = [
       ru: [{ value: 'морской лев Стеллера' }, { value: 'северный морской лев' }],
       en: [{ value: 'northern sea lion' }],
     },
-    note: 'Eumetopias jubatus, сем. Otariidae — крупнейший из ушастых тюленей. IUCN: NT.',
+    note: 'Eumetopias jubatus, сем. Otariidae — крупнейший из ушастых тюленей.',
+    ...iucn('Eumetopias jubatus', 'NT', 2016, '8239/45225749'),
   },
   {
     source: 'австралийский морской лев',
     en: 'Australian sea lion',
     category: 'term',
-    note: 'Neophoca cinerea, сем. Otariidae. IUCN: EN (вымирающий).',
+    note: 'Neophoca cinerea, сем. Otariidae.',
+    ...iucn('Neophoca cinerea', 'EN', 2014, '14549/45228341'),
   },
   {
     source: 'южный морской лев',
     en: 'South American sea lion',
     category: 'term',
     variants: { ru: [{ value: 'южноамериканский морской лев' }] },
-    note: 'Otaria flavescens, сем. Otariidae. IUCN: LC.',
+    note: 'Otaria flavescens, сем. Otariidae. В указанной оценке IUCN использовано имя Otaria byronia.',
+    ...iucn('Otaria byronia', 'LC', 2015, '41665/61948292'),
   },
   {
     source: 'новозеландский морской лев',
     en: 'New Zealand sea lion',
     category: 'term',
     variants: { en: [{ value: "Hooker's sea lion" }] },
-    note: 'Phocarctos hookeri, сем. Otariidae. IUCN: EN (вымирающий).',
+    note: 'Phocarctos hookeri, сем. Otariidae.',
+    ...iucn('Phocarctos hookeri', 'EN', 2014, '17026/1306343'),
   },
   {
     source: 'калифорнийский морской лев',
     en: 'California sea lion',
     category: 'term',
-    note: 'Zalophus californianus, сем. Otariidae. IUCN: LC.',
+    note: 'Zalophus californianus, сем. Otariidae.',
+    ...iucn('Zalophus californianus', 'LC', 2014, '41666/45230310'),
   },
   {
     source: 'галапагосский морской лев',
     en: 'Galápagos sea lion',
     category: 'term',
-    note: 'Zalophus wollebaeki, сем. Otariidae. IUCN: EN (вымирающий).',
+    note: 'Zalophus wollebaeki, сем. Otariidae.',
+    ...iucn('Zalophus wollebaeki', 'EN', 2014, '41668/45230540'),
   },
 
   // — Виды: настоящие тюлени (Phocidae) —
@@ -216,33 +249,38 @@ export const glossaryTerms: GlossarySeed[] = [
       ru: [{ value: 'пёстрая нерпа' }],
       en: [{ value: 'harbor seal' }, { value: 'common seal' }],
     },
-    note: 'Phoca vitulina, сем. Phocidae. IUCN: LC. Чаще всего встречается людям на побережье.',
+    note: 'Phoca vitulina, сем. Phocidae. Чаще всего встречается людям на побережье.',
+    ...iucn('Phoca vitulina', 'LC', 2016, '17013/45229114'),
   },
   {
     source: 'ларга',
     en: 'spotted seal',
     category: 'term',
     variants: { ru: [{ value: 'пятнистый тюлень' }], en: [{ value: 'largha seal' }] },
-    note: 'Phoca largha, сем. Phocidae. IUCN: LC.',
+    note: 'Phoca largha, сем. Phocidae.',
+    ...iucn('Phoca largha', 'LC', 2015, '17023/45229806'),
   },
   {
     source: 'кольчатая нерпа',
     en: 'ringed seal',
     category: 'term',
-    note: 'Pusa hispida, сем. Phocidae. IUCN: LC. Делает снежные норы для детёнышей.',
+    note: 'Pusa hispida, сем. Phocidae. Делает снежные норы для детёнышей.',
+    ...iucn('Pusa hispida', 'LC', 2016, '41672/45231341'),
   },
   {
     source: 'байкальская нерпа',
     en: 'Baikal seal',
     category: 'term',
     variants: { en: [{ value: 'nerpa' }] },
-    note: 'Pusa sibirica, сем. Phocidae — единственный исключительно пресноводный тюлень. IUCN: LC.',
+    note: 'Pusa sibirica, сем. Phocidae — единственный исключительно пресноводный тюлень.',
+    ...iucn('Pusa sibirica', 'LC', 2015, '41676/45231738'),
   },
   {
     source: 'каспийская нерпа',
     en: 'Caspian seal',
     category: 'term',
-    note: 'Pusa caspica, сем. Phocidae. IUCN: EN (вымирающий).',
+    note: 'Pusa caspica, сем. Phocidae.',
+    ...iucn('Pusa caspica', 'EN', 2015, '41669/45230700'),
   },
   {
     source: 'серый тюлень',
@@ -252,71 +290,82 @@ export const glossaryTerms: GlossarySeed[] = [
       ru: [{ value: 'длинномордый тюлень' }, { value: 'тевяк' }],
       en: [{ value: 'gray seal' }],
     },
-    note: 'Halichoerus grypus, сем. Phocidae. IUCN: LC. Имя — греческое: hali- «море» + choiros «свинья» + grypos «крючконосый», т.е. «морская свинья с крючковатым носом». «Тевяк» и «лошадиная морда» — народные прозвища, не перевод.',
+    note: 'Halichoerus grypus, сем. Phocidae. Имя — греческое: hali- «море» + choiros «свинья» + grypos «крючконосый», т.е. «морская свинья с крючковатым носом». «Тевяк» и «лошадиная морда» — народные прозвища, не перевод.',
+    ...iucn('Halichoerus grypus', 'LC', 2016, '9660/45226042'),
   },
   {
     source: 'морской заяц',
     en: 'bearded seal',
     category: 'term',
     variants: { ru: [{ value: 'лахтак' }] },
-    note: 'Erignathus barbatus, сем. Phocidae. IUCN: LC. Запомнившийся «Threatened» — это US ESA (берингийская и охотская DPS), другой инструмент, а не код IUCN.',
+    note: 'Erignathus barbatus, сем. Phocidae. Категория Threatened по US ESA относится к берингийской и охотской популяциям (DPS).',
+    ...iucn('Erignathus barbatus', 'NT', 2024, '8010/279175908'),
   },
   {
     source: 'хохлач',
     en: 'hooded seal',
     category: 'term',
     variants: { ru: [{ value: 'тюлень-хохлач' }] },
-    note: 'Cystophora cristata, сем. Phocidae. IUCN: VU (уязвимый).',
+    note: 'Cystophora cristata, сем. Phocidae.',
+    ...iucn('Cystophora cristata', 'EN', 2025, '6204/279892432'),
   },
   {
     source: 'гренландский тюлень',
     en: 'harp seal',
     category: 'term',
     variants: { ru: [{ value: 'лысун' }] },
-    note: 'Pagophilus groenlandicus, сем. Phocidae. IUCN: LC — один из самых многочисленных тюленей (миллионы особей). Детёныш-белёк — символ кампаний против промысла.',
+    note: 'Pagophilus groenlandicus, сем. Phocidae. Детёныш в белом эмбриональном мехе — белёк.',
+    ...iucn('Pagophilus groenlandicus', 'NT', 2024, '41671/280391816'),
   },
   {
     source: 'крылатка',
     en: 'ribbon seal',
     category: 'term',
     variants: { ru: [{ value: 'полосатый тюлень' }] },
-    note: 'Histriophoca fasciata, сем. Phocidae. IUCN: LC.',
+    note: 'Histriophoca fasciata, сем. Phocidae.',
+    ...iucn('Histriophoca fasciata', 'LC', 2015, '41670/45230946'),
   },
   {
     source: 'морской леопард',
     en: 'leopard seal',
     category: 'term',
-    note: 'Hydrurga leptonyx, сем. Phocidae — крупный антарктический хищник. IUCN: LC.',
+    note: 'Hydrurga leptonyx, сем. Phocidae — крупный антарктический хищник.',
+    ...iucn('Hydrurga leptonyx', 'LC', 2015, '10340/45226422'),
   },
   {
     source: 'тюлень Уэдделла',
     en: 'Weddell seal',
     category: 'term',
-    note: 'Leptonychotes weddellii, сем. Phocidae. IUCN: LC.',
+    note: 'Leptonychotes weddellii, сем. Phocidae.',
+    ...iucn('Leptonychotes weddellii', 'LC', 2014, '11696/45226713'),
   },
   {
     source: 'тюлень-крабоед',
     en: 'crabeater seal',
     category: 'term',
-    note: 'Lobodon carcinophaga (= carcinophagus), сем. Phocidae — самый многочисленный тюлень планеты. IUCN: LC.',
+    note: 'Lobodon carcinophaga (= carcinophagus), сем. Phocidae — самый многочисленный тюлень планеты.',
+    ...iucn('Lobodon carcinophaga', 'LC', 2014, '12246/45226918'),
   },
   {
     source: 'тюлень Росса',
     en: 'Ross seal',
     category: 'term',
-    note: 'Ommatophoca rossii, сем. Phocidae. IUCN: LC.',
+    note: 'Ommatophoca rossii, сем. Phocidae.',
+    ...iucn('Ommatophoca rossii', 'LC', 2014, '15269/45228952'),
   },
   {
     source: 'северный морской слон',
     en: 'northern elephant seal',
     category: 'term',
-    note: 'Mirounga angustirostris, сем. Phocidae. IUCN: LC.',
+    note: 'Mirounga angustirostris, сем. Phocidae.',
+    ...iucn('Mirounga angustirostris', 'LC', 2014, '13581/45227116'),
   },
   {
     source: 'южный морской слон',
     en: 'southern elephant seal',
     category: 'term',
-    note: 'Mirounga leonina, сем. Phocidae — крупнейший из ластоногих. IUCN: LC.',
+    note: 'Mirounga leonina, сем. Phocidae — крупнейший из ластоногих.',
+    ...iucn('Mirounga leonina', 'VU', 2026, '13583/95970952'),
   },
   {
     source: 'тюлень-монах',
@@ -325,13 +374,15 @@ export const glossaryTerms: GlossarySeed[] = [
     variants: {
       ru: [{ value: 'средиземноморский тюлень-монах' }, { value: 'белобрюхий тюлень' }],
     },
-    note: 'Monachus monachus, сем. Phocidae — один из редчайших тюленей. IUCN: VU.',
+    note: 'Monachus monachus, сем. Phocidae — один из редчайших тюленей.',
+    ...iucn('Monachus monachus', 'VU', 2023, '13653/238637039'),
   },
   {
     source: 'гавайский тюлень-монах',
     en: 'Hawaiian monk seal',
     category: 'term',
-    note: 'Neomonachus schauinslandi, сем. Phocidae. IUCN: EN (вымирающий) — в природе около 1600 особей.',
+    note: 'Neomonachus schauinslandi, сем. Phocidae. По оценке NOAA, около 1600 особей. В США вид имеет отдельный статус Endangered по ESA.',
+    ...iucn('Neomonachus schauinslandi', 'VU', 2024, '13654/272355581'),
   },
 
   // — Анатомия и биология —
