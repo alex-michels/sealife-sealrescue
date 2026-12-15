@@ -22,6 +22,8 @@ The operator supplies the existing centre and source IDs through the
 | Evidence | The worker checks SHA-256 over the **entire** extracted UTF-8 snapshot. The quote must occur once, verbatim, at sentence boundaries. Its explicit date must match `eventDate`. |
 | Confidence | Use the lowest of the model estimate, registry trust and the cap for the cited source. The caps are 0.95 for the centre's own site and 0.70 for a news report. The order of other sources has no effect. |
 
+The sentence can follow a standalone heading such as “Latest news” or “Centre updates”.
+A line break after an arbitrary clause or disclaimer does not qualify as a sentence boundary.
 These are conservative editorial limits. They do not measure the probability that a story is true.
 
 ## What the editor receives
@@ -63,6 +65,13 @@ in the path are rejected. Editors must still check URLs and centre records for p
    the agent's check time. Human review and source verification remain unmarked. The editor
    can then write the headline, check attribution, edit the article and arrange translation.
    Publication is a separate human decision.
+
+An editor or administrator can also choose **Reject** in the **Approved** queue before
+a draft is created. If the source changes or the 24-hour snapshot window expires, record
+the reason in **Review notes**, reject the proposal and obtain a fresh signal. Rejection
+keeps the original approval and appends the reviewer, time, notes and proposed changes
+to the review history. It creates no draft. If another reviewer has already applied the
+proposal, the rejection cannot change that decision or the draft.
 
 The [review service](../../src/agents/newsReview.ts) recomputes the quote digest and a
 fingerprint binding the centre, citation, date, excerpt and confidence. It does not refetch the

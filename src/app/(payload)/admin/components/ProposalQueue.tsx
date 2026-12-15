@@ -19,6 +19,8 @@ const copy = {
     changes: 'Proposed changes',
     evidence: 'Sources and evidence',
     news: 'English news draft. Read the original report and check the event date before approval.',
+    approvedNews:
+      'Check the source again before creating a draft. If the evidence has expired or changed, reject this proposal and request a fresh one.',
     subject: 'Open rescue centre',
     approve: 'Approve',
     reject: 'Reject',
@@ -57,6 +59,8 @@ const copy = {
     changes: 'Предлагаемые изменения',
     evidence: 'Источники и доказательства',
     news: 'Черновик новости на английском. Прочитайте оригинал и проверьте дату события перед одобрением.',
+    approvedNews:
+      'Снова сверьте источник перед созданием черновика. Если данные изменились или срок проверки истёк, отклоните это предложение и запросите новое.',
     subject: 'Открыть карточку центра',
     approve: 'Одобрить',
     reject: 'Отклонить',
@@ -273,7 +277,8 @@ function ProposalCard({
       <h2>{doc.summary}</h2>
       {news && (
         <p>
-          {t.news}{' '}
+          {doc.status === 'pending' && t.news}
+          {doc.status === 'approved' && !targetId && t.approvedNews}{' '}
           {typeof evidence.centerId === 'number' && Number.isSafeInteger(evidence.centerId) && (
             <a href={`/admin/collections/rescue-centers/${evidence.centerId}`}>{t.subject}</a>
           )}
@@ -362,18 +367,18 @@ function ProposalCard({
             </details>
           )}
           {doc.status === 'pending' && (
-            <>
-              <button className={buttonClass} onClick={() => void act('approve')}>
-                {t.approve}
-              </button>{' '}
-              <button className={buttonClass} onClick={() => void act('reject')}>
-                {t.reject}
-              </button>
-            </>
-          )}
+            <button className={buttonClass} onClick={() => void act('approve')}>
+              {t.approve}
+            </button>
+          )}{' '}
           {doc.status === 'approved' && (
             <button className={buttonClass} onClick={() => void act('apply')}>
               {t.apply}
+            </button>
+          )}{' '}
+          {(doc.status === 'pending' || (news && doc.status === 'approved')) && (
+            <button className={buttonClass} onClick={() => void act('reject')}>
+              {t.reject}
             </button>
           )}
         </fieldset>

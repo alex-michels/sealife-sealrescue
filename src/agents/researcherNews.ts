@@ -125,7 +125,12 @@ export function prepareResearcherNews(output: unknown, input: NewsInput, now = n
   // Only the worker sees the full snapshot. Reject ambiguous and mid-sentence extracts here.
   const start = text.indexOf(item.quote)
   if (start < 0 || start !== text.lastIndexOf(item.quote)) reject()
-  if (start > 0 && !/[.!?]\s+$/u.test(text.slice(0, start))) reject()
+  const before = text.slice(0, start)
+  // A line break can also follow a disclaimer or a partial sentence. Accept only
+  // familiar standalone headings when there is no sentence boundary.
+  const heading =
+    /(?:^|\n)(?:(?:latest|recent|centre|center|rescue) )?(?:news|updates?|press releases?)\n$/iu
+  if (before && !/[.!?]\s+$/u.test(before) && !heading.test(before)) reject()
   if (!/^(?:\s|$)/u.test(text.slice(start + item.quote.length))) reject()
   return newsSignal(item, input.target, source, checkedAt, now)
 }

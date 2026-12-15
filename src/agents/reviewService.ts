@@ -125,7 +125,14 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
       if (doc.proposalType === 'news_draft' && action.action === 'edit')
         throw new ReviewError('news_edit_unsupported', 422)
       if (action.action === 'approve' || action.action === 'reject') {
-        if (doc.status !== 'pending') throw new ReviewError('pending_proposal_required')
+        // A news citation can expire between approval and application. Rejecting
+        // it must remain possible without validating that stale citation again.
+        const rejectApprovedNews =
+          action.action === 'reject' &&
+          doc.proposalType === 'news_draft' &&
+          doc.status === 'approved'
+        if (doc.status !== 'pending' && !rejectApprovedNews)
+          throw new ReviewError('pending_proposal_required')
         if (action.action === 'approve') {
           if (isPack(doc)) await validatePack(req, doc)
           else if (doc.proposalType === 'news_draft') await validateNews(req, doc)

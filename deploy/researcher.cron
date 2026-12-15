@@ -2,5 +2,5 @@
 SHELL=/bin/sh
 PATH=/usr/local/bin:/usr/bin:/bin
 DOTENV_CONFIG_PATH=/etc/sealife/researcher.env
-17 4 * * * researcher cd /opt/sealife-worker/current && /usr/bin/env node --import tsx scripts/researcher-run.mts /etc/sealife/center.json
-47 4 * * * researcher cd /opt/sealife-worker/current && /usr/bin/env node --import tsx scripts/researcher-run.mts /etc/sealife/news.json
+17 4 * * * researcher cd /opt/sealife-worker/current && /usr/bin/env node --import tsx scripts/researcher-run.mts /etc/sealife/center.json --live
+47 4 * * * researcher cd /opt/sealife-worker/current && /usr/bin/env node --import tsx scripts/researcher-run.mts /etc/sealife/news.json --live

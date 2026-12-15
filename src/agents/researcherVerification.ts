@@ -66,14 +66,21 @@ function wholeValue(text: string, start: number, value: string, field: string) {
     return /(?:^|[\r\n|,;:.!?–—])\s*$/u.test(left) && !/^[\p{L}\p{N}_-]/u.test(right)
   if (left && !/[\s"'(]$/u.test(left)) return false
   if (field === 'address' || field === 'country' || field === 'region') {
-    return /^(?:[\r\n]|[ \t]*(?:$|[;|]|\.(?:\s|$)|(?:phone|tel|e-?mail|website|address|country|region):))/i.test(
+    // A postcode or locality often follows a street on the next line.
+    if (field === 'address' && /[,;-]$/u.test(value)) return false
+    return /^\s*(?:$|[;|]|\.(?:\s|$)|(?:phone|tel|e-?mail|website|address|country|region):)/i.test(
       right,
     )
   }
   if (right && !/^(?:\s|[.,;:!?)"'](?:\s|$))/u.test(right)) return false
   if (field === 'phone') {
     // Neither a local suffix of an international number nor a dropped extension is safe.
-    return !/[\d+().-]\s*$/u.test(left) && !/^\s*(?:[\d(+/-]|ext\b|x\d)/iu.test(right)
+    return (
+      !/[\d+().-]\s*$/u.test(left) &&
+      !/^[\s,;:."')]*(?:[\d(+/#-]|ext(?:ension)?\b|x\s*[:.]?\s*\d|доб(?:авочный)?[.\s:]*\d)/iu.test(
+        right,
+      )
+    )
   }
   return true
 }

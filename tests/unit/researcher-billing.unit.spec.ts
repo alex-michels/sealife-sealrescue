@@ -246,6 +246,22 @@ describe('M2-T10 price and budget controls', () => {
       })
     },
   )
+  it('reports a committed overrun separately from a lost settlement response', async () => {
+    const { run, ledger, model, body, cms } = setup(lead)
+    model.mockResolvedValueOnce(
+      Response.json({ ...consumption, usage: { ...consumption.usage, output_tokens: 20000 } }),
+    )
+    ledger.settle.mockRejectedValueOnce(new AgentError('researcher_budget_overrun'))
+    await expect(run()).rejects.toThrow('run_11_failed_check_queue')
+    expect(ledger.settle).toHaveBeenCalledExactlyOnceWith(expect.anything(), 41079)
+    expect(cms).toHaveBeenCalledTimes(3)
+    expect(body(-1)).toMatchObject({
+      status: 'failed',
+      cost: 0.041079,
+      proposalsCreated: 0,
+      logs: { accounting: { settled: true, overrun: true } },
+    })
+  })
   it('stops on unexpected usage and does not enqueue a proposal after a failed settlement', async () => {
     const first = setup()
     first.search.mockResolvedValueOnce(Response.json({ ...searchResult, usage: { credits: 2 } }))
@@ -258,7 +274,7 @@ describe('M2-T10 price and budget controls', () => {
     expect(second.cms).toHaveBeenCalledTimes(3)
     expect(second.body(-1)).toMatchObject({
       cost: 0.001179,
-      logs: { accounting: { settled: false } },
+      logs: { accounting: { settled: false, overrun: false } },
     })
   })
 })

@@ -85,8 +85,10 @@ export async function extractSourceText(browser: Browser, html: string): Promise
       .locator('script,style,noscript,template,iframe,object,embed')
       .evaluateAll((elements) => elements.forEach((element) => element.remove()))
     const text = (await page.locator('body').innerText({ timeout: 5_000 }))
-      .replace(/\s+/g, ' ')
-      .trim()
+      .split(/\r?\n/)
+      .map((line) => line.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .join('\n')
     if (!text || text.length > MAX_SNAPSHOT_CHARS) throw new AgentError('source_text_rejected')
     return text
   } finally {

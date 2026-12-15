@@ -12,7 +12,8 @@ reviewing its authority. Prefer the centre's own website, then its official soci
 government bodies and recognised NGOs. A high numeric score permits fetching; it does not prove
 facts or assign a verified badge. Agents can submit candidate sources, but creation forces trust
 to zero and a hook prevents agents/translators from changing URL, type, trust or the last fetch date. Newly discovered
-sites require human approval before the worker may fetch them. Duplicate approved URLs are rejected.
+sites require human approval before the worker may fetch them. Only the IDs in the job are loaded individually from the CMS.
+Duplicate URLs in this selection are rejected.
 
 ## Network and parsing boundary
 
@@ -24,7 +25,8 @@ timeout, a 2 MB body limit, accepted HTML/plain-text types and no compressed bod
 
 Playwright parses downloaded HTML in Chromium with its OS sandbox enabled, JavaScript disabled,
 service workers blocked and all browser network requests aborted. Scripts, styles, frames, objects
-and templates are removed before text extraction. Empty or >100,000-character snapshots are rejected.
+and templates are removed before text extraction. Line breaks between visible text blocks
+are retained. Empty or >100,000-character snapshots are rejected.
 There is no fallback to `--no-sandbox`; the worker host must support Chromium's sandbox.
 
 The worker assigns source ID, URL and check time, and hashes exact extracted UTF-8 text with SHA-256.
@@ -45,10 +47,12 @@ Prepare an operator-owned job file.
 ```
 
 IDs above are examples; use actual CMS IDs. `targetId: null` researches a new centre. No arbitrary
-public-user input or staff data belongs in this file. Then run:
+public-user input or staff data belongs in this file. With no flag the worker only estimates the cost offline.
+Use the second command for a paid run.
 
 ```sh
-npx tsx scripts/researcher-run.mts job.json
+npx tsx scripts/researcher-run.mts job.json --estimate
+npx tsx scripts/researcher-run.mts job.json --live
 ```
 
 The Responses call uses `store: false`, JSON-object output, no tools and a 6,000-token output cap;

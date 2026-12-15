@@ -104,6 +104,7 @@ export class ResearcherBilling implements UsageMeter {
     outputTokens?: number
   } = {}
   private settled = false
+  private overrun = false
 
   constructor(
     private readonly ledger: Pick<ResearcherLedger, 'reserve' | 'settle'>,
@@ -163,8 +164,17 @@ export class ResearcherBilling implements UsageMeter {
     if (!this.hold || this.state === 'closed') return
     this.state = 'closed'
     if (this.uncertain) throw new AgentError('researcher_usage_unknown')
-    await this.ledger.settle(this.hold, safeMicros(this.micros))
-    this.settled = true
+    try {
+      await this.ledger.settle(this.hold, safeMicros(this.micros))
+      this.settled = true
+    } catch (error) {
+      // This response confirms the ledger recorded the charge and blocked the day.
+      if (error instanceof AgentError && error.code === 'researcher_budget_overrun') {
+        this.settled = true
+        this.overrun = true
+      }
+      throw error
+    }
   }
 
   audit() {
@@ -175,6 +185,7 @@ export class ResearcherBilling implements UsageMeter {
         jobKey: this.hold?.key,
         reservedMicros: this.pricing.reserveMicros,
         settled: this.settled,
+        overrun: this.overrun,
         ...this.usage,
       },
     }

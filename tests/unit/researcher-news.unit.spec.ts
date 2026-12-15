@@ -40,6 +40,23 @@ function fixture(quote = lead, eventDate = date) {
 }
 
 describe('M2-T08 · news about an existing rescue centre', () => {
+  it('distinguishes a separate news heading from a disclaimer or a split sentence', () => {
+    const { run, item, snapshot } = fixture()
+    snapshot.text = 'Centre home\nLatest news\n' + lead
+    item.snapshotHash = hash(snapshot.text)
+    expect(run()?.summary).toBe(lead)
+    for (const prefix of [
+      'False:\n',
+      'Unconfirmed reports\n',
+      'The centre denied\n',
+      'Latest news ',
+    ]) {
+      snapshot.text = prefix + lead
+      item.snapshotHash = hash(snapshot.text)
+      expect(run).toThrow('invalid_researcher_news')
+    }
+  })
+
   it('pins the exact lead and source to a pending signal without retaining the rest of the page', () => {
     const { run, snapshot, item } = fixture()
     const result = run()

@@ -93,9 +93,9 @@ async function fixture(now = new Date()) {
 }
 
 const current = (id: number) => payload.findByID({ collection: 'agent-proposals', id, depth: 0 })
-async function act(doc: AgentProposal, action: string, user = editor) {
+async function act(doc: AgentProposal, action: string, user = editor, notes = '') {
   const req = await createLocalReq({ user, locale: 'ru' }, payload)
-  return reviewProposal(req, doc.id, { action, expectedUpdatedAt: doc.updatedAt })
+  return reviewProposal(req, doc.id, { action, expectedUpdatedAt: doc.updatedAt, notes })
 }
 
 it('allows editor approval and one EN-only draft, retaining the centre link and evidence', async () => {
@@ -110,6 +110,9 @@ it('allows editor approval and one EN-only draft, retaining the centre link and 
   const id = Number(applied.targetId)
   articles.push(id)
   await expect(act(approved, 'apply')).resolves.toEqual(applied)
+  await expect(act(await current(pending.id), 'reject')).rejects.toMatchObject({
+    code: 'already_applied',
+  })
   const draft = await payload.findByID({
     collection: 'content',
     id,
@@ -211,6 +214,53 @@ it.each(['source', 'trust', 'centre'])(
   },
   30_000,
 )
+
+it('allows an editor to reject a stale approved signal without losing its approval history', async () => {
+  const { queue, prepared, centre, source } = await fixture()
+  const pending = await queue()
+  await act(pending, 'approve')
+  const approved = await current(pending.id)
+  await payload.update({
+    collection: 'sources',
+    id: source.id,
+    data: { url: source.url + '/correction' },
+  })
+  await expect(act(approved, 'apply')).rejects.toMatchObject({ code: 'invalid_news_entry' })
+  await expect(act(approved, 'reject', agent)).rejects.toMatchObject({ code: 'editor_required' })
+  await expect(
+    act({ ...approved, updatedAt: '2000-01-01T00:00:00.000Z' }, 'reject'),
+  ).rejects.toMatchObject({ code: 'proposal_changed' })
+
+  const notes = 'The source URL changed after approval.'
+  await expect(act(approved, 'reject', editor, notes)).resolves.toMatchObject({
+    status: 'rejected',
+  })
+  const rejected = await current(pending.id)
+  expect(rejected).toMatchObject({
+    status: 'rejected',
+    reviewerNotes: notes,
+    evidence: {
+      reviewHistory: [
+        { action: 'approve', actorId: editor.id, signalHash: prepared.evidence.signalHash },
+        {
+          action: 'reject',
+          actorId: editor.id,
+          at: expect.any(String),
+          notes,
+          diff: approved.diff,
+        },
+      ],
+    },
+  })
+  await expect(act(rejected, 'apply')).rejects.toMatchObject({ code: 'approved_proposal_required' })
+  await expect(act(rejected, 'reject')).rejects.toMatchObject({ code: 'pending_proposal_required' })
+  const drafts = await payload.find({
+    collection: 'content',
+    draft: true,
+    where: { 'crossLink.rescueCenter': { equals: centre.id } },
+  })
+  expect(drafts.totalDocs).toBe(0)
+}, 60_000)
 
 it('refuses expired evidence and a status change without a recorded approval', async () => {
   const old = await fixture(new Date(Date.now() - 25 * 60 * 60 * 1000))

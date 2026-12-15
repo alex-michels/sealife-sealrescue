@@ -77,6 +77,27 @@ const review = {
 }
 
 describe('M2-T08 — contact evidence', () => {
+  it('accepts a contact block after a heading and rejects incomplete multi-line addresses', () => {
+    const quote = name + '\nPhone: ' + phone
+    expect(verify([{ ...telephone, quote }], { text: 'Contact\n' + quote })).toMatchObject({
+      confidence: 0.9,
+    })
+    const street = '10 Test Way'
+    const to = street + '\nFiction Bay 12345'
+    const text = name + '\nAddress: ' + to + '\nPhone: ' + phone
+    expect(verify([{ field: 'address', to, quote: to }], { text })).toMatchObject({
+      confidence: 0.9,
+    })
+    expect(verify([{ field: 'address', to: street, quote: street }], { text })).toBeNull()
+  })
+
+  it.each([', ext. 35', ' x 35', ' extension 35', ' #35', '; доб. 35', '\nExt: 35'])(
+    'rejects phone numbers missing a trailing extension %s',
+    (suffix) => {
+      expect(verify([telephone], { text: telephone.quote + suffix })).toBeNull()
+    },
+  )
+
   it('accepts a complete address at the time of the documented capture', () => {
     const proposal = validateResearcherProposal(example, [snapshot], now)
     const input = {

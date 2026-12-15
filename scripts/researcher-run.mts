@@ -15,11 +15,15 @@ import {
 
 async function run() {
   const [jobFile, flag] = process.argv.slice(2)
-  if (!jobFile || process.argv.length > 4 || (flag && flag !== '--estimate'))
+  if (
+    !jobFile ||
+    process.argv.length > 4 ||
+    (flag !== undefined && flag !== '--estimate' && flag !== '--live')
+  )
     throw new AgentError('invalid_job_arguments')
   const job = researchJobSchema.parse(JSON.parse(await readFile(jobFile, 'utf8')))
   const pricing = readResearcherPricing(process.env)
-  if (flag === '--estimate') {
+  if (flag !== '--live') {
     // Offline validation. Do not query the CMS or expose the job text.
     const { dailyLimitMicros, reserveMicros } = pricing
     return { dailyLimitMicros, reserveMicros, fitsEmptyDay: reserveMicros <= dailyLimitMicros }
@@ -54,12 +58,7 @@ async function run() {
         client,
         job,
         {
-          sources: async () => {
-            const result = z
-              .object({ docs: z.array(z.unknown()), hasNextPage: z.literal(false) })
-              .parse(await client.request('/api/sources?limit=1000&depth=0'))
-            return result.docs
-          },
+          sources: () => client.selectedSources(job.sourceIds),
           target: async (id) =>
             z
               .record(z.string(), z.unknown())

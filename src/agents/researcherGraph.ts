@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph'
 import { z } from 'zod'
-import { AgentCMSClient, AgentError } from './cmsClient'
+import { AgentCMSClient, AgentError, researchSourceIds } from './cmsClient'
 import { allowedSources, type ResearchSource } from './sourcePolicy'
 import {
   researcherFields,
@@ -17,10 +17,9 @@ export const researchJobSchema = z
     mode: z.enum(['center', 'news']).optional(),
     query: z.string().trim().min(1).max(500),
     targetId: z.number().int().positive().nullable(),
-    sourceIds: z.array(z.number().int().positive()).min(1).max(3),
+    sourceIds: researchSourceIds,
   })
   .refine((job) => job.mode !== 'news' || job.targetId !== null)
-  .refine((job) => new Set(job.sourceIds).size === job.sourceIds.length)
 export type ResearchJob = z.infer<typeof researchJobSchema>
 
 export interface ResearchDependencies {
