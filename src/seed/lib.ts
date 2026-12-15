@@ -303,7 +303,6 @@ export async function seedM1(
         },
       })
     }
-
   }
 
   const species: SeedCounts = { created: 0, updated: 0, skipped: 0 }
@@ -376,7 +375,6 @@ export async function seedM1(
         },
       })
     }
-
   }
 
   const games = await seedGames(payload)

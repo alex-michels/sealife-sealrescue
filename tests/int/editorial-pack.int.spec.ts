@@ -37,7 +37,19 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
         ids.push(source.id)
       }
       const data = packProposal(entry, ids)
-      const doc = await payload.create({ collection: 'agent-proposals', data: {...data, status:'pending',evidence:{...data.evidence, reviewHistory:[{action:'approve'}],appliedTargetId:999}}, depth: 0 })
+      const doc = await payload.create({
+        collection: 'agent-proposals',
+        data: {
+          ...data,
+          status: 'pending',
+          evidence: {
+            ...data.evidence,
+            reviewHistory: [{ action: 'approve' }],
+            appliedTargetId: 999,
+          },
+        },
+        depth: 0,
+      })
       proposals.push(doc.id)
       expect(doc.evidence).not.toHaveProperty('reviewHistory')
       expect(doc.evidence).not.toHaveProperty('appliedTargetId')
