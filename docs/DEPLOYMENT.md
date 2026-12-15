@@ -126,10 +126,13 @@
 * Артефакт = `.next/standalone` + скопированные `.next/static` и `public/` (Next их в standalone не
   кладёт; `public/` содержит саму игру). Приложение слушает `127.0.0.1:3000`, наружу — только Caddy.
   Хранятся последние 5 релизов в `/opt/sealife/releases/` (старые удаляются автоматически при деплое).
-* ⚠️ Корневой `Dockerfile`/`docker-compose.yml` — **НЕ этот путь деплоя**. `Dockerfile` — неадаптированный
-  boilerplate из примера Next.js `with-docker`, нигде не собирается и не используется CI/Ansible;
-  `docker-compose.yml` поднимает только Postgres для локальной разработки. Реальный прод — голый
-  `.next/standalone` под systemd, как описано выше.
+* `scripts/assemble-standalone.sh` собирает одинаковую структуру релиза в Test и Deploy.
+  В Test Playwright проверяет её вне дерева проекта до отправки на VPS.
+  Корневой `Dockerfile` оставлен как пример. Compose запускает только локальную БД с PostGIS.
+* **Перед следующим деплоем** проверьте на сервере `/usr/bin/node -v`. Требуется Node 24.22.3
+  или новее в ветке 24. В инвентаризации §1a зафиксирована более старая версия.
+  Роль Ansible `node` обновляет пакет из NodeSource и проверяет версию. На общем сервере
+  согласуйте обновление с владельцами остальных сервисов. Новый артефакт сам Node не обновляет.
 
 ---
 
@@ -260,9 +263,8 @@ schema», CI, `npm run dev`), Payload добавляет её сам; где pus
    `unknown_game`, пока нет строки `games`. Засеять базовые записи (идемпотентно, find-or-create):
    * Проще всего — GitHub **Actions → «Seed database» → `baseline`** (`.github/workflows/seed.yml`;
      бежит против секрета `DATABASE_URI`).
-   * Или локально: `fnm use 22 && npm run seed:baseline` (с `DATABASE_URI` на нужную БД).
-   `baseline` = только обязательные записи (games) — безопасно для prod; `m1` доливает демо-контент.
-   ⚠️ Сиды бегут на **Node 22**: `payload run`/tsx пока не поддерживает Node 24 (сборка/рантайм — 24).
+   * Или локально `npm run seed:baseline` на Node из `.nvmrc` с `DATABASE_URI` нужной БД.
+   `baseline` создаёт только обязательные записи games, `m1` добавляет демо-контент.
    ⚠️ **Workflow требует подтверждения (CR-03):** имя сида набирается руками в поле `confirm` и
    сверяется с выбранным. До этого запуск был тремя кликами против единственного репозиторного
    `DATABASE_URI`, и ничто не отличало прод-БД от dev-БД в момент нажатия.
@@ -384,7 +386,7 @@ Payload пишет предупреждение в лог и молча игно
 4. **Configure:** Actions → **Configure VPS (Ansible)** — Node 24, Caddy + Caddyfile, systemd-юнит,
    `/etc/sealife/.env` из секретов (идемпотентно, day-2).
 5. **DNS:** A-записи нужного хоста на Namecheap BasicDNS (домены проекта — только два, см. шапку).
-6. **Seed:** Actions → **Seed database → `baseline`** (или локально `fnm use 22 && npm run seed:baseline`).
+6. **Seed:** Actions → **Seed database → `baseline`** (или локально `npm run seed:baseline`).
 7. **Deploy:** Actions → **Deploy (main → VPS)** (или push в `main`).
 8. **Закрыть/открыть standalone-игру («Coming soon», SH-14):** Actions → **Toggle game
    standalone** → mode `coming_soon`/`live` + игра (с game-only хоста админка недоступна —
@@ -423,12 +425,11 @@ prod-сайтами/PII** — self-hosted Postgres + off-box бэкапы (§7),
   проекта «DB push-based in dev».
 * **Свежий DB = schema-only.** Новая ветка Neon приходит со схемой, но без строк → лидерборд отвечает
   `unknown_game` на submit (резолв игры по slug). Решение: `seed:baseline` (§5.7 / «Seed database»).
-* **tsx не поддерживает Node 24.** `payload run` (сиды) на Node 24 падает (`node:crypto` ENOENT, даже
-  на последнем tsx 4.22.4). Сиды бегут на **Node 22** (workflow «Seed database» пинит 22; локально
-  `fnm use 22`). Сборка и рантайм — на Node 24.
-* **Node 20 action-runtime deprecation.** GitHub выводит из эксплуатации node20-рантайм экшенов → все
-  экшены на node24-мажоры: `checkout@v5`, `setup-node@v5`, `setup-python@v6`, `upload-artifact@v7`,
-  `download-artifact@v8`, `cache@v6`. Это рантайм экшена, НЕ Node проекта.
+* **Сиды и переключатель standalone.** В старой связке `payload run` и tsx возникала ошибка
+  `node:crypto` ENOENT. Скрипты теперь запускаются через `tsx` напрямую на Node 24, как и подготовка схемы.
+* В GitHub Actions используются `checkout@v7`, `setup-node@v7`, `setup-python@v7`,
+  `upload-artifact@v7`, `download-artifact@v8` и `cache@v6`. Для управляющей машины Ansible
+  в workflow выбраны Python 3.14 и Ansible 15.1.0.
 * **ansible.cfg: удалённый yaml-callback.** `stdout_callback = yaml` (был в community.general, удалён в
   CG 12 / ansible-core 2.21) ломал Configure → заменено на `result_format = yaml`.
 * **Dependabot-уязвимости.** Пропатчено через `overrides`: undici 7.24→7.28 (high, рантайм),

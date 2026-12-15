@@ -9,6 +9,8 @@ import 'dotenv/config'
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const standaloneDir = process.env.PLAYWRIGHT_STANDALONE_DIR
+
 export default defineConfig({
   testDir: './tests/e2e',
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -41,10 +43,14 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // CI (QA-09): e2e гоняются против прод-сборки — job делает `npm run build`, Playwright
-    // поднимает `next start`. Локально — dev-сервер; уже запущенный переиспользуется.
-    command: process.env.CI ? 'npm run start' : 'npm run dev',
-    reuseExistingServer: !process.env.CI,
+    // CI проверяет тот же артефакт, который уходит на VPS. Локально доступен и next start.
+    command: standaloneDir ? 'node server.js' : process.env.CI ? 'npm run start' : 'npm run dev',
+    ...(standaloneDir && {
+      cwd: standaloneDir,
+      // The test runner's tsx loader is a dev dependency outside the release.
+      env: { HOSTNAME: '127.0.0.1', PORT: '3000', NODE_OPTIONS: '--no-deprecation' },
+    }),
+    reuseExistingServer: !standaloneDir && !process.env.CI,
     url: 'http://localhost:3000',
     // Холодный старт dev-сервера (первый компайл) занимает ~90 с — дефолтных 60 с мало.
     timeout: 180_000,

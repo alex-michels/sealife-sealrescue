@@ -1,6 +1,6 @@
 # Seal Run — ocean expeditions
 
-Seal Run is a browser-only Phaser 4.2.0 runner at `/games/seal-run-v1/index.html` (the directory entry redirects here), embedded by
+Seal Run is a browser-only [Phaser 4.3.0](https://github.com/phaserjs/phaser/releases/tag/v4.3.0) runner at `/games/seal-run-v1/index.html` (the directory entry redirects here), embedded by
 `/[locale]/games/seal-run`. RU and EN are the only game languages. The original
 coastal prototype is now a five-chapter expedition (SR-07…SR-20).
 
@@ -52,7 +52,13 @@ Chapter panorama/prop/animal/procedural-player GPU textures are released on shut
 pickup coordinates remain unchanged. Reduced motion disables parallax, bobbing and seal
 frame animation, and hides shimmer/motes. Pause/finish freeze scenery and particles. Invulnerability uses steady transparency instead of flashing.
 
-The engine is imported only after Play. HTML owns the menu, HUD, instructions, pause, result
+The engine is imported only after Play. The game ships the unmodified `dist/phaser.esm.min.js`
+from [phaser@4.3.0](https://www.npmjs.com/package/phaser/v/4.3.0) as `vendor/phaser.esm.js`,
+alongside its [MIT license](../public/games/seal-run-v1/vendor/phaser.LICENSE.md).
+When updating the engine, refresh both files, bump `VERSION` in the game's `sw.js` to replace
+the offline cache and run `npm run test:seal-run`.
+
+HTML owns the menu, HUD, instructions, pause, result
 and leaderboard. Visible focus, modal focus trapping, safe-area padding and controls at least
 24 × 24 CSS pixels cover the surrounding interface. SFX are synthesised locally and muted
 by default. A saved sound preference is activated only after a new player gesture.

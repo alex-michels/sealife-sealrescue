@@ -1,0 +1,14 @@
+.git
+.db-work
+.env*
+.claude
+.agents
+.next
+**/node_modules
+*.tsbuildinfo
+*.pem
+coverage
+media
+playwright-report
+test-results
+tmp

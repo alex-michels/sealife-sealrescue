@@ -1,4 +1,4 @@
-# Optional local Postgres for development — an alternative to the cloud Neon DB.
+# Optional local Postgres with PostGIS for development — an alternative to the cloud Neon DB.
 # The app runs on the host (`npm run dev`); this only provides a database.
 #
 #   1. Start it:   docker compose up -d
@@ -6,20 +6,20 @@
 #        DATABASE_URI=postgres://postgres:postgres@127.0.0.1:5432/sealife-sealrescue
 #   3. Stop it:    docker compose down   (add -v to also wipe the data volume)
 #
-# Not required if you use Neon. Requires Docker Desktop, which isn't installed yet.
+# Not required if you use Neon. Requires Docker Compose v2.
 
 services:
   postgres:
-    image: postgres:18
+    image: postgis/postgis:18-3.7-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: sealife-sealrescue
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata18:/var/lib/postgresql
 
 volumes:
-  pgdata:
+  pgdata18:

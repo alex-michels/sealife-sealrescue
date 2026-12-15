@@ -78,8 +78,8 @@
 
 * TypeScript strict, без `any`. Внешний/агентный ввод валидировать (Zod).
 * В каждой новой коллекции — явный access (read/create/update/delete); `delete` НИКОГДА не роли `agent`.
-* ESLint + Prettier настроены; **pre-commit hook (lint/typecheck) — целевое состояние, ещё не подключён**
-  (нет husky/lint-staged, CI тоже не гейтит lint/тесты — см. Roadmap M0-T07/QA-06). Запускать `npm run lint`
+* ESLint и Prettier настроены. В CI на PR проверяются lint, актуальность типов Payload,
+  typecheck, unit, integration и e2e (M0-T07). Локального pre-commit хука нет. Запускать `npm run lint`
   вручную до коммита. Секреты не в коде/гите; держать `.env.example` без значений.
 * `slug` канонический, общий для локалей. У `media` `alt` обязателен.
 

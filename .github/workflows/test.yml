@@ -1,8 +1,8 @@
 name: Test
 
-# PR-гейт (QA-08 + QA-09 + QA-10, закрывает M0-T07/QA-06/QA-07): на каждый PR и push в main —
-#   job `test`: lint + typecheck + unit- и integration-тесты с coverage-гейтом;
-#   job `e2e`:  Playwright против ПРОД-сборки (next build && next start, chromium headless shell).
+# PR-гейт (QA-08 + QA-09 + QA-10, закрывает M0-T07/QA-06): на каждый PR и push в main —
+#   job `test`: generate:types + lint + typecheck + unit- и integration-тесты с coverage-гейтом;
+#   job `e2e`:  Playwright против ПРОД-сборки (Next standalone, chromium headless shell).
 # Правило проекта: любая фича без теста — баг (CLAUDE.md → Dev best practices).
 #
 # Тестовая БД — ephemeral Postgres в service-контейнере: пустая на каждый прогон, без секретов
@@ -27,8 +27,8 @@ jobs:
     services:
       postgres:
         # PostGIS обязателен: RescueCenters.location — Payload `point` → колонка `geometry`
-        # (на Neon расширение тоже включено). Обычный postgres:17 валит push-схему.
-        image: postgis/postgis:17-3.5-alpine
+        # (на Neon расширение тоже включено). Обычный postgres без PostGIS для схемы не подходит.
+        image: postgis/postgis:18-3.7-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -49,17 +49,23 @@ jobs:
       SERVER_URL: http://localhost:3000
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
+          check-latest: true
           cache: npm
 
       - run: npm ci
 
       - name: Lint
         run: npm run lint
+
+      - name: Check generated Payload types
+        run: |
+          npm run generate:types
+          git diff --exit-code -- src/payload-types.ts
 
       - name: Typecheck
         run: npm run typecheck
@@ -76,7 +82,7 @@ jobs:
     services:
       postgres:
         # PostGIS обязателен (RescueCenters.location — Payload `point`), см. job `test`.
-        image: postgis/postgis:17-3.5-alpine
+        image: postgis/postgis:18-3.7-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -97,11 +103,12 @@ jobs:
       NEXT_PUBLIC_PLAUSIBLE_SRC: https://plausible.test/js/script.js
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
+          check-latest: true
           cache: npm
 
       - run: npm ci
@@ -111,7 +118,7 @@ jobs:
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
@@ -138,12 +145,16 @@ jobs:
       - name: Build (production)
         run: npm run build
 
-      # Playwright сам поднимает `next start` (webServer в playwright.config.ts, ветка CI).
+      - name: Assemble the deployable standalone server
+        run: bash scripts/assemble-standalone.sh "$RUNNER_TEMP/sealife-app"
+
       - name: E2E tests
+        env:
+          PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
         run: npm run test:e2e
 
       - name: Upload traces/report on failure
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
