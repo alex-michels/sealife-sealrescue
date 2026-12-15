@@ -142,6 +142,14 @@ Remove-Item Env:PAYLOAD_MIGRATING
 после проверки повторного запуска, сохранения данных и Payload draft/published поведения. Откат —
 через проверенный backup/release, автоматического destructive down нет.
 
+## Каталог и редакционные проверки
+
+- [Проверка локального пакета и очередь для редактора](editorial/review.md) — `npm run review:check` входит в CI.
+- [Работа с каталогом](rescue-centers/directory.md), [форма и ключи](reporting.md), [обход ссылок](link-checker.md).
+- QA-28 входит в Vitest через `tests/unit/design-tokens.unit.spec.ts`. Он проверяет публичный TS/JSX,
+  CSS и шрифты. Исключения для базовой темы и таблицы образцов ограничены местом определения.
+  Динамические классы и итоговый CSS-каскад дополнительно проверяются в браузере.
+
 ## Сиды (демо-данные)
 ```bash
 npm run seed:baseline   # обязательный минимум (games) — нужен на любой свежей БД
@@ -279,7 +287,7 @@ npm run test:e2e      # затронутые спеки, если менял e2e
     в `.env`, иначе спек пропускается).
   - `seo.e2e.spec.ts` — hreflang/canonical на контентных страницах ×2 локали (`ru`/`en`) + контракт
     `sitemap.xml` (published-only, прод-домены, x-default; разделы обоих сайтов, legal с `/de`,
-    мок-разделы исключены), `robots.txt` (per-host Sitemap, QA-20/CR-09) и соцкарточка (CR-10):
+    включая опубликованные центры на RU/EN), `robots.txt` (per-host Sitemap, QA-20/CR-09) и соцкарточка (CR-10):
     OG/twitter, per-site иконки, отдача бренд-ассетов, JSON-LD `WebSite`/`Article`.
   - `legal.e2e.spec.ts` — legal-shell: 12 роутов ×200 (4 legal-страницы × `ru`/`en` + legal-only `de`),
     DE-заголовки (Impressum/…), draft-плашка, футер-ссылки на 6 типах страниц (QA-22).
@@ -296,9 +304,17 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `preview.e2e.spec.ts` — CR-08: гейт предпросмотра. Аноним получает 401 и черновика не видит;
     внешний путь отвергается как 400 (защита от открытого редиректа), валидный путь без сессии —
     401, то есть причины отказа разделены; сотрудник видит черновик с плашкой, выход возвращает 404.
-  - `report-form.e2e.spec.ts` — форма «сообщить»: нет email-полей, error/success-состояния (QA-25;
-    форма пока демо — DB-ассерты придут с M2-T04, серверный контракт премодерации —
-    `tests/int/user-submissions.int.spec.ts`).
+  - `report-form.e2e.spec.ts` проверяет [форму обращений](reporting.md) без email, обработку
+    ошибок, запрет прямого создания и запись в БД со статусом `pending`. Модерация и лимит
+    покрыты также в `tests/int/user-submissions.int.spec.ts` (QA-25).
+  - `accessibility.e2e.spec.ts` прогоняет [axe через Playwright](https://playwright.dev/docs/accessibility-testing)
+    по обоим сайтам (QA-26). Проверяются главная, список и деталь с тестовыми данными, немецкая
+    legal-страница, 404, витрина на RU/EN и форма Seal Rescue. Нарушения `serious` и `critical`
+    останавливают CI. Локальный запуск — `npm run test:e2e -- accessibility.e2e.spec.ts`.
+    Ручная проверка клавиатуры, озвучивания и других требований WCAG 2.2 AA остаётся в EU-04.
+    Витрина `/en/styleguide` или `/ru/styleguide` открывается в development.
+    Для production-сборки Playwright задаёт только своему серверу `PLAYWRIGHT_STYLEGUIDE=1`,
+    запросы обслуживаются только с loopback Host. У обычного production-сервера это 404.
 - **CI-гейт (QA-08 + QA-09 + QA-10):** `.github/workflows/test.yml`, на каждый PR и push в `main`:
   job `test` проверяет lint, актуальность `src/payload-types.ts` после `generate:types`, типы
   и `test:coverage` (unit + int с порогами). Job `e2e` сначала создаёт схему через

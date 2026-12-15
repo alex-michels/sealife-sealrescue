@@ -49,7 +49,6 @@ export default defineConfig({
         'src/seed/seed*.ts',
         'src/seed/toggleStandalone.ts',
         'src/seed/lib.ts', // закрыт int-тестами (QA-18), но там же и длинные data-мэппинги
-        'src/mock/**', // сэмпл-данные dev-моков
       ],
       // Порог — QA-10: ratchet, только растёт (актуалы после EU-11: lines 98 / stmts 96 /
       // funcs 95 / branches 87). Запас ~8 п.п. под новый ещё-не-покрытый код.

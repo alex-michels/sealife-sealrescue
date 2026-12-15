@@ -4,6 +4,7 @@ import config from '@payload-config'
 import { locales, routeLocales, fallbackLocale, type RouteLocale } from '@/i18n/config'
 import { localesWithContent } from '@/i18n/translated'
 import { resolveSiteId, sites, siteBaseUrl } from '@/site/config'
+import { centerSlug } from '@/rescue/directory'
 import { contentSite } from '@/content/contentTypes'
 import { sectionsForSite } from '@/site/sections'
 import { legalNav } from '@/site/legal'
@@ -17,21 +18,7 @@ import { legalNav } from '@/site/legal'
  * переписывается прокси (см. matcher в `proxy.ts`) — host читаем прямо из запроса.
  * `?site=` — дев/превью-override, как в proxy; в проде хватает домена.
  *
- * ## Состав (CR-09)
- * До этой правки в карте были только главная и slug'и `content`/`species`, то есть **ни одной
- * секционной страницы**, ни legal, а у sealrescue — буквально одна главная. Значит `/what-to-do`,
- * ради которого второй сайт и существует, поисковикам не подавался вовсе.
- *
- * Теперь: главная + разделы сайта (из `sections.ts`, включая `nav: false` — это полноценные
- * страницы) + legal-страницы + детали `content`/`species`/`games` для sealife.
- *
- * ⚠️ **Разделы на выдуманных данных не подаются вовсе** (`mockBacked` в `sections.ts`:
- * `rescue-centers`, `quizzes`). Раньше здесь стояло рассуждение «детали не подаём, а списочная
- * страница настоящая» — оно неверно дважды: список `rescue-centers` сам сделан из выдуманных
- * центров с рабочими на вид телефонами и «штампом проверки», и он ссылается на свои детали, так
- * что краулер дошёл бы до них в один шаг. Поэтому такие разделы ещё и `noindex`
- * (`noindexIfMock` в `_components/mock/mockSection.tsx`).
- *
+ * Главные, разделы, legal и опубликованные детали для соответствующего домена.
  * `styleguide` не в `sections.ts` и потому не попадает сюда автоматически; у него свой `noindex`.
  */
 export const dynamic = 'force-dynamic'
@@ -91,17 +78,38 @@ export async function GET(request: Request): Promise<Response> {
     // Разделы сайта: их набор и есть структура сайта, поэтому берём из того же источника,
     // что и навигация с route-guard'ами (CR-09). `nav: false` тоже включаем — это настоящие
     // страницы, просто не вынесенные в основное меню.
-    //
-    // ⚠️ КРОМЕ разделов на выдуманных данных (`mockBacked`). Подать в карту `/rescue-centers`
-    // значило бы позвать краулер на четыре несуществующих центра с выдуманными телефонами и
-    // «штампом проверки» — прямое нарушение инварианта №7 на аварийном пути. Одного исключения
-    // из карты мало, поэтому у таких страниц ещё и `noindex` (см. `noindexIfMock`).
     ...sectionsForSite(siteId)
       .filter((s) => !s.mockBacked)
       .map((s) => ({ path: `/${s.slug}`, locales })),
     // Legal — единственные страницы, которые существуют ещё и на `de` (§5 DDG / §18 MStV).
     ...legalNav.en.map((doc) => ({ path: `/${doc.slug}`, locales: routeLocales })),
   ]
+
+  if (siteId === 'sealrescue') {
+    try {
+      const payload = await getPayload({ config })
+      const centers = await payload.find({
+        collection: 'rescue-centers',
+        where: { _status: { equals: 'published' } },
+        overrideAccess: false,
+        draft: false,
+        select: { slug: true, updatedAt: true },
+        pagination: false,
+        depth: 0,
+      })
+      // Emergency contacts are available even if the description hasn't been translated.
+      for (const center of centers.docs) {
+        if (centerSlug(center.slug))
+          pages.push({
+            path: '/rescue-centers/' + center.slug,
+            locales,
+            lastmod: new Date(center.updatedAt).toISOString().slice(0, 10),
+          })
+      }
+    } catch {
+      // Keep safety advice and static sections discoverable during an outage.
+    }
+  }
 
   if (siteId === contentSite) {
     try {

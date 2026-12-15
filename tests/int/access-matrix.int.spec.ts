@@ -44,7 +44,7 @@ const MATRIX: Record<string, { create: Actor[]; update: Actor[]; delete: Actor[]
   media: { create: EDITORS, update: EDITORS, delete: EDITORS }, // SEC-07: явный access
   glossary: { create: STAFF, update: STAFF, delete: EDITORS },
   sources: { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
-  'user-submissions': { create: EVERYONE, update: EDITORS, delete: EDITORS },
+  'user-submissions': { create: EDITORS, update: EDITORS, delete: EDITORS },
   'game-scores': { create: EDITORS, update: EDITORS, delete: EDITORS },
   'agent-proposals': { create: CONTENT_CREATORS, update: EDITORS, delete: EDITORS },
   'agent-runs': { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
@@ -97,7 +97,12 @@ beforeAll(async () => {
   // Фикстуры для read-фильтра черновиков + хука forceAgentDrafts.
   const published = await payload.create({
     collection: 'content',
-    data: { type: 'article', title: `${RUN} published`, slug: `${RUN}-published`, _status: 'published' },
+    data: {
+      type: 'article',
+      title: `${RUN} published`,
+      slug: `${RUN}-published`,
+      _status: 'published',
+    },
   })
   publishedId = published.id
   const draft = await payload.create({
@@ -107,7 +112,12 @@ beforeAll(async () => {
   draftId = draft.id
   const agentTarget = await payload.create({
     collection: 'content',
-    data: { type: 'article', title: `${RUN} agent target`, slug: `${RUN}-agent-target`, _status: 'published' },
+    data: {
+      type: 'article',
+      title: `${RUN} agent target`,
+      slug: `${RUN}-agent-target`,
+      _status: 'published',
+    },
   })
   agentTargetId = agentTarget.id
 }, 120_000)

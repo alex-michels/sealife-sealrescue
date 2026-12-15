@@ -96,6 +96,7 @@ test.describe('rescue-квест учит правильному (BIO-01/BIO-05)
 
   test('«забрать одинокого детёныша» — неверный ответ, «оставить» — верный', async ({ page }) => {
     await page.goto(`${BASE}/ru/rescue-quest?site=sealrescue`)
+    await expect(page.getByText(/демо|demo|образц/i)).toHaveCount(0)
 
     await answer(page, /Держать дистанцию, убрать собак/i)
 

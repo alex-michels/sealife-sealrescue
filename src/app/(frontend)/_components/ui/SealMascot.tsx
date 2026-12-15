@@ -40,7 +40,7 @@ export function SealMascot({
         strokeWidth="2"
       />
       {/* Мягкий белый блик на макушке — намёк на пушистую whitecoat-шерсть. */}
-      <ellipse cx="25" cy="16" rx="7" ry="3.6" fill="#ffffff" opacity="0.4" />
+      <ellipse cx="25" cy="16" rx="7" ry="3.6" className="fill-white" opacity="0.4" />
 
       {/* Мордочка — светлая подушечка под нос/усы/язык. */}
       <ellipse cx="32" cy="41" rx="13" ry="9" fill="var(--color-surface)" />
@@ -90,12 +90,7 @@ export function SealMascot({
       />
 
       {/* Усы (muted) — фирменный «усатый» мотив (ср. WhiskerDivider). */}
-      <g
-        stroke="var(--color-muted)"
-        strokeWidth="1"
-        strokeLinecap="round"
-        fill="none"
-      >
+      <g stroke="var(--color-muted)" strokeWidth="1" strokeLinecap="round" fill="none">
         <path d="M20 38.5C14 37.5 11 37 7 36.5" />
         <path d="M20 41C13.5 41 10 41 6 41.5" />
         <path d="M20 43.5C14 44.5 11 45.5 8 47" />

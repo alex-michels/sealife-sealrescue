@@ -1,5 +1,10 @@
 # Документация — sealife-sealrescue
 
+- [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
+- [Форма обращений и Turnstile](reporting.md)
+- [План статей](editorial/README.md) и [редакторская очередь](editorial/review.md)
+- [Обход ссылок обоих сайтов](link-checker.md)
+
 Технические dev-доки проекта. Стратегические/governance-доки и тех-доки лежат здесь, в `docs/`.
 В корне репозитория остаются только конвенционные файлы: [`README.md`](../README.md) (быстрый старт),
 [`CLAUDE.md`](../CLAUDE.md) и [`AGENTS.md`](../AGENTS.md) (правила для AI-агентов).

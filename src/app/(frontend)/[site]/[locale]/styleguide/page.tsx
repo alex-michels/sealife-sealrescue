@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { isLocale } from '@/i18n/config'
-import { isSite } from '@/site/config'
+import { isLocale, type Locale } from '@/i18n/config'
+import { isSite, sites } from '@/site/config'
+import { canViewStyleguide } from './access'
 import { Button } from '@/app/(frontend)/_components/ui/Button'
 import { Card } from '@/app/(frontend)/_components/ui/Card'
 import { WhiskerDivider } from '@/app/(frontend)/_components/ui/WhiskerDivider'
@@ -11,16 +13,61 @@ import { VerificationStamp } from '@/app/(frontend)/_components/ui/VerificationS
 // Внутренняя страница-референс дизайн-системы — не индексируем.
 export const metadata: Metadata = { title: 'Styleguide', robots: { index: false, follow: false } }
 
+const copy = {
+  en: {
+    title: 'Design system',
+    description: 'Tokens and primitives',
+    palette: 'Palette',
+    typography: 'Type scale',
+    heading: 'Heading',
+    subheading: 'Subheading',
+    large: 'Large text',
+    sample: 'Body text — seals, haul-outs and pinnipeds',
+    checked: 'Checked',
+    agent: 'agent',
+    buttons: 'Buttons',
+    advice: 'What to do',
+    disabled: 'Disabled',
+    divider: 'Whisker divider',
+    status: 'Center status indicators',
+    stamp: 'Verification stamp',
+    modes: 'Two site modes',
+    card: 'Card',
+    details: 'The corner radius and heading font depend on the site mode.',
+  },
+  ru: {
+    title: 'Дизайн-система',
+    description: 'Токены и примитивы',
+    palette: 'Палитра',
+    typography: 'Типографическая шкала',
+    heading: 'Заголовок',
+    subheading: 'Подзаголовок',
+    large: 'Крупный текст',
+    sample: 'Основной текст — жрун, лежбище, ластоногие',
+    checked: 'Проверено',
+    agent: 'агент',
+    buttons: 'Кнопки',
+    advice: 'Что делать',
+    disabled: 'Недоступно',
+    divider: '«Усатый» разделитель',
+    status: 'Индикаторы статуса центров',
+    stamp: 'Штамп проверки',
+    modes: 'Два режима сайта',
+    card: 'Карточка',
+    details: 'Радиус скругления и шрифт заголовка зависят от режима сайта.',
+  },
+}
+
 const palette = [
   ['--fog', '#EDF1F3', 'bg-fog'],
   ['--ink', '#15303A', 'bg-ink'],
   ['--baltic', '#1E5B5B', 'bg-baltic'],
-  ['--azure (текст/ссылки)', '#2C6A8F', 'bg-azure'],
-  ['--azure-bright (декор)', '#3E7FA6', 'bg-azure-bright'],
-  ['--azure-soft (фон)', '#DDEBF3', 'bg-azure-soft'],
+  ['--azure', '#2C6A8F', 'bg-azure'],
+  ['--azure-bright', '#3E7FA6', 'bg-azure-bright'],
+  ['--azure-soft', '#DDEBF3', 'bg-azure-soft'],
   ['--pebble', '#A99C8C', 'bg-pebble'],
   ['--sandbank', '#E7D9C0', 'bg-sandbank'],
-  ['--buoy (декор)', '#EE5A36', 'bg-buoy'],
+  ['--buoy', '#EE5A36', 'bg-buoy'],
   ['--buoy-dark (CTA)', '#BE3F22', 'bg-buoy-dark'],
 ] as const
 
@@ -35,19 +82,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-function SiteDemo({ site }: { site: 'sealife' | 'sealrescue' }) {
+function SiteDemo({ site, locale }: { site: 'sealife' | 'sealrescue'; locale: Locale }) {
+  const c = copy[locale]
   return (
     <div data-site={site} className="flex-1 rounded-card border border-border bg-bg p-5">
       <p className="mb-3 font-mono text-xs uppercase tracking-wide text-muted">
         data-site=&quot;{site}&quot;
       </p>
       <Card className="mb-3">
-        <h3 className="text-xl">Карточка</h3>
-        <p className="mt-1 text-muted">Радиус и шрифт заголовка зависят от режима.</p>
+        <h3 className="text-xl">{c.card}</h3>
+        <p className="mt-1 text-muted">{c.details}</p>
       </Card>
       <div className="flex flex-wrap gap-2">
         <Button variant="primary">Primary</Button>
-        <Button variant="critical">Что делать</Button>
+        <Button variant="critical">{c.advice}</Button>
         <Button variant="ghost">Ghost</Button>
       </div>
     </div>
@@ -60,14 +108,16 @@ export default async function StyleguidePage({
   params: Promise<{ site: string; locale: string }>
 }) {
   const { site, locale } = await params
-  if (!isSite(site) || !isLocale(locale)) notFound()
+  const host = (await headers()).get('host')
+  if (!isSite(site) || !isLocale(locale) || !canViewStyleguide(host)) notFound()
+  const c = copy[locale]
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
-      <h1 className="text-4xl text-primary">Дизайн-система</h1>
-      <p className="mt-2 text-muted">Токены и примитивы — DESIGN_BRIEF v1 (M0-T16…T18).</p>
+      <h1 className="text-4xl text-primary">{c.title}</h1>
+      <p className="mt-2 text-muted">{c.description} — DESIGN_BRIEF v1 (M0-T16…T18).</p>
 
-      <Section title="Палитра">
+      <Section title={c.palette}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {palette.map(([name, hex, bg]) => (
             <div key={name} className="overflow-hidden rounded-card border border-border">
@@ -81,19 +131,21 @@ export default async function StyleguidePage({
         </div>
       </Section>
 
-      <Section title="Тип-шкала">
+      <Section title={c.typography}>
         <div className="space-y-1">
-          <p className="text-5xl">Тюлень.Инфо 5xl</p>
-          <p className="text-4xl">Заголовок 4xl</p>
-          <p className="text-3xl">Заголовок 3xl</p>
-          <p className="text-2xl">Подзаголовок 2xl</p>
-          <p className="text-xl">Крупный текст xl</p>
-          <p className="text-base">Основной текст — жрун, лежбище, ластоногие. base</p>
-          <p className="font-mono text-sm text-muted">Моно: Проверено · агент 12.06 · sm</p>
+          <p className="text-5xl">{sites[site].brand[locale]} 5xl</p>
+          <p className="text-4xl">{c.heading} 4xl</p>
+          <p className="text-3xl">{c.heading} 3xl</p>
+          <p className="text-2xl">{c.subheading} 2xl</p>
+          <p className="text-xl">{c.large} xl</p>
+          <p className="text-base">{c.sample} · base</p>
+          <p className="font-mono text-sm text-muted">
+            {c.checked} · {c.agent} 12.06 · sm
+          </p>
         </div>
       </Section>
 
-      <Section title="Кнопки">
+      <Section title={c.buttons}>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" size="lg">
             Primary lg
@@ -103,20 +155,20 @@ export default async function StyleguidePage({
             Primary sm
           </Button>
           <Button variant="critical" size="lg">
-            Что делать →
+            {c.advice} →
           </Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="primary" disabled>
-            Disabled
+            {c.disabled}
           </Button>
         </div>
       </Section>
 
-      <Section title="«Усатый» разделитель (signature sealife)">
+      <Section title={`${c.divider} (sealife)`}>
         <WhiskerDivider />
       </Section>
 
-      <Section title="Статус-точки центров (sealrescue)">
+      <Section title={`${c.status} (sealrescue)`}>
         <div className="flex flex-wrap gap-5">
           {statuses.map((s) => (
             <StatusDot key={s} status={s} locale={locale} showLabel />
@@ -124,7 +176,7 @@ export default async function StyleguidePage({
         </div>
       </Section>
 
-      <Section title="Штамп проверки (signature sealrescue)">
+      <Section title={`${c.stamp} (sealrescue)`}>
         <div className="flex flex-wrap gap-4">
           <VerificationStamp
             locale={locale}
@@ -137,10 +189,10 @@ export default async function StyleguidePage({
         </div>
       </Section>
 
-      <Section title="Два режима (data-site)">
+      <Section title={`${c.modes} (data-site)`}>
         <div className="flex flex-col gap-4 sm:flex-row">
-          <SiteDemo site="sealife" />
-          <SiteDemo site="sealrescue" />
+          <SiteDemo site="sealife" locale={locale} />
+          <SiteDemo site="sealrescue" locale={locale} />
         </div>
       </Section>
     </div>

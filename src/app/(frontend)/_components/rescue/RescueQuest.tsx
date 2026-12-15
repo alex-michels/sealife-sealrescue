@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
-import { m } from '@/mock/copy'
+import { t } from '@/i18n/ui'
 import { buttonClasses } from '../ui/Button'
 
 /**
- * Интерактивный rescue-квест (M2-T15 preview): обучение через сценарий, ведёт в каталог.
+ * Интерактивный rescue-квест (M2-T15): обучение через сценарий, ведёт в каталог.
  * Образовательный, не наказывающий — на неверном выборе объясняем и идём дальше.
  *
  * ⚠️ Сценарии переписаны по предметному аудиту 2026-07-26 (Roadmap, трек BIO). Прежняя версия
@@ -178,26 +178,24 @@ const steps: Step[] = [
 ]
 
 const resultText: Loc = {
-  ru: 'Ты держал дистанцию, не паниковал и позвал специалистов. Теперь найди центр рядом.',
-  en: 'You kept your distance, stayed calm, and called the experts. Now find a center nearby.',
+  ru: 'Ты держал дистанцию, не паниковал и позвал специалистов. Теперь открой каталог центров.',
+  en: 'You kept your distance, stayed calm, and called the experts. Now open the directory.',
 }
-const centersNearby: Loc = { ru: 'Центры рядом →', en: 'Centers nearby →' }
 const nextLabel: Loc = { ru: 'Дальше →', en: 'Next →' }
 const resultLabel: Loc = { ru: 'Итог →', en: 'See result →' }
 
 export function RescueQuest({ locale }: { locale: Locale }) {
-  const c = m(locale)
   const [step, setStep] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
 
   if (step >= steps.length) {
     return (
       <div className="mt-2 rounded-card border border-border bg-surface p-6">
-        <h2 className="text-2xl">{c.questResult}</h2>
+        <h2 className="text-2xl">{t(locale, 'questResult')}</h2>
         <p className="mt-2 text-muted">{resultText[locale]}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/${locale}/rescue-centers`} className={buttonClasses('critical', 'md')}>
-            {centersNearby[locale]}
+            {t(locale, 'rescueCta')}
           </Link>
           <button
             type="button"
@@ -207,7 +205,7 @@ export function RescueQuest({ locale }: { locale: Locale }) {
             }}
             className={buttonClasses('ghost', 'md')}
           >
-            {c.questRestart}
+            {t(locale, 'questRestart')}
           </button>
         </div>
       </div>

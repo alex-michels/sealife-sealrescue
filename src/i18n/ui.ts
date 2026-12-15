@@ -27,6 +27,35 @@ type UIKey =
   | 'crossRescueCurious'
   | 'crossRescueCuriousCta'
   | 'backHome'
+  | 'errorLife'
+  | 'errorRescue'
+  | 'retry'
+  | 'loading'
+  | 'questResult'
+  | 'questRestart'
+  | 'filters'
+  | 'resultsCount'
+  | 'mapToggle'
+  | 'mapHide'
+  | 'mapLabel'
+  | 'call'
+  | 'website'
+  | 'route'
+  | 'reportIssue'
+  | 'suggestCenter'
+  | 'emptyRescue'
+  | 'emptyFilter'
+  | 'resetFilters'
+  | 'languages'
+  | 'otherLanguage'
+  | 'sources'
+  | 'country'
+  | 'score'
+  | 'verifyFirst'
+  | 'socialLink'
+  | 'region'
+  | 'withPhone'
+  | 'applyFilters'
   // 404 (микрокопия различается по сайту — бриф §7)
   | 'notFoundTitle'
   | 'notFoundBodyLife'
@@ -93,7 +122,6 @@ type UIKey =
   | 'rescueDistance'
   | 'rescueCta'
   | 'centersTitle'
-  | 'centersSoon'
   | 'crossLife'
   | 'crossLifeCta'
   // согласие на аналитику / cookie
@@ -116,6 +144,36 @@ type UIKey =
 
 const dict: Record<Locale, Record<UIKey, string>> = {
   ru: {
+    errorLife: 'Что-то утонуло. Перезагрузим?',
+    errorRescue: 'Не удалось загрузить данные. Обновите страницу.',
+    retry: 'Обновить',
+    loading: 'Загружаем…',
+    questResult: 'Итог',
+    questRestart: 'Пройти заново',
+    filters: 'Статус проверки',
+    resultsCount: 'Найдено',
+    mapToggle: 'Показать на карте',
+    mapHide: 'Скрыть карту',
+    mapLabel: 'Центры с указанными координатами',
+    call: 'Позвонить',
+    website: 'Сайт',
+    route: 'Маршрут',
+    reportIssue: 'Сообщить об ошибке',
+    suggestCenter: 'Предложить центр',
+    emptyRescue:
+      'В каталоге пока нет опубликованных центров. Если вы знаете местный центр, предложите его для проверки.',
+    emptyFilter: 'Нет центров с такими параметрами.',
+    resetFilters: 'Показать все центры',
+    languages: 'Языки общения',
+    otherLanguage: 'Другой',
+    sources: 'Источники',
+    country: 'Страна',
+    score: 'Оценка достоверности данных',
+    verifyFirst: 'Контакты требуют проверки. Уточните данные у местной службы спасения животных.',
+    socialLink: 'Соцсеть',
+    region: 'Регион',
+    withPhone: 'Есть телефон',
+    applyFilters: 'Применить',
     latest: 'Свежее',
     empty: 'Тут пока тихо, как тюлень после обеда.',
     aiGenerated: 'Подготовлено с участием AI.',
@@ -199,9 +257,8 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     rescueDistance:
       'Держитесь не ближе 100 метров — а где местные правила требуют больше, соблюдайте их: ' +
       'точная норма зависит от страны и от места.',
-    rescueCta: 'Найти центры рядом →',
-    centersTitle: 'Центры рядом',
-    centersSoon: 'Каталог реабилитационных центров появится здесь (M2).',
+    rescueCta: 'Открыть каталог центров →',
+    centersTitle: 'Центры реабилитации',
     crossLife: 'Устали от серьёзного?',
     crossLifeCta: 'К тюленям →',
     consentTitle: 'Согласие на аналитику',
@@ -226,6 +283,37 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     cookiesDisable: 'Отключить аналитику',
   },
   en: {
+    errorLife: 'Something sank. Reload?',
+    errorRescue: 'Couldn’t load the data. Refresh the page.',
+    retry: 'Reload',
+    loading: 'Loading…',
+    questResult: 'Result',
+    questRestart: 'Start over',
+    filters: 'Verification status',
+    resultsCount: 'Results',
+    mapToggle: 'Show on map',
+    mapHide: 'Hide map',
+    mapLabel: 'Centers with coordinates',
+    call: 'Call',
+    website: 'Website',
+    route: 'Directions',
+    reportIssue: 'Report an issue',
+    suggestCenter: 'Suggest a center',
+    emptyRescue:
+      'No centers have been published yet. If you know a local center, suggest it for review.',
+    emptyFilter: 'No centers match these filters.',
+    resetFilters: 'Show all centers',
+    languages: 'Languages',
+    otherLanguage: 'Other',
+    sources: 'Sources',
+    country: 'Country',
+    score: 'Data confidence score',
+    verifyFirst:
+      'The contact details need checking. Confirm them with a local wildlife rescue service.',
+    socialLink: 'Social profile',
+    region: 'Region',
+    withPhone: 'Has phone',
+    applyFilters: 'Apply',
     latest: 'Latest',
     empty: 'Quiet here — like a seal after lunch.',
     aiGenerated: 'Prepared with AI assistance.',
@@ -310,9 +398,8 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     rescueDistance:
       'Stay at least 100 metres away — and where local rules require more, follow them: the ' +
       'exact figure depends on the country and the site.',
-    rescueCta: 'Find centers nearby →',
-    centersTitle: 'Centers nearby',
-    centersSoon: 'The directory of rehabilitation centers will appear here (M2).',
+    rescueCta: 'Open center directory →',
+    centersTitle: 'Rehabilitation centers',
     crossLife: 'Tired of the serious stuff?',
     crossLifeCta: 'To the seals →',
     consentTitle: 'Analytics consent',

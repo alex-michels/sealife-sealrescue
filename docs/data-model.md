@@ -87,6 +87,9 @@ Payload **global** (не коллекция): массив `overrides` — `sect
 
 ## Rescue
 
+В глоссарии есть структурная оценка статуса охраны (BIO-13). Для существующей базы см.
+[источники, миграцию и правила обновления полей](migrations/BIO-13-glossary-conservation.md).
+
 ### `rescue-centers` — справочник центров
 
 **M2-T13:** в схеме коллекции включены native drafts/versions. Публичное чтение — только published;
@@ -118,9 +121,8 @@ staff читает drafts. `status` описывает состояние цен
 staff — drafts); create/update/**delete** — `isEditor` (агент НЕ
 пишет напрямую; предлагает через `agent-proposals`). Инвариант: не перетирать verified-контакты слабым
 источником без ревью.
-> ⚠️ **Фронтенд пока не читает эту коллекцию.** `rescue-centers/page.tsx` и `[slug]/page.tsx`
-> сейчас на 100% на dev-моках (`@/mock/sample`), не на Payload — реальное подключение входит в
-> **M2-T02** (Roadmap).
+[Публичный каталог](rescue-centers/directory.md) показывает только опубликованные версии. Проверка
+статуса на сервере учитывает доверие к официальному источнику, дату и подтверждение человеком.
 
 ## Сообщество (UGC) и реакции — `src/collections/Community.ts`
 
@@ -130,9 +132,9 @@ UGC всегда на премодерации. Минимум данных: **e
 `relatedId`, `contactHandle`, `status` (`pending`/`approved`/`rejected`; **field-access
 `isEditorField` на create/update** — иначе аноним мог прислать `status: approved` в публичный
 create и самоодобриться; закрыто в QA-25, контракт — `tests/int/user-submissions.int.spec.ts`).
-**Доступ:** read `isEditor` (не публичны до модерации), **create публичный** (прислать может любой
-без аккаунта), update/delete `isEditor`. ⚠️ Публичный `create` пока БЕЗ rate-limit/CAPTCHA
-(в отличие от лидерборда) — см. **SEC-05**.
+Прямые операции CRUD доступны только editor/admin. [Публичный обработчик](reporting.md)
+`POST /api/user-submissions/submit` проверяет данные и лимиты, в production требует
+Turnstile и отправляет заявку на премодерацию со статусом `pending`.
 
 ### `reactions` — анонимные реакции
 Анонимные реакции на контент (без PII, без аккаунтов): `key` (`collection:id`), `emoji`, `count`.
@@ -220,7 +222,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `media` | public | editor | editor | editor |
 | `glossary` | public | staff | staff | editor |
 | `sources` | logged-in | +agent | translator/+agent | editor |
-| `user-submissions` | editor | **public**³ | editor | editor |
+| `user-submissions` | editor | editor³ | editor | editor |
 | `game-scores` | public | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
 | `agent-runs` | logged-in | +agent | translator/+agent | editor |
@@ -229,7 +231,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 
 ¹ публичная запись — только через endpoint лидерборда (валидация + local API). · ² коллекционный `isEditor`
 (агент не редактирует предложение вообще после создания, не только `status`) — доп. field-access
-`isEditorField` на `status`. · ³ без rate-limit/CAPTCHA (см. **SEC-05**).
+`isEditorField` на `status`. · ³ Публичные обращения принимаются только [через форму и её API](reporting.md).
 **Инвариант: `delete` НИКОГДА не у роли `agent`.** «+agent» и «translator» в `update` идут через
 `canUpdateContent`, который включает admin/editor/translator/agent одновременно — таблица не разбивает
 их построчно, но обе роли реально есть везде, где стоит `canUpdateContent`.

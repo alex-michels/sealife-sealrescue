@@ -35,7 +35,7 @@
   --color-accent: #ee5a36; /* = buoy, тёплый декор */
   --color-border: rgba(21, 48, 58, 0.16);
   --color-border-cool: rgba(46, 106, 143, 0.28);
-  --color-muted: rgba(21, 48, 58, 0.66);
+  --color-muted: rgba(21, 48, 58, 0.72);
 
   /* — Статусы центров (точка + всегда текст; цвет не единственный носитель) — */
   --color-status-active: #1e7a4b; /* зелёная */
@@ -115,7 +115,7 @@
 
   /* Видимый keyboard-focus — WCAG 2.2 AA. Тёплый коралл хорошо виден на холодной базе. */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-critical);
     outline-offset: 2px;
   }
 

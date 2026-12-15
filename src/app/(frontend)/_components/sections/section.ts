@@ -53,9 +53,6 @@ export async function sectionMetadata(params: RouteParams, slug: string): Promis
 /**
  * CR-09: раздел на выдуманных данных не должен попадать в индекс.
  *
- * Из карты сайта его недостаточно просто убрать: списочная страница ссылается на свои детали, и
- * краулер дойдёт до них в один шаг с любой другой страницы. Поэтому машиночитаемый `noindex` —
- * на самих страницах. `MockBanner` для этого не годится: это проза, а не сигнал.
  */
 function noindexIfMock(section: SectionDef): Pick<Metadata, 'robots'> {
   return section.mockBacked ? { robots: { index: false, follow: false } } : {}
@@ -72,23 +69,4 @@ export async function requireDetail(
   if (!section) notFound()
   // Overrides и здесь: back-ссылки деталей используют section.title[locale].
   return { site, locale, slug, section: await resolvedSection(section, locale) }
-}
-
-/** Метаданные детальной страницы; title резолвится по найденной sample-записи. */
-export async function detailMetadata(
-  params: SlugParams,
-  sectionSlug: string,
-  resolveTitle: (locale: Locale, slug: string) => string | undefined,
-): Promise<Metadata> {
-  const { site, locale, slug } = await params
-  if (!isSite(site) || !isLocale(locale)) return {}
-  if (!getSection(site, sectionSlug)) return {}
-  const title = resolveTitle(locale, slug)
-  if (!title) return {}
-  const section = getSection(site, sectionSlug)
-  return {
-    title,
-    alternates: buildAlternates(`/${sectionSlug}/${slug}`, locale, sites[site]),
-    ...(section ? noindexIfMock(section) : {}),
-  }
 }
