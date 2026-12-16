@@ -1,7 +1,7 @@
 # Документация — sealife-sealrescue
 
 - [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
-- [Форма обращений и Turnstile](reporting.md)
+- [Форма обращений, Turnstile, очередь модерации и журнал](reporting.md)
 - [План статей](editorial/README.md) и [редакторская очередь](editorial/review.md)
 - [Обход ссылок обоих сайтов](link-checker.md)
 

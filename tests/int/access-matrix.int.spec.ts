@@ -45,6 +45,7 @@ const MATRIX: Record<string, { create: Actor[]; update: Actor[]; delete: Actor[]
   glossary: { create: STAFF, update: STAFF, delete: EDITORS },
   sources: { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
   'user-submissions': { create: EDITORS, update: EDITORS, delete: EDITORS },
+  'moderation-events': { create: [], update: [], delete: [] },
   'game-scores': { create: EDITORS, update: EDITORS, delete: EDITORS },
   'agent-proposals': { create: CONTENT_CREATORS, update: EDITORS, delete: EDITORS },
   'agent-runs': { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
@@ -63,6 +64,7 @@ const READ: Record<string, Actor[]> = {
   'agent-proposals': ROLES,
   'agent-runs': ROLES,
   'user-submissions': EDITORS,
+  'moderation-events': EDITORS,
 }
 
 let payload: Payload

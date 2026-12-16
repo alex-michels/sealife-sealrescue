@@ -39,7 +39,16 @@ beforeAll(async () => {
 afterAll(async () => {
   vi.unstubAllEnvs()
   if (!payload) return
-  await payload.delete({ collection: 'user-submissions', where: { content: { like: `${RUN}` } } })
+  const removed = await payload.delete({
+    collection: 'user-submissions',
+    where: { content: { like: `${RUN}` } },
+  })
+  if (removed.docs.length) {
+    await payload.delete({
+      collection: 'moderation-events',
+      where: { submissionId: { in: removed.docs.map(({ id }) => id) } },
+    })
+  }
   await payload.delete({ collection: 'users', where: { email: { like: `${RUN}-` } } })
   await payload.db.destroy?.()
 }, 120_000)

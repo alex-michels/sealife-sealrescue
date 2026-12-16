@@ -79,6 +79,7 @@ export interface Config {
     'agent-proposals': AgentProposal;
     'agent-runs': AgentRun;
     'user-submissions': UserSubmission;
+    'moderation-events': ModerationEvent;
     reactions: Reaction;
     media: Media;
     'payload-kv': PayloadKv;
@@ -100,6 +101,7 @@ export interface Config {
     'agent-proposals': AgentProposalsSelect<false> | AgentProposalsSelect<true>;
     'agent-runs': AgentRunsSelect<false> | AgentRunsSelect<true>;
     'user-submissions': UserSubmissionsSelect<false> | UserSubmissionsSelect<true>;
+    'moderation-events': ModerationEventsSelect<false> | ModerationEventsSelect<true>;
     reactions: ReactionsSelect<false> | ReactionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -912,6 +914,20 @@ export interface UserSubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moderation-events".
+ */
+export interface ModerationEvent {
+  id: number;
+  submissionId: number;
+  actorId?: number | null;
+  action: 'submitted' | 'approved' | 'rejected' | 'reopened' | 'edited' | 'deleted';
+  previousStatus?: ('pending' | 'approved' | 'rejected') | null;
+  nextStatus?: ('pending' | 'approved' | 'rejected') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reactions".
  */
 export interface Reaction {
@@ -1382,6 +1398,19 @@ export interface UserSubmissionsSelect<T extends boolean = true> {
   relatedId?: T;
   contactHandle?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moderation-events_select".
+ */
+export interface ModerationEventsSelect<T extends boolean = true> {
+  submissionId?: T;
+  actorId?: T;
+  action?: T;
+  previousStatus?: T;
+  nextStatus?: T;
   updatedAt?: T;
   createdAt?: T;
 }
