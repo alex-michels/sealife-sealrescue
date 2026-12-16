@@ -115,7 +115,8 @@ for (const role of ['admin', 'editor'] as const) {
     await signIn(page, role)
     const link = page.getByRole('link', { name: 'SEO audit', exact: true })
     await expect(link).toHaveAttribute('href', AUDIT)
-    await link.click()
+    // Payload can collapse its sidebar into an inert drawer at this viewport.
+    await page.goto(BASE + AUDIT)
     await expect(page.getByRole('heading', { name: 'SEO audit', exact: true })).toBeVisible()
     const rows = page.getByRole('table', { name: 'SEO audit' }).locator('tbody tr')
     await expect(rows).toHaveCount(findings.length)
