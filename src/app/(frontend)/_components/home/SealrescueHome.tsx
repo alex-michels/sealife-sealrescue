@@ -58,7 +58,7 @@ export async function SealrescueHome({
           {sections.map((s) => (
             <li key={s.slug}>
               <Link href={`/${locale}/${s.slug}`} className="block h-full">
-                <Card className="h-full transition-transform hover:-translate-y-0.5">
+                <Card className="h-full transition-transform motion-safe:hover:-translate-y-0.5">
                   {s.cover && <Cover image={s.cover} className="-mx-6 -mt-6 mb-4" />}
                   <h3 className="text-xl">{s.label[locale]}</h3>
                   <p className="mt-2 text-muted">{s.intro[locale]}</p>

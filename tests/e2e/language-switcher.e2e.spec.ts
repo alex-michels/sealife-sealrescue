@@ -52,8 +52,12 @@ test.describe('LanguageSwitcher', () => {
 
     await button.click()
     await expect(menu(page)).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(menu(page).getByRole('link').first()).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(menu(page)).toBeHidden()
+    await expect(button).toBeFocused()
+    await expect(button).toHaveCSS('outline-style', 'solid')
 
     await button.click()
     await expect(menu(page)).toBeVisible()
@@ -121,13 +125,9 @@ test.describe('LanguageSwitcher', () => {
 
   test('свитчер есть и в футере (меню открывается вверх)', async ({ page }) => {
     await page.goto(`${BASE}/ru`)
-    const footerButton = page
-      .getByRole('contentinfo')
-      .locator('button[aria-haspopup="menu"]')
+    const footerButton = page.getByRole('contentinfo').locator('button[aria-haspopup="menu"]')
     await expect(footerButton).toBeVisible()
     await footerButton.click()
-    await expect(
-      page.getByRole('contentinfo').locator('nav[id][aria-label]'),
-    ).toBeVisible()
+    await expect(page.getByRole('contentinfo').locator('nav[id][aria-label]')).toBeVisible()
   })
 })

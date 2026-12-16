@@ -51,6 +51,7 @@ export function LanguageSwitcher({
   const rest = pathname.replace(LOCALE_RE, '') // '' для главной, '/slug' для страницы
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const menuId = useId()
 
   useEffect(() => {
@@ -59,7 +60,10 @@ export function LanguageSwitcher({
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -72,13 +76,14 @@ export function LanguageSwitcher({
   return (
     <div
       ref={ref}
-      className="relative"
+      className="relative shrink-0"
       // Закрыть, когда фокус ушёл за пределы свитчера (Tab наружу).
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false)
       }}
     >
       <button
+        ref={trigger}
         type="button"
         aria-label={`${localeLabels[ui]} — ${t(ui, 'language')}`}
         aria-haspopup="menu"

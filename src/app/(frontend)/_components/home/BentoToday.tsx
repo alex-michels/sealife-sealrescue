@@ -179,7 +179,7 @@ function Tile({
           className={cx(
             // overflow-hidden обязателен: обложка вытянута под края отрицательными margin'ами
             // и без него вылезла бы за скруглённый угол плитки.
-            'flex h-full flex-col overflow-hidden rounded-card border p-6 transition-transform hover:-translate-y-0.5',
+            'flex h-full flex-col overflow-hidden rounded-card border p-6 transition-transform motion-safe:hover:-translate-y-0.5',
             // Пустое и «скоро» — на info-поверхности azure-soft (§6a), текст остаётся тёмным (§2e).
             // Тёплая пара sandbank + critical не тратится ни на одну плитку: §6a резервирует её за
             // переходом на sealrescue, это единственный аварийный сигнал главной.
