@@ -65,8 +65,9 @@ agent ──create──▶ agent-proposals (status: pending)
 `status`, тайминги, `proposalsCreated`, **`cost`** (USD — контроль бюджета AI API), `logs`.
 Audit-логи **без public-user PII**; тела запросов и секреты редактируются.
 
-Планируемые агенты (см. [Roadmap.md](Roadmap.md)): Researcher/факт-чекер, Content Admin, Translator (Агент 3),
-SysAdmin, SEO.
+Работают Researcher и [SEO-аудит](agents/seo.md). Для SEO доступ к результатам есть у
+admin и editor. Служебная учётная запись может завершить только свой запущенный аудит.
+В [Roadmap](Roadmap.md) остаются Content Admin, Translator и проверки безопасности.
 
 ## Трекинг актуальности переводов — `trackTranslationStatus`
 

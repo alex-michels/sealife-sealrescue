@@ -194,6 +194,11 @@ Run score ≤494500 (API cap 500000); сортировка по score и created
 `startedAt`/`finishedAt`, `proposalsCreated`, `cost` (USD), `logs` (json). Audit-логи без public-user PII;
 секреты/тела запросов редактируются.
 
+Для [SEO](agents/seo.md) действуют отдельные ограничения. Пока прогон выполняется, `logs` хранит
+ID служебной учётной записи. При завершении его заменяет отчёт, проверенный по `seoReportSchema`,
+или пустое значение при сбое. Результаты доступны только admin и editor. Агент завершает только
+свой активный прогон. Нельзя сменить тип прогона с SEO на другой или обратно.
+
 ## Пользователи
 
 ### `users` — staff-аккаунты
@@ -225,7 +230,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `user-submissions` | editor | editor³ | editor | editor |
 | `game-scores` | public | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
-| `agent-runs` | logged-in | +agent | translator/+agent | editor |
+| `agent-runs` | logged-in, SEO только editor/admin | +agent | translator/+agent с ограничениями SEO | editor |
 | `reactions` | public | editor | editor | editor |
 | `users` | self only (admin: все) | admin | admin | admin⁴ |
 

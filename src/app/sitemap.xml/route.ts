@@ -6,8 +6,7 @@ import { localesWithContent } from '@/i18n/translated'
 import { resolveSiteId, sites, siteBaseUrl } from '@/site/config'
 import { centerSlug } from '@/rescue/directory'
 import { contentSite } from '@/content/contentTypes'
-import { sectionsForSite } from '@/site/sections'
-import { legalNav } from '@/site/legal'
+import { staticPages } from '@/site/staticPages'
 
 /**
  * Карта сайта по локалям (M0-T10): абсолютные production-URL + hreflang + x-default,
@@ -72,18 +71,7 @@ export async function GET(request: Request): Promise<Response> {
   const site = sites[siteId]
   const base = siteBaseUrl(site)
 
-  const pages: SitemapPage[] = [
-    // Главная — в каждой контент-локали всегда.
-    { path: '', locales },
-    // Разделы сайта: их набор и есть структура сайта, поэтому берём из того же источника,
-    // что и навигация с route-guard'ами (CR-09). `nav: false` тоже включаем — это настоящие
-    // страницы, просто не вынесенные в основное меню.
-    ...sectionsForSite(siteId)
-      .filter((s) => !s.mockBacked)
-      .map((s) => ({ path: `/${s.slug}`, locales })),
-    // Legal — единственные страницы, которые существуют ещё и на `de` (§5 DDG / §18 MStV).
-    ...legalNav.en.map((doc) => ({ path: `/${doc.slug}`, locales: routeLocales })),
-  ]
+  const pages: SitemapPage[] = staticPages(siteId)
 
   if (siteId === 'sealrescue') {
     try {
@@ -116,66 +104,34 @@ export async function GET(request: Request): Promise<Response> {
       const payload = await getPayload({ config })
       const published = { _status: { equals: 'published' as const } }
 
-      // CR-01: slug канонический и общий для локалей, но ПЕРЕВОД — нет. Считаем, в каких
-      // локалях документ реально существует, тем же хелпером, что и hreflang страницы:
-      // разойдись они — hreflang перестал бы быть взаимным.
-      const contentLocales = await localesWithContent(payload, 'content', published)
-      const speciesLocales = await localesWithContent(payload, 'species', published)
-
-      const { docs } = await payload.find({
-        collection: 'content',
-        where: published,
-        // CR-05: порядок — по дате выхода. А вот `lastmod` ниже ОСТАЁТСЯ `updatedAt`, и это не
-        // недосмотр: lastmod по определению «когда последний раз менялось», то есть именно правка.
-        sort: '-publishedAt',
-        depth: 0,
-        pagination: false,
-      })
-      for (const doc of docs) {
-        const available = [...(contentLocales.get(doc.slug) ?? [])]
-        if (available.length === 0) continue // не переведён нигде — в карте сайта ему не место
-        pages.push({
-          path: `/${doc.slug}`,
-          lastmod: new Date(doc.updatedAt).toISOString().slice(0, 10),
-          locales: available,
+      // CR-01. Используем тот же список доступных переводов, что и hreflang каждой детали.
+      for (const { collection, prefix, sort } of [
+        { collection: 'content', prefix: '', sort: '-publishedAt' },
+        { collection: 'games', prefix: '/games', sort: 'order' },
+        { collection: 'species', prefix: '/species', sort: '-updatedAt' },
+        { collection: 'quizzes', prefix: '/quizzes', sort: '-updatedAt' },
+      ] as const) {
+        const translations = await localesWithContent(payload, collection, published)
+        const { docs } = await payload.find({
+          collection,
+          where: published,
+          overrideAccess: false,
+          draft: false,
+          select: { slug: true, updatedAt: true },
+          sort,
+          depth: 0,
+          pagination: false,
         })
-      }
-
-      // Игры: у деталей есть публичная страница, и она payload-backed так же, как контент.
-      const gameLocales = await localesWithContent(payload, 'games', published)
-      const games = await payload.find({
-        collection: 'games',
-        where: published,
-        sort: 'order',
-        depth: 0,
-        pagination: false,
-      })
-      for (const doc of games.docs) {
-        const available = [...(gameLocales.get(doc.slug) ?? [])]
-        if (available.length === 0) continue
-        pages.push({
-          path: `/games/${doc.slug}`,
-          lastmod: new Date(doc.updatedAt).toISOString().slice(0, 10),
-          locales: available,
-        })
-      }
-
-      // Тюленепедия (M1-T03): виды живут на /species/[slug].
-      const species = await payload.find({
-        collection: 'species',
-        where: published,
-        sort: '-updatedAt',
-        depth: 0,
-        pagination: false,
-      })
-      for (const doc of species.docs) {
-        const available = [...(speciesLocales.get(doc.slug) ?? [])]
-        if (available.length === 0) continue
-        pages.push({
-          path: `/species/${doc.slug}`,
-          lastmod: new Date(doc.updatedAt).toISOString().slice(0, 10),
-          locales: available,
-        })
+        for (const doc of docs) {
+          const available = translations.get(doc.slug)
+          if (!available?.size) continue
+          pages.push({
+            path: `${prefix}/${doc.slug}`,
+            // CR-05. Сортируем статьи по дате выхода, но lastmod отражает последнюю правку.
+            lastmod: new Date(doc.updatedAt).toISOString().slice(0, 10),
+            locales: [...available],
+          })
+        }
       }
     } catch {
       // Карта сайта не должна падать из-за БД — отдаём хотя бы страницы из кода.

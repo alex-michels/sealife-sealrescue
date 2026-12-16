@@ -23,6 +23,7 @@ import { mediaDirWarning, mediaStaticDir } from './media/storage'
 import { leaderboardSubmit, leaderboardRead, leaderboardStart } from './endpoints/leaderboard'
 import { gameConfigRead } from './endpoints/gameConfig'
 import { locales, defaultLocale, localeLabels } from './i18n/config'
+import { seoAdmin } from './agents/seoAdmin'
 import { en } from '@payloadcms/translations/languages/en'
 import { ru } from '@payloadcms/translations/languages/ru'
 
@@ -92,6 +93,7 @@ const Media: CollectionConfig = {
 
 export default buildConfig({
   serverURL: process.env.SERVER_URL,
+  plugins: [seoAdmin],
   // CR-04: без явной передачи sharp Payload пишет предупреждение в лог и МОЛЧА игнорирует
   // imageSizes / resizeOptions / formatOptions — производные не генерируются, а оригинал
   // сохраняется как есть, вместе с EXIF. Пакет в зависимостях был; не хватало этой строки.
