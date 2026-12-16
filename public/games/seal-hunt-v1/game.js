@@ -3,7 +3,7 @@ import { BAL, STAR, recomputeBalance, computeWorld } from './core/balance.js';
 import { ROUND_MS, stepSeal, spawnTick } from './core/sim.js';
 import { attachPointer, attachKeyboard } from './core/input.js';
 import { initScenery, drawBackground, initBorder, drawDeepBackdrop, drawBorderBack, drawBorderFront, initBackdrop, isBackdropActive, drawBackdropFullscreen, drawWaterGradient } from './render/scenery.js';
-import { PREY, updatePrey, drawPrey, scheduleStar } from './entities/prey.js';
+import { PREY, updatePrey, drawPrey, scheduleStar, rotateRound } from './entities/prey.js';
 import { makeSeal } from './entities/seal.js';
 import { mountAfterPlay, startRound, relocalizeBoard } from './core/leaderboard.js';
 import { getAlias } from './core/alias.js';
@@ -205,6 +205,11 @@ function resize(){
   // Фиксированное поле (SH-12): 960×540 в ландшафте / 540×960 в портрете — у всех одинаковый
   // мир («равный горизонт», как у Seal Run). См. core/balance.js.
   const world = computeWorld(cssW, cssH);
+  if (WORLD.w && WORLD.w !== world.w) {
+    // Orientation changed. Rotate the old fixed-size field before using its new dimensions.
+    rotateRound(WORLD, STATE.running || STATE.over ? seal : null);
+    releasePointer();
+  }
   WORLD.w = world.w;
   WORLD.h = world.h;
 
@@ -229,12 +234,23 @@ function toLogical(p){
   return { x: (p.x - VIEW.ox) / VIEW.scale, y: (p.y - VIEW.oy) / VIEW.scale };
 }
 
-let resizePend = false;
-window.addEventListener('resize', () => {
-  if (resizePend) return;
-  resizePend = true;
-  requestAnimationFrame(() => { resizePend = false; resize(); });
-}, { passive: true });
+// Coalesce resize, fullscreen and resume into a single frame, even when they coincide.
+let frameId = null, resizePending = false;
+function requestFrame(){
+  if (frameId === null) frameId = requestAnimationFrame(loop);
+}
+function requestResize(){
+  resizePending = true;
+  requestFrame();
+}
+window.addEventListener('resize', requestResize, { passive: true });
+document.addEventListener('fullscreenchange', requestResize);
+// An iframe can dispatch resize before its canvas has the new CSS dimensions.
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => {
+    if (CANVAS.clientWidth !== VIEW.dispW || CANVAS.clientHeight !== VIEW.dispH) requestResize();
+  }).observe(CANVAS);
+}
 
 resize();
 
@@ -242,13 +258,18 @@ resize();
 initBackdrop();
 
 // ——— Input
-attachPointer(CANVAS,
+const releasePointer = attachPointer(CANVAS,
   p=>{ const q=toLogical(p); POINTER.x=q.x; POINTER.y=q.y; },
   p=>{ const q=toLogical(p); POINTER.active=true; POINTER.x=q.x; POINTER.y=q.y; },
   ()=>{ POINTER.active=false; }
 );
 // Keyboard (Arrow keys + WASD), shared handler from input.js
 const KB = attachKeyboard(window);
+function clearInput(){
+  releasePointer();
+  KB.reset();
+}
+window.addEventListener('blur', clearInput);
 
 let didWarmAudio = false;
 const warmOnce = () => { if (!didWarmAudio) { didWarmAudio = true; initAudio(); } };
@@ -293,6 +314,7 @@ syncLangButtons();
 
 // Смена языка (standalone-переключатель) → перерисовать динамику оверлея и доску, если показана.
 window.SealI18n.onLangChange(() => {
+  refreshPauseButton();
   renderOverlayText();
   syncLangButtons();
   if (STANDALONE && UI.board && !UI.board.hidden) relocalizeBoard(UI.board, t);
@@ -352,13 +374,24 @@ if (STANDALONE) {
 const onStartClick = () => { initAudio(); startGame(); };
 UI.btnStart.addEventListener('click', onStartClick);
 UI.btnAgain.addEventListener('click', onStartClick);
-UI.btnPause.addEventListener('click', ()=>{
-  if(!STATE.running) return;
-  STATE.paused = !STATE.paused;
+function refreshPauseButton(){
   UI.btnPause.textContent = STATE.paused ? t('btnResume') : t('btnPause');
   UI.btnPause.setAttribute('aria-pressed', String(STATE.paused));
-  if(!STATE.paused) lastTime = performance.now();
-  loop();
+}
+function setPaused(paused){
+  if (!STATE.running || STATE.paused === paused) return;
+  STATE.paused = paused;
+  clearInput();
+  refreshPauseButton();
+  if (!paused) {
+    lastTime = performance.now();
+    requestFrame();
+  }
+}
+UI.btnPause.addEventListener('click', () => setPaused(!STATE.paused));
+document.addEventListener('visibilitychange', () => {
+  // Returning to the tab leaves the round paused until the player explicitly resumes.
+  if (document.hidden) setPaused(true);
 });
 UI.btnShareEnd.addEventListener('click', shareScore);
 
@@ -368,12 +401,14 @@ let lastTime=0, timeLeft=GAME_DURATION, spawnTimer=0;
 
 function startGame(){
   if (PLACEHOLDER.active) return; // заглушка SH-14: кнопки скрыты, страховка от прямого вызова
+  if (STATE.running || UI.overlay.classList.contains('is-waiting')) return;
   STATE.running=true; STATE.over=false; STATE.paused=false;
+  UI.btnStart.hidden=true;
   UI.overlay.hidden=true; UI.btnShareEnd.hidden=true;
   UI.overlay.classList.remove('is-waiting'); // clear any leftover transition state
   if (UI.board) { UI.board.hidden = true; UI.board.innerHTML = ''; }
   startRound(GAME_SLUG); // взять play-token на старте (анти-чит, SH-08)
-  UI.btnPause.textContent=t('btnPause');
+  refreshPauseButton();
   SCORE.now=0; UI.score.textContent='0';
   timeLeft=GAME_DURATION; spawnTimer=0; PREY.length=0;
   scheduleStar(WORLD); // ⚡ SH-13: раундовое расписание молниевой звезды (ровно 4 RNG-броска)
@@ -387,10 +422,11 @@ function startGame(){
   // place seal
   seal.x = WORLD.w*0.3; seal.y = WORLD.h*0.5;
   seal.px=seal.x; seal.py=seal.y; seal.vx=seal.vy=0;
-  POINTER.active=false;
+  clearInput();
 
+  UI.time.textContent = Math.ceil(timeLeft/1000);
   lastTime = performance.now();
-  loop();
+  requestFrame();
 }
 
 // A fixed-minimum "time's up" interstitial plays before the result screen, so the score + board
@@ -401,6 +437,7 @@ const MIN_TRANSITION_MS = 3000;
 
 function endGame(){
   STATE.running=false; STATE.over=true;
+  UI.btnStart.hidden=false;
   const finalScore = SCORE.now;
   const isNew = finalScore > SCORE.best;
   if(isNew){
@@ -443,9 +480,15 @@ function revealResult(finalScore, isNew, finalBest){
 }
 
 function loop(){
-  if(!STATE.running){ drawFrame(0); return; }
+  frameId = null;
+  if (resizePending) {
+    resizePending = false;
+    resize();
+    // Changing the backing dimensions clears the canvas, including while paused.
+    if (STATE.paused) drawFrame(0);
+  }
+  if (!STATE.running || STATE.paused) return;
   const now=performance.now(); const rawDt=(now-lastTime)/1000; lastTime=now;
-  if(STATE.paused){ drawFrame(0); return; }
   const dt=Math.min(rawDt,0.033);
   const w0 = performance.now();
   update(dt); drawFrame(dt);
@@ -458,7 +501,7 @@ function loop(){
     window.__fps = FPS.value; window.__frameMs = Math.round(FPS.workMs * 10) / 10;
     FPS.frames = 0; FPS.acc = 0; FPS.workAcc = 0;
   }
-  if(STATE.running) requestAnimationFrame(loop);
+  if(STATE.running) requestFrame();
 }
 
 function update(dt){
@@ -500,10 +543,10 @@ function drawFrame(dt){
   // Without: the deep gradient + full diegetic border (seabed, sky + boats, kelp walls), >2:1 only.
   CTX.save();
   CTX.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (bd) drawBackdropFullscreen(CTX, VIEW, WORLD, DPR);
+  if (bd) drawBackdropFullscreen(CTX, VIEW, WORLD, DPR, !hasBorder);
   else drawDeepBackdrop(CTX, VIEW);
   if (hasBorder) drawBorderBack(CTX, VIEW, WORLD, t, reduced, bd);
-  if (bd) drawWaterGradient(CTX, VIEW); // game's depth tint over the whole viewport (field + border)
+  if (bd && hasBorder) drawWaterGradient(CTX, VIEW); // tint the animated border together with the field
   CTX.restore();
 
   // In backdrop mode, root the seabed flora at the screen bottom (extend it below the field through

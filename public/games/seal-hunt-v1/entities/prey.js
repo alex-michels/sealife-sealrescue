@@ -387,6 +387,38 @@ export function starTick(elapsedMs) {
   });
 }
 
+// QA-32: 960×540 ↔ 540×960. Rotate one quarter turn, preserving distances and speeds.
+// Use the OLD field dimensions. The inverse turn restores the original coordinates.
+export function rotateRound(world, seal) {
+  const clockwise = world.w > world.h;
+  const turn = clockwise ? Math.PI / 2 : -Math.PI / 2;
+  function point(p) {
+    const { x, y } = p;
+    p.x = clockwise ? world.h - y : y;
+    p.y = clockwise ? x : world.w - x;
+  }
+  function body(b) {
+    point(b);
+    b.px = b.x;
+    b.py = b.y;
+    const { vx, vy } = b;
+    b.vx = clockwise ? -vy : vy;
+    b.vy = clockwise ? vx : -vx;
+  }
+  if (seal) {
+    body(seal);
+    seal.angle += turn;
+  }
+  for (const f of PREY) {
+    body(f);
+    f.ang += turn;
+    f.face = Math.cos(f.ang) >= 0 ? 1 : -1;
+    f.dir = Math.sign(f.vx) || f.dir;
+  }
+  // An active star is already in PREY. Never re-roll a pending or collected star.
+  if (starPlan && !starPlan.spawned) point(starPlan);
+}
+
 // Spawn edge: an EVEN but unpredictable rotation of ALL FOUR edges (symmetric variant — top
 // included so entry, like exit, is rotation-invariant; no orientation gets a denser/easier
 // inflow). A shuffle "bag" hands out each edge exactly once per four spawns, random order — so

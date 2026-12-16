@@ -1,5 +1,5 @@
 // Network-first for this game's static files only. Bump CACHE on every release.
-const CACHE = 'seal-hunt-static-v22'
+const CACHE = 'seal-hunt-static-v23'
 const ROOT = new URL('./', self.location.href)
 const SHELL = [
   'index.html',
