@@ -271,6 +271,9 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `admin.e2e.spec.ts` — логин в админку, dashboard, списки/создание пользователя.
   - `game-standalone.e2e.spec.ts` — standalone vs iframe-режим игры (свитчер языка,
     `?lang=`, запись языка в `localStorage` только после явного выбора).
+  - `game-offline.e2e.spec.ts` (QA-33) проверяет манифест и значок на сервере приложения.
+    Для смены версии service worker тест поднимает свой HTTP-сервер на свободном порту
+    `127.0.0.1`. Файлы игры берутся из репозитория. Доступ к внешней сети не нужен.
   - `game-leaderboard-scroll.e2e.spec.ts` + `helpers/mock-leaderboard.ts` — регрессионный тест
     авто-скролла к строке игрока (в CI с QA-09; расширение обвязки — Roadmap **QA-32**).
   - `consent.e2e.spec.ts` — TDDDG-контракт аналитики (QA-23): opt-in гейт Plausible, равнозначные
