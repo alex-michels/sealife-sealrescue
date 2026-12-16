@@ -16,7 +16,12 @@ test('SH-15 · a late score cannot interrupt replay, offline play or a language 
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/game-config?*', (route) => route.fulfill({ json: { standalone: true } }))
-  await installLeaderboardMock(page)
+  await installLeaderboardMock(page, {
+    resetAt: '2027-01-11T00:00:00.000Z',
+    rank: 1,
+    total: 1,
+    makeRow: (_, row) => ({ ...row, score: 38 }),
+  })
   let release!: () => void
   const delayed = new Promise<void>((resolve) => {
     release = resolve
@@ -61,6 +66,9 @@ test('SH-15 · a late score cannot interrupt replay, offline play or a language 
   await sent
   await expect(page.locator('#btnAgain')).toHaveText('Play again')
   const score = await page.locator('#resultScore').innerText()
+  const splits = await page.locator('#intervals li').allTextContents()
+  expect(splits).toHaveLength(6)
+  expect(splits.reduce((total, value) => total + Number(value), 0)).toBe(Number(score))
   await page.locator('#btnShareEnd').click()
   await expect(page.locator('#manualShare input')).toHaveValue(game.replace('s=42', 's=' + score))
   await page.keyboard.press('Escape')
@@ -73,6 +81,8 @@ test('SH-15 · a late score cannot interrupt replay, offline play or a language 
   await advance(1)
   await expect(page.locator('#overlay')).toBeHidden()
   await expect(page.locator('#game')).toBeFocused()
+  await expect(page.locator('#best')).toHaveText('38')
+  await expect(page.locator('#paceDelta')).toBeVisible()
   await page.keyboard.press('p')
   await expect(page.locator('#resume')).toBeFocused()
   await page.keyboard.press('p')

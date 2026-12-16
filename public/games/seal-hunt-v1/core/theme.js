@@ -27,8 +27,13 @@ export const PALETTE = {
     deep: '#123E48',
     floor: '#0B2832', // самый низ + цвет letterbox-полей
   },
-  rays: 'rgba(231,238,242,0.032)', // мягкие лучи света от поверхности (приглушённые, рассеянные)
-  bubble: 'rgba(231,238,242,0.45)',
+  // Sunlit shallows, distant reef and the tide pool in front of the kelp.
+  cove: {
+    glint: '#e5fff7', surface: '#56eced', shaft: '#85f7ff',
+    blue: '#096593', twilight: '#072856', abyss: '#041c36',
+    shelf: '#07445f', ledge: '#286e78', moss: '#42aaa1',
+    stone: '#14445b', shade: '#071e36', fan: '#e6956e', rose: '#a35566',
+  },
   kelp: ['#19524E', '#236B5F', '#2C7E68'], // baltic-зелёные водоросли (тёмное→светлее)
   rock: 'rgba(18,40,48,0.55)',
   seabed: 'rgba(12,32,40,0.6)',

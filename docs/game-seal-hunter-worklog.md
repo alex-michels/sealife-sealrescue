@@ -2,7 +2,18 @@
 
 > **Cross-session handoff.** Read this + [`game-seal-hunter.md`](game-seal-hunter.md) (technical
 > reference) to get full context with no re-explanation. Game code: `public/games/seal-hunt-v1/`.
-> Last updated **2026-12-16.**
+> Last updated **2026-12-17.**
+
+## SH-16 and SH-17 · 2026-12-17
+
+The seal has five claws on each foreflipper and a short central tail between the spread
+hind feet. Preserve these features on the cover and in the renderer. The underwater
+scene now uses cached reef and surface details. The weekly board supplies the next
+opponent across page boundaries. Players can pick another score with the flag control.
+Six titles reflect the confirmed weekly best. Daily medals, a six-split finish chart and
+a pace comparison use only in-memory round data. The game and fairness harness both
+start with a fresh edge bag and use integer timestamps for all 3600 simulation ticks.
+See [rules and test commands](game-seal-hunter.md).
 
 ## SH-15 · 2026-12-16
 

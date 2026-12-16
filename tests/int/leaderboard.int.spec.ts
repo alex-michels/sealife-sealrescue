@@ -489,9 +489,17 @@ it('SH-15: ties, replay and personal best use the same weekly Hunter identity', 
     const first = await issue()
     const second = await issue()
     vi.setSystemTime(Date.now() + 60_000)
-    expect(await save(first, 42)).toMatchObject({ rank: 1, total: 1 })
+    const leader = await save(first, 42)
+    expect(leader).toMatchObject({ rank: 1, total: 1, rival: null })
+    const opponent = {
+      alias: leader.alias,
+      parts: leader.parts,
+      suffix: leader.suffix,
+      rank: 1,
+      score: 42,
+    }
     const result = await save(second, 42)
-    expect(result).toMatchObject({ rank: 2, total: 2, improved: true })
+    expect(result).toMatchObject({ rank: 2, total: 2, improved: true, rival: opponent })
     const player = { alias: result.alias, parts: result.parts, suffix: result.suffix }
     expect(await read(second.cookie)).toMatchObject({
       player,
@@ -503,8 +511,13 @@ it('SH-15: ties, replay and personal best use the same weekly Hunter identity', 
       player,
       personalBest: 42,
       top: [{ ...player, score: 42, rank: 2 }],
+      rival: opponent,
     })
-    expect(await read()).toMatchObject({ player: null, personalBest: null })
+    // The nearest target for a guest is on page two. No private key leaves the API.
+    const guest = await read()
+    expect(guest).toMatchObject({ player: null, personalBest: null })
+    expect(guest.rival).toEqual({ ...player, score: 42, rank: 2 })
+    expect((await read(first.cookie)).rival).toBeNull()
     const replay = await issue(second.cookie)
     vi.setSystemTime(Date.now() + 60_000)
     expect(await save(replay, 20)).toMatchObject({
@@ -526,6 +539,7 @@ it('SH-15: ties, replay and personal best use the same weekly Hunter identity', 
       player,
       personalBest: 45,
       rank: 1,
+      rival: null,
       percentile: 50,
     })
   } finally {

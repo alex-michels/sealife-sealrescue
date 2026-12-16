@@ -1,4 +1,5 @@
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint, PayloadRequest, Where } from 'payload'
+import type { GameScore } from '@/payload-types'
 import { z } from 'zod'
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { RULES_VERSION, runIdentity, runRoundsSchema, validateRun } from '../games/sealRun'
@@ -300,6 +301,7 @@ const TOKEN_TTL_MS = 1_800_000 // 30 мин — окно валидности т
 const MIN_PLAY_MS = 40_000
 // The client submits simulated play time. Loading time and pauses only affect token age.
 const HUNTER_ROUND_MS = 60_000
+const catchScoreCap = (durationMs: number) => Math.ceil((durationMs / 1000) * 3) + 8
 // В теле токена нет поля board (снято): старые токены с лишним `b` остаются валидными
 // на окно деплоя — подпись цела, а лишнее поле просто игнорируется.
 type TokenData = {
@@ -370,6 +372,16 @@ async function gameIdBySlug(req: PayloadRequest, slug: string): Promise<number |
   return docs[0] ? (docs[0].id as number) : null
 }
 
+function publicRow(d: Pick<GameScore, 'alias' | 'nameParts' | 'suffix' | 'score'>, rank: number) {
+  return {
+    rank,
+    alias: d.alias,
+    parts: d.nameParts as NameParts,
+    suffix: d.suffix ?? 0,
+    score: d.score,
+  }
+}
+
 async function page(
   req: PayloadRequest,
   game: number,
@@ -388,11 +400,7 @@ async function page(
   })
   const offset = (pageNum - 1) * limit
   const top = res.docs.map((d, i) => ({
-    rank: offset + i + 1,
-    alias: d.alias as string,
-    parts: d.nameParts as NameParts,
-    suffix: (d.suffix as number) ?? 0,
-    score: d.score as number,
+    ...publicRow(d, offset + i + 1),
     ...(d.distance != null
       ? {
           distance: d.distance,
@@ -402,36 +410,44 @@ async function page(
         }
       : {}),
   }))
-  return { top, total: res.totalDocs, page: pageNum, hasMore: res.hasNextPage }
+  return {
+    rows: res.docs,
+    data: { top, total: res.totalDocs, page: pageNum, hasMore: res.hasNextPage },
+  }
 }
 
-// Hunter uses the same ordinal order for the returning player, the submission
-// summary and all pages. Other games keep competition ranking for tied scores.
+type HunterEntry = Pick<GameScore, 'id' | 'createdAt' | 'playerKey'>
+
+// The same ordinal order decides who is ahead for both rank and rival selection.
+// Other games keep competition ranking for tied scores.
+function aheadOf(score: number, hunter?: Pick<HunterEntry, 'id' | 'createdAt'>): Where {
+  if (!hunter) return { score: { greater_than: score } }
+  return {
+    or: [
+      { score: { greater_than: score } },
+      { score: { equals: score }, createdAt: { less_than: hunter.createdAt } },
+      {
+        score: { equals: score },
+        createdAt: { equals: hunter.createdAt },
+        id: { less_than: hunter.id },
+      },
+    ],
+  }
+}
+
 async function rankFor(
   req: PayloadRequest,
   game: number,
   season: string,
   score: number,
-  hunter?: { createdAt: string; id: number },
+  hunter?: Pick<HunterEntry, 'id' | 'createdAt'>,
 ) {
   const better = await req.payload.count({
     collection: 'game-scores',
     where: {
       game: { equals: game },
       season: { equals: season },
-      ...(hunter
-        ? {
-            or: [
-              { score: { greater_than: score } },
-              { score: { equals: score }, createdAt: { less_than: hunter.createdAt } },
-              {
-                score: { equals: score },
-                createdAt: { equals: hunter.createdAt },
-                id: { less_than: hunter.id },
-              },
-            ],
-          }
-        : { score: { greater_than: score } }),
+      ...aheadOf(score, hunter),
     },
   })
   return better.totalDocs + 1
@@ -440,6 +456,47 @@ async function rankFor(
 function standing(rank: number, total: number) {
   const percentile = total > 0 ? Math.max(1, Math.min(100, Math.round((rank / total) * 100))) : 100
   return { rank, percentile }
+}
+
+// SH-17. Target the row just above the player or the bottom of the board for
+// newcomers. Only weekly keys are used for exclusion, never display aliases.
+async function hunterRival(
+  req: PayloadRequest,
+  game: number,
+  season: string,
+  board: Awaited<ReturnType<typeof page>>,
+  player?: HunterEntry & { score: number; rank?: number },
+) {
+  const cap = catchScoreCap(HUNTER_ROUND_MS)
+  const { rows, data } = board
+  if (!data.total || player?.rank === 1 || (player && player.score >= cap)) return null
+  const rank = player ? player.rank && player.rank - 1 : data.total
+  const i = data.top.findIndex((row) => row.rank === rank)
+  if (i !== -1 && (!player || rows[i].playerKey !== player.playerKey)) {
+    return rows[i].score < cap ? publicRow(rows[i], data.top[i].rank) : null
+  }
+
+  // Reverse all three sort keys. A tied player behind us cannot be a rival.
+  // Limit to one result without a pagination count, regardless of board size.
+  const { docs } = await req.payload.find({
+    collection: 'game-scores',
+    where: {
+      game: { equals: game },
+      season: { equals: season },
+      ...(player
+        ? { playerKey: { not_equals: player.playerKey }, ...aheadOf(player.score, player) }
+        : {}),
+    },
+    sort: ['score', '-createdAt', '-id'],
+    select: { alias: true, nameParts: true, suffix: true, score: true, createdAt: true },
+    limit: 1,
+    pagination: false,
+    depth: 0,
+  })
+  const rival = docs[0]
+  if (!rival || rival.score >= cap) return null
+  const ordinal = rank ?? (await rankFor(req, game, season, rival.score, rival))
+  return publicRow(rival, ordinal)
 }
 
 export const leaderboardSubmit: Endpoint = {
@@ -483,7 +540,7 @@ export const leaderboardSubmit: Endpoint = {
     }
 
     // — Анти-чит: длительность раунда фиксирована (~60с) и счёт правдоподобен.
-    // CATCH_PER_SEC_CAP — потолок «пойманных в секунду». Запас над реальным человеком;
+    // catchScoreCap — потолок «пойманных в секунду». Запас над реальным человеком;
     // подстраивать по анонимизированному распределению очков, когда появится трафик (SH-08).
     let runStats: ReturnType<typeof validateRun> = null
     if (isRun) {
@@ -504,9 +561,7 @@ export const leaderboardSubmit: Endpoint = {
       if (!validDuration) {
         return Response.json({ error: 'implausible_duration' }, { status: 422 })
       }
-      const CATCH_PER_SEC_CAP = 3
-      const maxScore = Math.ceil((durationMs / 1000) * CATCH_PER_SEC_CAP) + 8
-      if (score > maxScore) {
+      if (score > catchScoreCap(durationMs)) {
         return Response.json({ error: 'implausible_score' }, { status: 422 })
       }
     }
@@ -535,7 +590,7 @@ export const leaderboardSubmit: Endpoint = {
         playerKey: { equals: playerKey },
         season: { equals: season },
       },
-      sort: ['-score', 'createdAt'],
+      sort: slug === 'seal-the-hunter' ? ['-score', 'createdAt', 'id'] : ['-score', 'createdAt'],
       limit: 5,
       depth: 0,
     })
@@ -637,7 +692,8 @@ export const leaderboardSubmit: Endpoint = {
       best,
       slug === 'seal-the-hunter' ? entry : undefined,
     )
-    const first = await page(req, game, season, 1, PAGE_SIZE)
+    const board = await page(req, game, season, 1, PAGE_SIZE)
+    const first = board.data
 
     void pruneOldSeasons(req)
 
@@ -650,6 +706,9 @@ export const leaderboardSubmit: Endpoint = {
       score: best,
       submitted: score,
       improved: !mine || score > (mine.score as number),
+      ...(slug === 'seal-the-hunter'
+        ? { rival: await hunterRival(req, game, season, board, { ...entry, score: best, rank }) }
+        : {}),
       ...standing(rank, first.total),
       total: first.total,
       page: 1,
@@ -685,12 +744,13 @@ export const leaderboardRead: Endpoint = {
           page: pageNum,
           hasMore: false,
           top: [],
-          ...(hunter ? { personalBest: null, player: null } : {}),
+          ...(hunter ? { personalBest: null, player: null, rival: null } : {}),
         },
         { headers },
       )
     }
-    const res = await page(req, game, season, pageNum, limit)
+    const board = await page(req, game, season, pageNum, limit)
+    const res = board.data
     const identity =
       slug === 'seal-run'
         ? runIdentity(req.headers, season)
@@ -698,6 +758,7 @@ export const leaderboardRead: Endpoint = {
           ? weeklyIdentity(req.headers, season, slug)
           : null
     let player = null
+    let hunterEntry: GameScore | undefined
     let personalBest = null
     let position: ReturnType<typeof standing> | undefined
     if (identity) {
@@ -710,11 +771,12 @@ export const leaderboardRead: Endpoint = {
           season: { equals: season },
           playerKey: { equals: playerKeyFor(identity.seed, slug, season) },
         },
-        sort: '-score',
+        sort: hunter ? ['-score', 'createdAt', 'id'] : '-score',
       })
       const entry = mine.docs[0]
       personalBest = entry?.score ?? null
       if (hunter && entry) {
+        hunterEntry = entry
         player = { alias: entry.alias, parts: entry.nameParts, suffix: entry.suffix }
         // Only page one initializes the board. Extra pages just append rows.
         if (pageNum === 1) {
@@ -729,7 +791,18 @@ export const leaderboardRead: Endpoint = {
         resetAt,
         ...res,
         ...(slug === 'seal-run' || hunter ? { personalBest } : {}),
-        ...(hunter ? { player } : {}),
+        ...(hunter
+          ? {
+              player,
+              rival: await hunterRival(
+                req,
+                game,
+                season,
+                board,
+                hunterEntry && { ...hunterEntry, rank: position?.rank },
+              ),
+            }
+          : {}),
         ...position,
       },
       { headers },

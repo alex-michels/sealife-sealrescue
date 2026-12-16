@@ -39,6 +39,34 @@
   </head>
   <body class="cfg-pending">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="flag" viewBox="0 0 24 24">
+        <path d="M5 22V4m0 0q4-3 8-1t7 0v10q-3 2-7 0t-8 1" />
+      </symbol>
+      <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="crest" viewBox="0 0 48 52">
+        <path d="M24 2 44 10v14Q43 40 24 50 5 40 4 24V10Z" fill="currentColor" />
+        <path d="M24 6 40 12v12Q39 37 24 45 9 37 8 24V12Z" stroke="none" fill="var(--ink)" />
+        <path d="m10 13 14-6 14 6-14 3Z" fill="currentColor" stroke="none" opacity=".24" />
+      </symbol>
+      <symbol id="tier0" viewBox="0 0 24 24">
+        <path d="M2 14q4-7 10-3t10-3M4 19q3-5 8-2t8-2" />
+      </symbol>
+      <symbol id="tier1" viewBox="0 0 24 24">
+        <path d="m4 10 8-6 8 6m-16 8 8-6 8 6" stroke-width="3.5" />
+      </symbol>
+      <symbol id="tier2" viewBox="0 0 24 24">
+        <path d="M14 2 5 14h6l-1 8 9-12h-6Z" fill="currentColor" />
+      </symbol>
+      <symbol id="tier3" viewBox="0 0 24 24">
+        <circle cx="12" cy="5" r="3" />
+        <path d="M12 8v14M3 13v4l9 5 9-5v-4M7 11h10" />
+      </symbol>
+      <symbol id="tier4" viewBox="0 0 24 24">
+        <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="currentColor" />
+      </symbol>
+      <symbol id="tier5" viewBox="0 0 24 24">
+        <path d="M4 16 2 6l6 5 4-8 4 8 6-5-2 10Zm1 4h14" fill="currentColor" />
+      </symbol>
       <symbol id="play" viewBox="0 0 24 24">
         <path
           d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"
@@ -113,6 +141,14 @@
           <svg><use href="#pause" /></svg><span class="sr"></span>
         </button>
       </div>
+      <div class="race-meter">
+        <div class="race-label">
+          <svg><use href="#flag" /></svg><span id="raceName"></span><b id="raceCount"></b>
+        </div>
+        <div class="track"><i id="raceFill"></i></div>
+        <span id="paceDelta" hidden></span>
+      </div>
+      <p id="steerHint" hidden></p>
       <div class="chase"><span id="liveGoal"></span><span id="liveChain" hidden></span></div>
     </div>
     <div id="pauseScreen" hidden>
@@ -126,10 +162,12 @@
 
     <main id="overlay" hidden>
       <header>
-        <div class="profile">
-          <img src="favicon.svg" alt="" width="44" height="44" />
-          <div><b id="hello"></b><span id="record"></span></div>
-        </div>
+        <button class="profile" id="profile" aria-haspopup="dialog" data-i18n-title="log">
+          <span id="myCrest" aria-hidden="true"></span>
+          <span><b id="hello"></b><span id="record"></span></span>
+          <svg aria-hidden="true"><use href="#chevron" /></svg>
+          <span class="sr" data-i18n="log"></span>
+        </button>
         <div class="tools">
           <div id="langSwitch" role="group" data-i18n-aria="langSwitchLabel" hidden>
             <button type="button" class="lang-btn" data-lang="en" lang="en">EN</button>
@@ -154,6 +192,12 @@
               <p id="stats"></p>
             </div>
           </div>
+          <div id="splits" hidden>
+            <div class="split-title">
+              <span data-i18n="splits"></span><b id="personalDelta"></b>
+            </div>
+            <ol id="intervals"></ol>
+          </div>
           <div class="actions">
             <button id="btnAgain" class="primary">
               <svg><use href="#play" /></svg><span data-i18n="btnPlay"></span>
@@ -168,6 +212,13 @@
               <svg><use href="#home" /></svg>
             </button>
           </div>
+          <div id="targetStrip">
+            <svg aria-hidden="true"><use href="#flag" /></svg>
+            <span id="targetText"></span>
+            <button class="icon" id="dropTarget" data-i18n-aria="dropTarget" hidden>
+              <svg><use href="#close" /></svg>
+            </button>
+          </div>
           <div id="daily">
             <svg><use href="#daily-icon" /></svg>
             <div>
@@ -176,6 +227,7 @@
               </div>
               <p id="dailyTask"></p>
               <div id="medals"></div>
+              <p id="tomorrow" hidden></p>
             </div>
           </div>
         </div>
@@ -196,11 +248,25 @@
           <svg><use href="#close" /></svg>
         </button>
       </div>
+      <section id="logbook" hidden>
+        <div class="level-intro">
+          <span id="bigCrest"></span>
+          <div>
+            <h3 id="titleLevel"></h3>
+            <p id="nextLevel"></p>
+          </div>
+        </div>
+        <div class="track"><i id="levelFill"></i></div>
+        <ol id="tiers"></ol>
+        <p data-i18n="levelRules"></p>
+        <div id="previewTask"></div>
+      </section>
       <div id="instructions">
         <p data-i18n="controls"></p>
         <p data-i18n="rules"></p>
         <p data-i18n="chains"></p>
         <p data-i18n="weekly"></p>
+        <p data-i18n="howRace"></p>
         <p class="credit" data-i18n="artCredit"></p>
       </div>
       <div id="panelBoard"><div id="board" class="board" hidden></div></div>

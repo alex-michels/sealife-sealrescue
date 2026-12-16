@@ -65,7 +65,7 @@ function el(tag, className, value) {
   return element
 }
 
-export function leaderboard(container, onUpdate) {
+export function leaderboard(container, onUpdate, onPick, onReceipt) {
   let version = 0,
     current = null,
     loading = false,
@@ -100,6 +100,7 @@ export function leaderboard(container, onUpdate) {
     if (rank) container.append(el('p', 'lb-you', t('lbYouLine', { rank, total, pct: percentile })))
     const list = el('ol', 'lb-list')
     list.tabIndex = 0
+    list.setAttribute('aria-description', t('rankKeys'))
     list.setAttribute('aria-label', t('lbTitle'))
     if (!top.length) list.append(el('li', 'lb-empty', t('lbEmpty')))
     for (const row of top) {
@@ -110,7 +111,36 @@ export function leaderboard(container, onUpdate) {
         el('span', 'lb-al', displayName(row) + (me ? t('me') : '')),
         el('b', 'lb-sc', row.score),
       )
+      if (!me && row.score < 188 && onPick) {
+        const label = t('selectRival', { name: displayName(row), n: row.score + 1 })
+        const pick = el('button', 'lb-pick')
+        pick.setAttribute('aria-label', label)
+        pick.title = label
+        pick.tabIndex = -1
+        if (row.alias === current.rival?.alias) pick.classList.add('nearest')
+        const ns = 'http://www.w3.org/2000/svg'
+        const svg = document.createElementNS(ns, 'svg')
+        const flag = document.createElementNS(ns, 'use')
+        flag.setAttribute('href', '#flag')
+        svg.append(flag)
+        pick.append(svg)
+        pick.onclick = () => onPick(row)
+        li.append(pick)
+      }
       list.append(li)
+    }
+    // One tab stop for the board. Arrows walk the flags in rank order.
+    const flags = Array.from(list.querySelectorAll('.lb-pick'))
+    if (flags.length) {
+      list.onkeydown = (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return
+        const index = flags.indexOf(event.target)
+        const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+        if (!step) return
+        event.preventDefault()
+        const start = index < 0 && step < 0 ? flags.length : index
+        flags[Math.max(0, Math.min(flags.length - 1, start + step))].focus()
+      }
     }
     container.append(list)
     const me = list.querySelector('.me')
@@ -168,8 +198,11 @@ export function leaderboard(container, onUpdate) {
     if (round) {
       try {
         const result = await submitScore(round.ticket, round.score)
-        if (id !== version) return
         data = { ...result, player: result, personalBest: result.score }
+        if (id !== version) {
+          onReceipt?.(data)
+          return
+        }
       } catch {
         if (id !== version) return
         failed = true

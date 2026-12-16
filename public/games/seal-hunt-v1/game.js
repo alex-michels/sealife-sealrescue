@@ -14,10 +14,37 @@ import {
   drawBackdropFullscreen,
   drawWaterGradient,
 } from './render/scenery.js'
-import { PREY, updatePrey, drawPrey, scheduleStar, rotateRound } from './entities/prey.js'
+import {
+  PREY,
+  updatePrey,
+  drawPrey,
+  scheduleStar,
+  rotateRound,
+  resetSpawnState,
+} from './entities/prey.js'
 import { makeSeal } from './entities/seal.js'
-import { leaderboard, startRound, displayName } from './core/leaderboard.js'
-import { SPRINT_MS, CHAIN_MS, recordCatch, newHunt, friendScore, nextTarget } from './core/hunt.js'
+import { leaderboard, startRound } from './core/leaderboard.js'
+import {
+  SPRINT_MS,
+  CHAIN_MS,
+  recordCatch,
+  newHunt,
+  friendScore,
+  raceTarget,
+  chaseGoal,
+  elapsedAt,
+  paceAgainst,
+  levelFor,
+} from './core/hunt.js'
+import {
+  profile,
+  preview,
+  showLog,
+  goalText,
+  renderPace,
+  renderRace,
+  renderSplits,
+} from './render/progress.js'
 import { createFeedback } from './render/feedback.js'
 
 const { sin, cos, PI } = Math
@@ -314,16 +341,63 @@ const hud = $('hud')
 const feedback = createFeedback()
 let hunt = newHunt(Date.now())
 let standings = null
-let sessionBest = null
+// Tab-only replay. Neither the catch timeline nor unconfirmed scores are persisted.
+let bestRun = null
+let priorRun = null
+let dailyBest = null
+let chosen =
+  friend == null ? null : { kind: 'friend', goal: chaseGoal(friend), match: friend === 188 }
+let target = null
+let startingLevel = 0
+let pace = null
 let ticket
 let lastTime = 0,
   timeLeft = ROUND_MS,
+  ticks = 0,
   spawnTimer = 0,
   accumulator = 0
-const board = leaderboard($('board'), (data) => {
+const touch = window.matchMedia('(pointer: coarse)')
+const board = leaderboard($('board'), acceptStandings, pickRival, lateReceipt)
+
+function acceptStandings(data) {
+  if (Date.parse(data.resetAt) <= Date.now()) return
+  if (
+    data.season === standings?.season &&
+    data.player?.alias === standings?.player?.alias &&
+    data.personalBest < standings?.personalBest
+  )
+    return
   standings = data
   renderMenu()
-})
+  if (panel.open && !$('logbook').hidden) showLog(standings, dailyBest)
+}
+
+function lateReceipt(data) {
+  // A replay can start before the previous ticket is acknowledged. Keep its best
+  // but leave the current round's opponent, focus and result panel untouched.
+  if (
+    !(Date.parse(data.resetAt) > Date.now()) ||
+    (standings && data.season !== standings.season) ||
+    data.personalBest <= (standings?.personalBest ?? -1)
+  )
+    return
+  standings = { ...data, improved: false }
+  if (STATE.running) $('best').textContent = data.personalBest
+  else if (!STATE.over) renderMenu()
+}
+
+function pickRival(player) {
+  chosen = { kind: 'rival', player, goal: chaseGoal(player.score), resetAt: standings?.resetAt }
+  if (panel.open) panel.close()
+  renderMenu()
+  play.focus({ preventScroll: true })
+  overlay.scrollTop = 0
+}
+
+function nextRace() {
+  if (Date.parse(chosen?.resetAt) <= Date.now()) chosen = null
+  return raceTarget(chosen, standings, bestRun?.score)
+}
 
 function soundLabels() {
   for (const button of document.querySelectorAll('.sound')) {
@@ -355,19 +429,23 @@ function sprintOver() {
     hunt.task.key === 'sprint' && (STATE.running || STATE.over) && ROUND_MS - timeLeft >= SPRINT_MS
   )
 }
-function taskText() {
-  const { task, medals } = hunt
+function taskText(run = hunt) {
+  const { task, medals } = run
   if (medals === 3) return t('completed')
-  if (sprintOver()) return t('sprintResult', { n: hunt.progress })
+  if (sprintOver()) return t('sprintResult', { n: run.progress })
   return t(task.key, { n: task.goals[medals] })
 }
 
 function renderDaily() {
-  const { task, medals, progress } = hunt
+  const run = !STATE.over && dailyBest?.task.expires === hunt.task.expires ? dailyBest : hunt
+  const { task, medals, progress } = run
   $('dailyTimer').textContent = STATE.over
     ? progress + ' / ' + task.goals[2]
     : timeToReset(task.expires)
-  $('dailyTask').textContent = taskText()
+  $('dailyTask').textContent = taskText(run)
+  $('tomorrow').hidden = !(STATE.over || medals === 3)
+  $('tomorrow').textContent = preview(task)
+  $('daily').dataset.medal = medals
   const row = $('medals')
   row.replaceChildren()
   task.goals.forEach((value, i) => {
@@ -378,41 +456,46 @@ function renderDaily() {
   })
 }
 
-function rival() {
-  return nextTarget(
-    standings?.top ?? [],
-    Math.max(hunt.score, standings?.personalBest ?? 0),
-    standings?.player?.alias,
-  )
+function verdict(promoted, level) {
+  const win = hunt.score >= target.goal
+  if (target.kind === 'rival' || target.kind === 'friend') {
+    if (!win) return t('short', { n: target.goal - hunt.score })
+    return t(target.match ? 'tie' : 'beat')
+  }
+  if (promoted) return t('promoted', { title: t('tier' + level) })
+  if (standings?.improved && hunt.score > 0) return t('personal')
+  if (priorRun && hunt.score > priorRun.score) return t('tabRecord')
+  return t(win ? 'reached' : 'result')
 }
 
 function renderMenu() {
   if (STATE.running) return
   const over = STATE.over
   overlay.classList.toggle('result', over)
-  document.querySelector('.results').hidden = !over
+  document.querySelector('.results').hidden = $('splits').hidden = !over
   $('ranks').hidden = over
   $('btnShareEnd').hidden = $('backHome').hidden = !over
   play.querySelector('span').textContent = t(over ? 'btnAgain' : 'btnPlay')
-  const best = standings?.personalBest
-  $('hello').textContent = standings?.player ? displayName(standings.player) : t('guest')
-  $('record').textContent =
-    best != null ? t('weeklyBest', { n: best }) : t('session', { n: sessionBest ?? '–' })
+  const next = nextRace()
+  const level = levelFor(standings?.personalBest)
+  const promoted = over && standings?.improved && level > startingLevel
+  overlay.classList.toggle('promoted', !!promoted)
+  profile(standings, bestRun?.score)
+  $('dropTarget').hidden = !chosen
+  $('targetText').textContent = goalText(next)
+  $('targetStrip').classList.toggle('selected', !!chosen)
   if (over) {
     $('resultScore').textContent = hunt.score
     $('stats').textContent = t('stats', { chain: hunt.longest, kinds: hunt.kinds.size })
-    $('verdict').textContent =
-      friend != null
-        ? hunt.score > friend
-          ? t('beat')
-          : t('short', { n: friend + 1 - hunt.score })
-        : t(standings?.improved && hunt.score > 0 ? 'personal' : 'result')
-    const next = rival()
-    $('message').textContent = next
-      ? t('chase', { name: displayName(next), score: next.score })
-      : t('personalGoal', { n: Math.max(best ?? 0, sessionBest) })
+    $('verdict').textContent = verdict(promoted, level)
+    renderSplits(hunt, priorRun)
   } else {
-    $('message').textContent = friend != null ? t('friend', { n: friend }) : t('intro')
+    $('message').textContent =
+      chosen?.kind === 'friend'
+        ? chosen.match
+          ? t('match')
+          : t('friend', { n: friend })
+        : t(touch.matches ? 'quickTouch' : 'quickIntro')
   }
   renderDaily()
   soundLabels()
@@ -426,11 +509,19 @@ function renderMenu() {
 
 function showPanel(kind) {
   $('instructions').hidden = kind !== 'how'
+  $('logbook').hidden = kind !== 'log'
+  if (kind === 'log') showLog(standings, dailyBest)
   $('panelBoard').hidden = kind !== 'ranks'
   $('manualShare').hidden = kind !== 'copyShare'
-  $('panelTitle').textContent = t(kind)
+  $('panelTitle').textContent = t(kind === 'ranks' ? 'pick' : kind)
   panel.showModal()
   if (kind === 'ranks') board.load()
+}
+$('profile').onclick = () => showPanel('log')
+$('dropTarget').onclick = () => {
+  chosen = null
+  renderMenu()
+  play.focus({ preventScroll: true })
 }
 $('helpBtn').onclick = () => showPanel('how')
 $('ranks').onclick = () => showPanel('ranks')
@@ -471,6 +562,7 @@ function openMenu() {
     if (STATE.running || STATE.over || document.hidden) return
     if (Date.now() >= hunt.task.expires) {
       hunt = newHunt(Date.now())
+      if (Date.parse(standings?.resetAt) <= Date.now()) standings = null
       renderMenu()
       board.load()
     } else $('dailyTimer').textContent = timeToReset(hunt.task.expires)
@@ -481,6 +573,7 @@ function setPaused(paused) {
   STATE.paused = paused
   clearInput()
   $('pauseScreen').hidden = !paused
+  hud.classList.toggle('is-paused', paused)
   pause.querySelector('use').setAttribute('href', paused ? '#play' : '#pause')
   pause.setAttribute('aria-pressed', String(paused))
   pause.querySelector('span').textContent = t(paused ? 'btnResume' : 'btnPause')
@@ -512,16 +605,12 @@ window.addEventListener('keydown', (e) => {
 
 function liveStatus() {
   const { goals } = hunt.task
-  const target = friend ?? standings?.personalBest
-  const dailyLine =
+  $('liveGoal').textContent =
     taskText() +
     (hunt.medals < 3 && !sprintOver() ? ' · ' + hunt.progress + '/' + goals[hunt.medals] : '')
-  $('liveGoal').textContent =
-    target != null && hunt.score <= target
-      ? t('target', { n: target }) + '   /   ' + dailyLine
-      : dailyLine
   $('liveChain').hidden = hunt.chain < 2
   $('liveChain').textContent = t('streak', { n: hunt.chain })
+  renderRace(target, hunt.score)
 }
 
 function startGame() {
@@ -535,6 +624,13 @@ function startGame() {
   board.clear()
   if (Date.parse(standings?.resetAt) <= Date.now()) standings = null
   if (standings) standings.improved = false
+  startingLevel = levelFor(standings?.personalBest)
+  target = nextRace()
+  priorRun = bestRun
+  pace = priorRun ? paceAgainst(priorRun.timeline) : null
+  renderPace(pace ? 0 : null)
+  $('steerHint').textContent = t(touch.matches ? 'touchSteer' : 'steer')
+  $('steerHint').hidden = !!bestRun
   ticket = startRound()
   hunt = newHunt(Date.now())
   $('best').textContent = standings?.personalBest ?? '–'
@@ -542,10 +638,11 @@ function startGame() {
   pause.querySelector('span').textContent = t('btnPause')
   score.textContent = '0'
   time.textContent = '60'
-  hud.classList.remove('urgent')
+  hud.classList.remove('urgent', 'is-paused')
   $('timeBar').style.transform = 'scaleX(1)'
   timeLeft = ROUND_MS
-  spawnTimer = accumulator = PREY.length = 0
+  ticks = spawnTimer = accumulator = PREY.length = 0
+  resetSpawnState()
   feedback.reset()
   scheduleStar(WORLD)
   recomputeBalance(WORLD.w, WORLD.h)
@@ -566,7 +663,11 @@ function endGame() {
   STATE.running = false
   STATE.over = true
   clearInput()
-  sessionBest = Math.max(hunt.score, sessionBest ?? 0)
+  if (!bestRun || hunt.score > bestRun.score) bestRun = hunt
+  if (dailyBest?.task.expires !== hunt.task.expires || hunt.progress > dailyBest.progress)
+    dailyBest = hunt
+  if (hunt.score >= target.goal) chosen = null
+  toast('')
   hud.hidden = true
   overlay.hidden = false
   overlay.scrollTop = 0
@@ -672,16 +773,13 @@ function loop() {
 }
 
 function update(dt) {
-  timeLeft -= dt * 1000
-  if (timeLeft < 0.0001) {
-    time.textContent = '0'
-    endGame()
-    return
-  }
-  const elapsed = ROUND_MS - timeLeft
+  const elapsed = elapsedAt(++ticks)
+  timeLeft = ROUND_MS - elapsed
   const seconds = Math.ceil(timeLeft / 1000)
   if (Number(time.textContent) !== seconds) {
     time.textContent = seconds
+    if (pace) renderPace(hunt.score - pace(elapsed))
+    if (seconds <= 55) $('steerHint').hidden = true
     if (seconds === (ROUND_MS - SPRINT_MS) / 1000 && sprintOver()) liveStatus()
     hud.classList.toggle('urgent', seconds <= 10)
   }
@@ -693,6 +791,7 @@ function update(dt) {
   const ks = KB.state
   const kx = Number(ks.right) - Number(ks.left)
   const ky = Number(ks.down) - Number(ks.up)
+  if ((kx || ky || POINTER.active) && !$('steerHint').hidden) $('steerHint').hidden = true
   stepSeal(seal, { px: POINTER.x, py: POINTER.y, active: POINTER.active, kx, ky }, dt, WORLD)
   seal.swim(dt, POINTER.active || kx || ky)
   updatePrey(dt, seal, WORLD, (f) => {
@@ -702,10 +801,35 @@ function update(dt) {
     feedback.catchAt(f.x, f.y, points, hunt.chain)
     score.textContent = hunt.score
     liveStatus()
-    if (hunt.medals > medals) toast('✓ ' + t('medal' + hunt.medals))
+    if (pace) renderPace(hunt.score - pace(elapsed))
+    if (hunt.score >= target.goal && hunt.score - points < target.goal) toast(t('reached'))
+    else if (hunt.medals > medals) toast('✓ ' + t('medal' + hunt.medals))
     if (f.sp.lightning || hunt.medals > medals) magic()
     else pop()
   })
+  if (timeLeft <= 0) endGame()
+}
+
+// Dim only the part of the HUD over the seal. No per-frame layout reads and
+// no moving hit targets. Pausing, hovering or focusing restores the controls.
+function clearSightline() {
+  const x = VIEW.ox + seal.x * VIEW.scale
+  const y = VIEW.oy + seal.y * VIEW.scale
+  const radius = seal.r * VIEW.scale * 1.65
+  const width = VIEW.dispW
+  const nearTop = y < 62 + radius
+  hud.classList.toggle('under-stats', nearTop && x < radius + Math.max(200, width * 0.25))
+  hud.classList.toggle('under-tools', nearTop && x > width - 122 - radius)
+  hud.classList.toggle(
+    'under-goal',
+    width <= 850
+      ? y < 100 + radius && x < radius + 280
+      : y < 75 + radius && Math.abs(x - width / 2) < radius + width * 0.14,
+  )
+  hud.classList.toggle(
+    'under-task',
+    y > VIEW.dispH - 45 - radius && Math.abs(x - width / 2) < 210 + radius,
+  )
 }
 
 function drawFrame(dt) {
@@ -720,7 +844,16 @@ function drawFrame(dt) {
   const surf = VIEW.oy > 0.5 ? { ripples: true } : null
   drawPrey(CTX, WORLD, surf)
   if (!PLACEHOLDER.active) {
+    clearSightline()
+    // Ease the sprite inward when the nose reaches an edge. The jaw stays over
+    // the catch circle and the simulation still reaches exactly the same prey.
+    const inset = seal.r * 1.56
+    const dx = Math.max(0, inset - seal.x) - Math.max(0, seal.x + inset - WORLD.w)
+    const dy = Math.max(0, inset - seal.y) - Math.max(0, seal.y + inset - WORLD.h)
+    CTX.save()
+    CTX.translate(dx, dy)
     seal.draw(CTX, reduced)
+    CTX.restore()
     feedback.draw(CTX, dt, WORLD, seal, POINTER, reduced)
   } // заглушка SH-14: рыба плавает, тюленя нет
 
@@ -793,7 +926,11 @@ async function shareScore() {
   )
   if (STANDALONE) url.searchParams.set('lang', lang)
   url.searchParams.set('s', String(hunt.score))
-  const data = { title: t('title'), text: t('shareText', { score: hunt.score }), url: url.href }
+  const data = {
+    title: t('title'),
+    text: hunt.score === 188 ? t('matchText') : t('shareText', { score: hunt.score }),
+    url: url.href,
+  }
   if (navigator.share) {
     try {
       await navigator.share(data)

@@ -25,6 +25,7 @@ seal-hunt-v1/
 │  ├─ seal.js                 # тюлень
 │  └─ prey.js                 # добыча (рыбы/кальмар/звезда)
 ├─ render/
+│  ├─ progress.js             # звания, цели, темп и график раунда
 │  ├─ feedback.js             # след и эффекты поимки
 │  └─ scenery.js              # процедурная сцена + опц. статический бэкдроп + бордюр
 ├─ assets/                    # backdrop-*, hunt.webp, cover.jpg, title-*.svg + README

@@ -4,7 +4,7 @@
 import { PALETTE } from '../core/theme.js';
 
 let bubbles = [];
-let tallKelp = [], shortKelp = [], grassTufts = [], rocks = [], rays = [];
+let tallKelp = [], shortKelp = [], grassTufts = [], rocks = [];
 let seaGrad = null, topGrad = null, botGrad = null;
 
 // ——— Optional static backdrop image (e.g. an AI-generated foggy coral scene). Drop files at
@@ -208,27 +208,168 @@ function drawPlant(ctx, p, floor, extra, time, reduced, alpha) {
   ctx.restore();
 }
 
-// Only the x offset animates. Rasterize each soft beam once at half logical
-// resolution, with three blur radii of padding so the glow isn't clipped.
-function makeRay(w, height) {
-  const blur = 12, margin = 3 * blur, drift = height * 0.18;
-  const left = w * 0.5 + margin;
-  const layer = document.createElement('canvas');
-  layer.width = Math.ceil((left + drift + w * 1.3 + margin) / 2);
-  layer.height = Math.ceil((height + margin * 2) / 2);
-  const c = layer.getContext('2d');
-  c.scale(0.5, 0.5);
-  c.translate(left, margin);
-  if (typeof c.filter === 'string') c.filter = 'blur(' + blur / 2 + 'px)';
-  c.fillStyle = PALETTE.rays;
-  c.beginPath();
-  c.moveTo(-w * 0.5, 0);
-  c.lineTo(w * 0.5, 0);
-  c.lineTo(w * 1.3 + drift, height);
-  c.lineTo(w * 0.2 + drift, height);
-  c.closePath();
-  c.fill();
-  return { layer, left, margin };
+// SH-17. All fine detail is painted once per resize, in logical units. Use
+// a private sequence so neither the surface texture nor rocks affect spawns.
+const C = PALETTE.cove;
+let cove, shafts, shore;
+function makeCove({ w, h }) {
+  let seed = 193;
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  function layer(width, height) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return canvas.getContext('2d');
+  }
+
+  const c = layer(w, h);
+  const sunX = w * .67;
+  const water = c.createLinearGradient(0, 0, 0, h);
+  water.addColorStop(0, C.surface + 'ad');
+  water.addColorStop(.16, C.blue + '38');
+  water.addColorStop(.52, C.blue + '6b');
+  water.addColorStop(.82, C.twilight + '61');
+  water.addColorStop(1, C.abyss + '95');
+  c.fillStyle = water;
+  c.fillRect(0, 0, w, h);
+
+  // The glow is wide and shallow, brightest where the slanting rays converge.
+  c.save();
+  c.scale(1, .61);
+  const glow = c.createRadialGradient(sunX, -36, 0, sunX, -36, 480);
+  glow.addColorStop(0, C.glint + 'dd');
+  glow.addColorStop(.18, C.surface + '78');
+  glow.addColorStop(1, C.surface + '00');
+  c.fillStyle = glow;
+  c.fillRect(0, 0, w, 480);
+  c.restore();
+
+  // Broken curving reflections seen from below. Flatten the distant ripples.
+  c.fillStyle = C.glint;
+  for (let i = 0; i < w * .48; i++) {
+    const x = rand() * w;
+    const depth = rand();
+    const y = depth * depth * 65;
+    const length = 8 + rand() * 78;
+    const bend = (rand() - .5) * (5 + depth * 24);
+    c.globalAlpha = (.18 + rand() * .55) * (1 - depth) * (.9 - Math.abs(x - sunX) / w);
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + length * .35, y + bend, x + length, y + bend * .35);
+    c.quadraticCurveTo(x + length * .4, y + bend + rand() * 7, x, y);
+    c.fill();
+  }
+
+  // Submerged ridges recede into the haze on either side of the channel.
+  for (let bank = 0; bank < 2; bank++) {
+    c.save();
+    if (bank) { c.translate(w, 0); c.scale(-1, 1); }
+    for (let i = 0; i < 2; i++) {
+      const length = w * (.46 - i * .12);
+      const rise = h * (.55 - i * .15 - bank * .06);
+      c.fillStyle = i ? C.abyss : C.shelf;
+      c.globalAlpha = i ? .22 : .32;
+      c.beginPath();
+      c.moveTo(0, h);
+      for (let x = 0; x <= length; x += 8) {
+        const d = 1 - x / length;
+        const y = h - rise * Math.sqrt(d) - Math.sin(x * .042 + bank + i) * 21 - rand() * 16;
+        c.quadraticCurveTo(x - 4, y - 9, x, y);
+      }
+      c.lineTo(length + 36, h);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  // Suspended specks, deliberately much smaller than anything catchable.
+  c.fillStyle = C.shaft;
+  for (let i = 0; i < 300; i++) {
+    const size = .5 + rand() * 1.7;
+    c.globalAlpha = .05 + rand() * .22;
+    c.fillRect(rand() * w, rand() * h, size, size);
+  }
+  // Let the water tint fade into the image where the playing field ends
+  // above the actual seabed on taller displays.
+  const fade = c.createLinearGradient(0, h * .79, 0, h);
+  fade.addColorStop(0, C.abyss);
+  fade.addColorStop(1, C.abyss + '00');
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'destination-in';
+  c.fillStyle = fade;
+  c.fillRect(0, 0, w, h);
+  cove = c.canvas;
+
+  // Shafts have different widths and falloff. The soft layer only needs half
+  // resolution, with a little horizontal padding for the slow surface drift.
+  const beams = layer(w / 2 + 20, h / 2);
+  beams.scale(.5, .5);
+  beams.translate(20, 0);
+  if (typeof beams.filter === 'string') beams.filter = 'blur(3px)';
+  for (let i = 0; i < 21; i++) {
+    const x = sunX + (rand() - .57) * w;
+    const width = 4 + Math.pow(rand(), 3) * 68;
+    const endY = h * (.42 + rand() * .56);
+    const endX = x + ((x - sunX) / w - .24) * endY * .91;
+    const beam = beams.createLinearGradient(0, 0, 0, endY);
+    beam.addColorStop(0, C.shaft);
+    beam.addColorStop(.52, C.shaft + '56');
+    beam.addColorStop(1, C.shaft + '00');
+    beams.fillStyle = beam;
+    beams.globalAlpha = .06 + rand() * .19;
+    beams.beginPath();
+    beams.moveTo(x, -6);
+    beams.lineTo(x + width, -6);
+    beams.lineTo(endX + width * 1.7, endY);
+    beams.lineTo(endX - width * .28, endY);
+    beams.fill();
+  }
+  shafts = beams.canvas;
+
+  // Near layer: silhouettes of branching sea fans and a low bed of wet stones.
+  const s = layer(w, 128);
+  s.lineCap = 'round';
+  function branch(x, y, angle, len, depth) {
+    const tx = x + Math.sin(angle) * len, ty = y - Math.cos(angle) * len;
+    s.lineWidth = 1 + depth * .58;
+    s.beginPath(); s.moveTo(x, y);
+    s.quadraticCurveTo(x + Math.sin(angle + .22) * len * .6, (y + ty) / 2, tx, ty);
+    s.stroke();
+    if (depth > 1) {
+      branch(tx, ty, angle * .77 - rand() * .82, len * .74, depth - 1);
+      branch(tx, ty, angle * .77 + rand() * .82, len * .74, depth - 1);
+    } else {
+      s.beginPath(); s.arc(tx, ty, 1.65, 0, Math.PI * 2);
+      s.fill();
+    }
+  }
+  for (const x of [.025, .19, .765, .955]) {
+    const coral = s.createLinearGradient(0, 20, 0, 118);
+    coral.addColorStop(0, x < .1 || x > .9 ? C.fan : C.moss);
+    coral.addColorStop(.52, x < .1 || x > .9 ? C.rose : C.ledge);
+    coral.addColorStop(1, C.shade);
+    s.strokeStyle = coral;
+    s.fillStyle = x < .1 || x > .9 ? C.fan : C.moss;
+    s.globalAlpha = .68;
+    for (let i = -1; i <= 1; i++) branch(w * x, 114, i * .78, 20 + rand() * 15, 5);
+  }
+
+  for (let i = 0; i < w * .12; i++) {
+    const x = rand() * w;
+    const depth = i / (w * .12);
+    const r = (12 + rand() * 34) * (Math.abs(x / w - .5) + .5);
+    const y = 124 - r * .42 + depth * 22;
+    const paint = s.createLinearGradient(0, y - r * .56, 0, y + r * .2);
+    paint.addColorStop(0, rand() < .23 ? C.moss : C.ledge);
+    paint.addColorStop(.27, C.stone);
+    paint.addColorStop(1, C.shade);
+    s.globalAlpha = .92;
+    s.fillStyle = paint;
+    s.beginPath();
+    s.ellipse(x, y, r, r * .56, rand() * .68 - .34, 0, Math.PI * 2);
+    s.fill();
+  }
+  shore = s.canvas;
 }
 
 export function initScenery(world, ctx) {
@@ -244,13 +385,7 @@ export function initScenery(world, ctx) {
   botGrad.addColorStop(0, 'rgba(11,40,50,0.00)');
   botGrad.addColorStop(1, 'rgba(11,40,50,0.45)');
 
-  // soft light shafts from the surface
-  const rayCount = Math.max(2, Math.round(world.w / 360));
-  rays = Array.from({ length: rayCount }, (_, i) => ({
-    x: (i + 0.5) * world.w / rayCount + (Math.random() - 0.5) * world.w * 0.1,
-    ...makeRay(world.w * (0.05 + Math.random() * 0.06), world.h),
-    phase: Math.random() * Math.PI * 2,
-  }));
+  makeCove(world);
 
   bubbles = Array.from({ length: 26 }, () => ({
     x: Math.random() * world.w, y: Math.random() * world.h,
@@ -307,13 +442,10 @@ export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra
     ctx.fillRect(0, 0, world.w, world.h);
   }
 
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const ray of rays) {
-    const sway = reducedMotion ? 0 : Math.sin(t * 0.3 + ray.phase) * world.w * 0.02;
-    ctx.drawImage(ray.layer, ray.x + sway - ray.left, -ray.margin, ray.layer.width * 2, ray.layer.height * 2);
-  }
-  ctx.restore();
+  ctx.drawImage(cove, 0, 0);
+  const drift = reducedMotion ? 0 : Math.sin(t * .35) * 13;
+  // Pan inside the overscan so light never spills onto the side markers.
+  ctx.drawImage(shafts, 10 - drift / 2, 0, world.w / 2, world.h / 2, 0, 0, world.w, world.h);
 
   // Surface glow + depth vignette — field-only. In backdrop mode these are replaced by the
   // screen-wide drawWaterGradient (applied to field + border) so the tint is consistent everywhere.
@@ -327,22 +459,32 @@ export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra
     ctx.fillRect(0, botY, world.w, world.h - botY);
   }
 
-  // Bubbles
-  ctx.globalAlpha = 0.5;
-  ctx.fillStyle = PALETTE.bubble;
+  // Light catches on the upper edge of rising bubbles. Keep the centre clear.
+  ctx.save();
+  ctx.strokeStyle = C.glint;
+  ctx.fillStyle = C.glint;
   for (const b of bubbles) {
+    const x = b.x + (reducedMotion ? 0 : Math.sin(t + b.s) * b.r);
     ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.arc(x, b.y, b.r, 0, Math.PI * 2);
+    ctx.lineWidth = .8;
+    ctx.globalAlpha = .3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - b.r * .36, b.y - b.r * .48, b.r * .22, 0, Math.PI * 2);
+    ctx.globalAlpha = .56;
     ctx.fill();
-    if (!reducedMotion) b.y -= (36 + b.s * 0.3) * dt;
-    if (b.y < -10) { b.y = world.h + 10; b.x = Math.random() * world.w; }
+    if (!reducedMotion) b.y -= (23 + b.s) * dt;
+    if (b.y < -10) { b.y = world.h + 10; b.x = (b.x + 123.7) % world.w; }
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 
   // Bluer, more translucent plants behind the foreground tufts.
   for (const k of tallKelp) drawPlant(ctx, k, floorY, bottomExtra, t * .68, reducedMotion, .54);
   for (const k of shortKelp) drawPlant(ctx, k, floorY, bottomExtra, t * .85, reducedMotion, .75);
   for (const g of grassTufts) drawPlant(ctx, g, floorY, bottomExtra, t, reducedMotion, .74);
+
+  ctx.drawImage(shore, 0, floorY - shore.height);
 
   // Seabed rocks (static) — skipped when a backdrop image is active (the art provides the rocks).
   if (!bd) {
