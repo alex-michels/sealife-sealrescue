@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor, isEditorField, isLoggedIn, canCreateContent, canUpdateContent } from '../access/roles'
+import { isEditor, isEditorField, canCreateContent, canUpdateContent } from '../access/roles'
+import { translationEndpoints } from '../endpoints/translation'
+import { guardTranslation, guardTranslatorRun } from '../hooks/translationAgent'
 import { guardSeoRun } from '../hooks/seoRun'
 import { guardProposalLifecycle } from '../hooks/proposalLifecycle'
 import { proposalReview } from '../endpoints/proposalReview'
@@ -10,15 +12,19 @@ import { proposalReview } from '../endpoints/proposalReview'
  */
 export const AgentProposals: CollectionConfig = {
   slug: 'agent-proposals',
-  hooks: { beforeChange: [guardProposalLifecycle] },
-  endpoints: [proposalReview],
+  hooks: { beforeChange: [guardProposalLifecycle, guardTranslation] },
+  endpoints: [proposalReview, ...translationEndpoints],
   admin: {
     useAsTitle: 'summary',
     defaultColumns: ['summary', 'proposalType', 'status', 'confidence', 'createdAt'],
     description: 'Очередь на ревью. Агенты предлагают — человек решает.',
   },
   access: {
-    read: isLoggedIn,
+    read: ({req:{user}}) => {
+      if (!user) return false
+      if (user.role === 'viewer' || user.role === 'translator') return { proposalType: { not_equals: 'stale_translation' } }
+      return true
+    },
     create: canCreateContent,   // в т.ч. агенты
     update: isEditor,           // approve/reject — только человек
     delete: isEditor,
@@ -85,7 +91,7 @@ export const AgentProposals: CollectionConfig = {
  */
 export const AgentRuns: CollectionConfig = {
   slug: 'agent-runs',
-  hooks: { beforeChange: [guardSeoRun] },
+  hooks: { beforeChange: [guardSeoRun, guardTranslatorRun] },
   admin: {
     useAsTitle: 'agentName',
     defaultColumns: ['agentName', 'status', 'startedAt', 'proposalsCreated', 'cost'],

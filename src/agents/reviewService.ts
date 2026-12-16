@@ -10,6 +10,7 @@ import {
   reviewRequestSchema,
   storedResearcherProposal,
 } from './proposalReview'
+import { reviewTranslation } from './translationReview'
 
 /** All reads and writes share the same transaction; row locks serialize concurrent applications. */
 export async function reviewProposal(req: PayloadRequest, id: number, input: unknown) {
@@ -47,6 +48,11 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
     }
     if (doc.updatedAt !== action.expectedUpdatedAt) throw new ReviewError('proposal_changed')
     if (doc.status === 'applied') throw new ReviewError('already_applied')
+    if (doc.proposalType === 'stale_translation') {
+      const result = await reviewTranslation(req, doc, action)
+      await payload.db.commitTransaction(transactionID)
+      return result
+    }
     const history = Array.isArray(evidence.reviewHistory) ? evidence.reviewHistory : []
     if (history.length >= 100) throw new ReviewError('review_history_limit')
     const reviewedEvidence = {
