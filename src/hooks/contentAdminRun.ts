@@ -8,6 +8,13 @@ const owner = z.strictObject({ ownerId: z.int().positive(), parentId: z.int().po
 const completed = owner.extend({
   proposalId: z.int().positive().nullable(),
 })
+const packStart = z.strictObject({ event: z.literal('editorial-pack') })
+const queued = z.strictObject({ event: z.literal('queued'), skipped: z.int().nonnegative() })
+const interrupted = z.strictObject({
+  event: z.literal('interrupted'),
+  reconciliationRequired: z.literal(true),
+})
+
 function deny(): never {
   throw new APIError('Content Admin run is restricted.', 403)
 }
@@ -21,38 +28,31 @@ export const guardContentAdminRun: CollectionBeforeChangeHook = async ({
 }) => {
   const name = data.agentName ?? originalDoc?.agentName
   if (name !== 'content_admin' && originalDoc?.agentName !== 'content_admin') return data
+  if (name !== 'content_admin' || req.user?.role !== 'agent') return deny()
+  const ownerId = req.user.id
+  // The existing editorial pack importer also uses content_admin. Never accept its
+  // completion payload for a news run, or allow the caller to switch run kinds.
+  const pack =
+    operation === 'create'
+      ? packStart.safeParse(data.logs).success
+      : originalDoc?.logs?.event === 'editorial-pack'
   const allowed = process.env.CONTENT_ADMIN_USER_ID
-  if (
-    name !== 'content_admin' ||
-    req.user?.role !== 'agent' ||
-    (allowed && allowed !== String(req.user.id))
-  )
-    return deny()
+  if (!pack && allowed && allowed !== String(ownerId)) return deny()
   if (operation === 'create') {
-    if (
-      data.status !== 'running' ||
-      data.finishedAt != null ||
-      owner.safeParse(data.logs).data?.ownerId !== req.user.id
-    )
+    const logs = pack ? { event: 'editorial-pack', ownerId } : owner.safeParse(data.logs).data
+    if (data.status !== 'running' || data.finishedAt != null || logs?.ownerId !== ownerId)
       return deny()
-    return { ...data, startedAt: new Date().toISOString(), cost: 0, proposalsCreated: 0 }
+    return { ...data, logs, startedAt: new Date().toISOString(), cost: 0, proposalsCreated: 0 }
   }
-  const logs = completed.safeParse(data.logs).data
   if (
-    !logs ||
-    logs.ownerId !== req.user.id ||
-    originalDoc?.logs?.ownerId !== req.user.id ||
-    originalDoc.logs.parentId !== logs.parentId ||
-    (data.status === 'success' &&
-      (context as Record<symbol, unknown>)[CONTENT_ADMIN_SUCCESS] !== true) ||
     originalDoc?.agentName !== 'content_admin' ||
     originalDoc?.status !== 'running' ||
-    (data.status !== 'success' && data.status !== 'failed') ||
-    (data.status === 'failed' && logs.proposalId !== null)
+    originalDoc?.logs?.ownerId !== ownerId ||
+    (data.status !== 'success' && data.status !== 'failed')
   )
     return deny()
-  // A failure PATCH may race with a committed POST whose response the worker never saw.
-  if (data.status === 'failed') {
+  // Check again under lock. A failure PATCH can race a committed POST after a timeout.
+  if (pack || data.status === 'failed') {
     const tx = await req.transactionID
     const db =
       tx &&
@@ -63,11 +63,30 @@ export const guardContentAdminRun: CollectionBeforeChangeHook = async ({
     )
     if (!current.rows.length) return deny()
   }
-  return {
+  const finished = {
     ...data,
     startedAt: originalDoc.startedAt,
     finishedAt: new Date().toISOString(),
     cost: 0,
+  }
+  if (pack) {
+    const log = (data.status === 'success' ? queued : interrupted).safeParse(data.logs).data
+    const count = z.int().nonnegative().safeParse(data.proposalsCreated).data
+    if (!log || count === undefined) return deny()
+    return { ...finished, proposalsCreated: count, logs: { ...log, ownerId } }
+  }
+  const logs = completed.safeParse(data.logs).data
+  if (
+    !logs ||
+    logs.ownerId !== ownerId ||
+    originalDoc.logs.parentId !== logs.parentId ||
+    (data.status === 'success' &&
+      (context as Record<symbol, unknown>)[CONTENT_ADMIN_SUCCESS] !== true) ||
+    (data.status === 'failed' && logs.proposalId !== null)
+  )
+    return deny()
+  return {
+    ...finished,
     proposalsCreated: logs.proposalId === null ? 0 : 1,
     logs,
   }

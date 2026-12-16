@@ -195,6 +195,40 @@ it('serializes competing runs and updates the approved stub exactly once, with n
   expect(live.totalDocs).toBe(0)
 }, 120000)
 
+it('keeps pack imports isolated from single-news runs and their owner', async () => {
+  const run = await payload.create({
+    collection: 'agent-runs',
+    user: agent,
+    overrideAccess: false,
+    data: { agentName: 'content_admin', status: 'running', logs: { event: 'editorial-pack' } },
+  })
+  runs.push(run.id)
+  expect(run.logs).toEqual({ event: 'editorial-pack', ownerId: agent.id })
+  const finish = (
+    logs: Record<string, string | number | boolean | null>,
+    status: 'failed' | 'success' = 'success',
+  ) =>
+    payload.update({
+      collection: 'agent-runs',
+      id: run.id,
+      user: agent,
+      overrideAccess: false,
+      data: { status, logs, proposalsCreated: 2 },
+    })
+  await expect(
+    finish({ ownerId: agent.id, parentId: 1, proposalId: null }, 'failed'),
+  ).rejects.toThrow()
+  await expect(finish({ event: 'queued', skipped: 3, body: 'unexpected' })).rejects.toThrow()
+  expect(await finish({ event: 'queued', skipped: 3 })).toMatchObject({
+    status: 'success',
+    proposalsCreated: 2,
+    logs: { event: 'queued', skipped: 3, ownerId: agent.id },
+  })
+  await expect(
+    finish({ event: 'interrupted', reconciliationRequired: true }, 'failed'),
+  ).rejects.toThrow()
+}, 120000)
+
 it('allows a failed run to be reported only once, without an invented proposal', async () => {
   const { body, submit, parentId } = await preparedDraft()
   const finish = () =>
