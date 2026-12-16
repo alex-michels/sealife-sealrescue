@@ -63,7 +63,7 @@ test('QA-34 · Seal Hunt sustains the frame budget during play', async ({ page }
   for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowRight']) {
     await page.keyboard.down(key)
     const sample = await page.evaluate(async () => {
-      // Real rAF timestamps include missed frames. The game's simulation clamps dt at 33 ms.
+      // Real rAF timestamps include missed frames. The simulation steps at 60 Hz independently.
       const first = await new Promise<number>((resolve) => requestAnimationFrame(resolve))
       let end = first
       let frames = 0

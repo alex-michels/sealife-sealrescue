@@ -1,78 +1,217 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Тюль-Охотник</title>
-  <meta name="description" data-i18n-content="metaDescription" content="Мобильная игра про тюленя — лови рыбу за 60 секунд!">
-  <meta name="theme-color" content="#1E5B5B">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Тюль-Охотник</title>
+    <meta
+      name="description"
+      data-i18n-content="metaDescription"
+      content="Мобильная игра про тюленя — лови рыбу за 60 секунд!"
+    />
+    <meta name="theme-color" content="#032442" />
 
-  <!-- Link preview (Open Graph + Twitter). Static EN canonical: the game lives on sealife.info,
+    <!-- Link preview (Open Graph + Twitter). Static EN canonical: the game lives on sealife.info,
        framed by the games page. Absolute URLs are required by scrapers; the cover must stay JPEG
        (some scrapers reject WebP/AVIF). -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="SeaLife.Info">
-  <meta property="og:title" content="Seal The Hunter — a web game">
-  <meta property="og:description" content="Catch fish as a seal in 60 seconds. A quick browser game with a weekly leaderboard.">
-  <meta property="og:url" content="https://sealife.info/en/games/seal-the-hunter">
-  <meta property="og:image" content="https://sealife.info/games/seal-hunt-v1/assets/cover.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Seal The Hunter — a cartoon seal hunting fish underwater">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Seal The Hunter — a web game">
-  <meta name="twitter:description" content="Catch fish as a seal in 60 seconds.">
-  <meta name="twitter:image" content="https://sealife.info/games/seal-hunt-v1/assets/cover.jpg">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div id="hud" role="toolbar" data-i18n-aria="hudAriaLabel" aria-label="Панель игры">
-    <div class="left">
-      <span data-i18n-title="hudTimeTitle" title="Оставшееся время">⏱️ <span id="time">60</span>s</span>
-      <span data-i18n-title="hudScoreTitle" title="Очки">🐟 <span id="score">0</span></span>
-      <span data-i18n-title="hudBestTitle" title="Рекорд на этом устройстве">🏆 <span id="best">0</span></span>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SeaLife.Info" />
+    <meta property="og:title" content="Seal The Hunter — a web game" />
+    <meta
+      property="og:description"
+      content="Catch fish as a seal in 60 seconds. A quick browser game with a weekly leaderboard."
+    />
+    <meta property="og:url" content="https://sealife.info/en/games/seal-the-hunter" />
+    <meta property="og:image" content="https://sealife.info/games/seal-hunt-v1/assets/cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Seal The Hunter — a spotted harbor seal hunting fish underwater"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Seal The Hunter — a web game" />
+    <meta name="twitter:description" content="Catch fish as a seal in 60 seconds." />
+    <meta name="twitter:image" content="https://sealife.info/games/seal-hunt-v1/assets/cover.jpg" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="cfg-pending">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path d="M8 5v14m8-14v14" stroke-width="4.5" />
+      </symbol>
+      <symbol id="trophy" viewBox="0 0 24 24">
+        <path d="M6 3h12v5c0 11-12 11-12 0ZM6 5H2c0 5 2 7 6 7m10-7h4c0 5-2 7-6 7m-4 4v5m-5 0h10" />
+      </symbol>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3z" />
+        <path class="on" d="M16 8q4 4 0 8m3-11q6 7 0 14" />
+        <path class="off" d="m16 9 6 6m0-6-6 6" />
+      </symbol>
+      <symbol id="help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="13" r="8.5" />
+        <path d="M12 8v5l3 2M10 1h4m5 5 1-1" />
+      </symbol>
+      <symbol id="catch" viewBox="0 0 24 24">
+        <path d="M2 12Q8 1 18 10l4-4v12l-4-4Q8 23 2 12Z" />
+        <circle cx="8" cy="11.5" r=".7" />
+      </symbol>
+      <symbol id="daily-icon" viewBox="0 0 24 24">
+        <path d="M12 2 21 7v10l-9 5-9-5V7Z" />
+        <path
+          d="m12 6 1.7 3.8 4.3.5-3.2 2.8.9 4.3-3.7-2.2-3.7 2.2.9-4.3L6 10.3l4.3-.5Z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="share" viewBox="0 0 24 24">
+        <path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z" /></symbol>
+    </svg>
+
+    <canvas id="game" tabindex="-1" data-i18n-aria="canvasAriaLabel"></canvas>
+    <div id="comingSoon" hidden aria-live="polite">
+      <span class="coming-soon-text">Coming&nbsp;soon</span>
     </div>
-    <div class="right">
-      <button id="btnStart" class="primary" data-i18n="btnStart">Старт</button>
-      <button id="btnPause" aria-pressed="false" data-i18n="btnPause">Пауза</button>
-      <button id="btnSound" aria-pressed="false" data-i18n-title="btnSoundTitle" title="Звук">🔊</button>
+
+    <div id="hud" hidden role="group" data-i18n-aria="hudAriaLabel">
+      <div class="hud-stats">
+        <span data-i18n-title="hudTimeTitle"
+          ><span class="sr" data-i18n="hudTimeTitle"></span><svg><use href="#clock" /></svg
+          ><b id="time">60</b></span
+        >
+        <span data-i18n-title="hudScoreTitle"
+          ><span class="sr" data-i18n="hudScoreTitle"></span><svg><use href="#catch" /></svg
+          ><b id="score">0</b></span
+        >
+        <span data-i18n-title="hudBestTitle"
+          ><span class="sr" data-i18n="hudBestTitle"></span><svg><use href="#trophy" /></svg
+          ><b id="best">–</b></span
+        >
+        <i id="timeBar"></i>
+      </div>
+      <div class="tools">
+        <button class="icon sound" id="btnSound" data-i18n-aria="btnSoundTitle">
+          <svg><use href="#sound" /></svg>
+        </button>
+        <button class="icon" id="btnPause" aria-pressed="false">
+          <svg><use href="#pause" /></svg><span class="sr"></span>
+        </button>
+      </div>
+      <div class="chase"><span id="liveGoal"></span><span id="liveChain" hidden></span></div>
     </div>
-  </div>
-
-  <canvas id="game" data-i18n-aria="canvasAriaLabel" aria-label="Игровое поле: тюлень охотится за рыбой"></canvas>
-
-  <!-- Standalone-заглушка (SH-14, тумблер games.standaloneComingSoon в админке): фон с плавающей
-       рыбой рисует canvas (attract-режим game.js), тут только надпись. Во фрейме не бывает. -->
-  <div id="comingSoon" hidden aria-live="polite">
-    <span class="coming-soon-text">Coming&nbsp;soon</span>
-  </div>
-
-  <div id="overlay" hidden>
-    <!-- Переключатель языка — только standalone (игра открыта прямым URL); во фрейме скрыт. -->
-    <div id="langSwitch" class="lang-switch" role="group" data-i18n-aria="langSwitchLabel" hidden>
-      <button type="button" class="lang-btn" data-lang="ru" lang="ru">RU</button>
-      <button type="button" class="lang-btn" data-lang="en" lang="en">EN</button>
+    <div id="pauseScreen" hidden>
+      <h2 data-i18n="paused"></h2>
+      <p id="pauseGoal"></p>
+      <button id="resume" class="primary" aria-describedby="pauseGoal">
+        <svg><use href="#play" /></svg><span data-i18n="btnResume"></span>
+      </button>
+      <button id="quit" data-i18n="quit"></button>
     </div>
-    <h1 data-i18n="title">Тюль-Охотник</h1>
-    <p id="hello" class="hello"></p>
-    <p id="message"></p>
-    <div class="overlay-buttons">
-      <button id="btnAgain" class="primary" data-i18n="btnAgain">Играть ещё</button>
-      <button id="btnShareEnd" data-i18n="btnShareEnd" data-i18n-title="btnShareEndTitle" title="Поделиться результатом" hidden>Поделиться</button>
-    </div>
-    <div id="board" class="board" hidden></div>
-  </div>
 
-  <noscript data-i18n="noscript">Для игры нужен JavaScript.</noscript>
+    <main id="overlay" hidden>
+      <header>
+        <div class="profile">
+          <img src="favicon.svg" alt="" width="44" height="44" />
+          <div><b id="hello"></b><span id="record"></span></div>
+        </div>
+        <div class="tools">
+          <div id="langSwitch" role="group" data-i18n-aria="langSwitchLabel" hidden>
+            <button type="button" class="lang-btn" data-lang="en" lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ru" lang="ru">RU</button>
+          </div>
+          <button class="icon sound" data-i18n-aria="btnSoundTitle">
+            <svg><use href="#sound" /></svg>
+          </button>
+          <button class="icon" id="helpBtn" data-i18n-aria="how" data-i18n-title="how">
+            <svg><use href="#help" /></svg>
+          </button>
+        </div>
+      </header>
+      <section class="stage">
+        <div class="menu">
+          <h1><span class="sr" data-i18n="title"></span></h1>
+          <p id="message"></p>
+          <div class="results" role="status" aria-atomic="true" hidden>
+            <span class="sr" data-i18n="hudScoreTitle"></span><b id="resultScore"></b>
+            <div>
+              <strong id="verdict"></strong>
+              <p id="stats"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btnAgain" class="primary">
+              <svg><use href="#play" /></svg><span data-i18n="btnPlay"></span>
+            </button>
+            <button id="ranks">
+              <svg><use href="#trophy" /></svg><span data-i18n="ranks"></span>
+            </button>
+            <button id="btnShareEnd" data-i18n-title="btnShareEndTitle" hidden>
+              <svg><use href="#share" /></svg><span data-i18n="btnShareEnd"></span>
+            </button>
+            <button class="icon" id="backHome" hidden data-i18n-aria="home" data-i18n-title="home">
+              <svg><use href="#home" /></svg>
+            </button>
+          </div>
+          <div id="daily">
+            <svg><use href="#daily-icon" /></svg>
+            <div>
+              <div class="daily-heading">
+                <b data-i18n="daily"></b><span id="dailyTimer"></span>
+              </div>
+              <p id="dailyTask"></p>
+              <div id="medals"></div>
+            </div>
+          </div>
+        </div>
+        <div id="resultBoard"></div>
+      </section>
+      <footer hidden>
+        <a data-legal="legal-notice" data-i18n="legal"></a>
+        <a data-legal="privacy" data-i18n="privacy"></a>
+        <a data-legal="cookies" data-i18n="cookies"></a>
+        <a data-legal="terms" data-i18n="terms"></a>
+      </footer>
+    </main>
 
-  <script src="i18n.js"></script>
-  <script type="module" src="game.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
-    }
-  </script>
-</body>
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <div class="panel-top">
+        <h2 id="panelTitle"></h2>
+        <button class="icon" id="closePanel" data-i18n-aria="close" autofocus>
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="instructions">
+        <p data-i18n="controls"></p>
+        <p data-i18n="rules"></p>
+        <p data-i18n="chains"></p>
+        <p data-i18n="weekly"></p>
+        <p class="credit" data-i18n="artCredit"></p>
+      </div>
+      <div id="panelBoard"><div id="board" class="board" hidden></div></div>
+      <div id="manualShare" hidden><input readonly data-i18n-aria="copyShare" /></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <noscript
+      ><span lang="en">Enable JavaScript to play.</span
+      ><span lang="ru">Для игры нужен JavaScript.</span></noscript
+    >
+    <script src="i18n.js"></script>
+    <script type="module" src="game.js"></script>
+  </body>
 </html>

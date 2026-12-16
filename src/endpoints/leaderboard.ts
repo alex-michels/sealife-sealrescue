@@ -1,7 +1,8 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { z } from 'zod'
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto'
-import { RULES_VERSION, runRoundsSchema, runIdentity, validateRun } from '../games/sealRun'
+import { RULES_VERSION, runIdentity, runRoundsSchema, validateRun } from '../games/sealRun'
+import { gameSigningKey, weeklyIdentity } from '../games/weeklyIdentity'
 
 /**
  * Server-authoritative лидерборд (SH-06/07). Публичный клиент НЕ пишет в БД напрямую —
@@ -237,9 +238,13 @@ export function seasonEnd(d = new Date()): Date {
 // — Ленивая еженедельная очистка: удаляем прошлые сезоны (не чаще раза в час на процесс).
 // Анонимные данные не нужны после сброса → минимизация + ограничение роста БД.
 let lastPrune = 0
-async function pruneOldSeasons(req: PayloadRequest, season: string): Promise<void> {
+async function pruneOldSeasons(req: PayloadRequest): Promise<void> {
   const now = Date.now()
   if (now - lastPrune < 3_600_000) return
+  const season = currentSeason(new Date(now))
+  // An eligible Sunday round must still rank against the complete previous board.
+  // Public reads switch to Monday's season immediately, independently of cleanup.
+  if (currentSeason(new Date(now - TOKEN_TTL_MS)) !== season) return
   lastPrune = now
   try {
     await req.payload.delete({
@@ -263,8 +268,16 @@ async function pruneOldSeasons(req: PayloadRequest, season: string): Promise<voi
 
 // — Transient rate-limit (в памяти, без сохранения IP).
 const HITS = new Map<string, number[]>()
+let lastSweep = 0
 function rateLimited(ip: string, limit = 30, windowMs = 60_000): boolean {
   const now = Date.now()
+  // Expire inactive visitors too, including those who only started a single round.
+  if (now - lastSweep >= windowMs) {
+    lastSweep = now
+    for (const [key, timestamps] of HITS) {
+      if (timestamps[timestamps.length - 1] <= now - windowMs) HITS.delete(key)
+    }
+  }
   const arr = (HITS.get(ip) ?? []).filter((t) => now - t < windowMs)
   arr.push(now)
   HITS.set(ip, arr)
@@ -285,6 +298,8 @@ const TOKEN_TTL_MS = 1_800_000 // 30 мин — окно валидности т
 // (особенно dev/Turbopack — наблюдали 6.4с, первый компайл бывает 10–20с) съедает margin и
 // легитимный 60-секундный раунд получает `token_age`. 40с всё ещё требует существенной игры.
 const MIN_PLAY_MS = 40_000
+// The client submits simulated play time. Loading time and pauses only affect token age.
+const HUNTER_ROUND_MS = 60_000
 // В теле токена нет поля board (снято): старые токены с лишним `b` остаются валидными
 // на окно деплоя — подпись цела, а лишнее поле просто игнорируется.
 type TokenData = {
@@ -296,14 +311,11 @@ type TokenData = {
   rv?: string
   p?: number
 }
-function tokenSecret(): string {
-  return process.env.PAYLOAD_SECRET || 'seal-dev-secret'
-}
-function signToken(game: string, extra: Partial<TokenData> = {}): string {
+function signToken(game: string, extra: Partial<TokenData> = {}, now = Date.now()): string {
   const body = Buffer.from(
-    JSON.stringify({ ...extra, g: game, t: Date.now(), n: randomBytes(9).toString('hex') }),
+    JSON.stringify({ ...extra, g: game, t: now, n: randomBytes(9).toString('hex') }),
   ).toString('base64url')
-  const sig = createHmac('sha256', tokenSecret()).update(body).digest('base64url')
+  const sig = createHmac('sha256', gameSigningKey()).update(body).digest('base64url')
   return `${body}.${sig}`
 }
 function verifyToken(token: string): TokenData | null {
@@ -311,7 +323,7 @@ function verifyToken(token: string): TokenData | null {
   if (dot <= 0) return null
   const body = token.slice(0, dot)
   const sig = token.slice(dot + 1)
-  const expect = createHmac('sha256', tokenSecret()).update(body).digest('base64url')
+  const expect = createHmac('sha256', gameSigningKey()).update(body).digest('base64url')
   const a = Buffer.from(sig),
     b = Buffer.from(expect)
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null
@@ -369,7 +381,7 @@ async function page(
   const res = await req.payload.find({
     collection: 'game-scores',
     where,
-    sort: ['-score', 'createdAt'],
+    sort: ['-score', 'createdAt', 'id'],
     limit,
     page: pageNum,
     depth: 0,
@@ -391,6 +403,43 @@ async function page(
       : {}),
   }))
   return { top, total: res.totalDocs, page: pageNum, hasMore: res.hasNextPage }
+}
+
+// Hunter uses the same ordinal order for the returning player, the submission
+// summary and all pages. Other games keep competition ranking for tied scores.
+async function rankFor(
+  req: PayloadRequest,
+  game: number,
+  season: string,
+  score: number,
+  hunter?: { createdAt: string; id: number },
+) {
+  const better = await req.payload.count({
+    collection: 'game-scores',
+    where: {
+      game: { equals: game },
+      season: { equals: season },
+      ...(hunter
+        ? {
+            or: [
+              { score: { greater_than: score } },
+              { score: { equals: score }, createdAt: { less_than: hunter.createdAt } },
+              {
+                score: { equals: score },
+                createdAt: { equals: hunter.createdAt },
+                id: { less_than: hunter.id },
+              },
+            ],
+          }
+        : { score: { greater_than: score } }),
+    },
+  })
+  return better.totalDocs + 1
+}
+
+function standing(rank: number, total: number) {
+  const percentile = total > 0 ? Math.max(1, Math.min(100, Math.round((rank / total) * 100))) : 100
+  return { rank, percentile }
 }
 
 export const leaderboardSubmit: Endpoint = {
@@ -421,6 +470,9 @@ export const leaderboardSubmit: Endpoint = {
     }
     const elapsed = Date.now() - tok.t
     const isRun = slug === 'seal-run'
+    if (slug === 'seal-the-hunter' && (tok.p !== seed || !tok.s)) {
+      return Response.json({ error: 'invalid_player' }, { status: 401 })
+    }
     if (elapsed < (isRun ? 3000 : MIN_PLAY_MS) || elapsed > TOKEN_TTL_MS) {
       return Response.json({ error: 'token_age' }, { status: 422 })
     }
@@ -445,7 +497,11 @@ export const leaderboardSubmit: Endpoint = {
         return Response.json({ error: 'implausible_run' }, { status: 422 })
       }
     } else {
-      if (durationMs < 50_000 || durationMs > 70_000) {
+      const validDuration =
+        slug === 'seal-the-hunter'
+          ? durationMs === HUNTER_ROUND_MS
+          : durationMs >= 50_000 && durationMs <= 70_000
+      if (!validDuration) {
         return Response.json({ error: 'implausible_duration' }, { status: 422 })
       }
       const CATCH_PER_SEC_CAP = 3
@@ -464,7 +520,7 @@ export const leaderboardSubmit: Endpoint = {
       return Response.json({ error: 'unknown_game' }, { status: 404 })
     }
 
-    const season = isRun ? tok.s! : currentSeason()
+    const season = tok.s ?? currentSeason()
     const parts = makeParts(seed, slug)
     const baseAlias = renderEn(parts)
     const playerKey = playerKeyFor(seed, slug, season)
@@ -494,6 +550,7 @@ export const leaderboardSubmit: Endpoint = {
     let best = score
     let alias: string
     let suffix: number
+    let entry = mine
     if (mine) {
       // тот же игрок: храним максимум счёта.
       best = Math.max(mine.score as number, score)
@@ -555,7 +612,7 @@ export const leaderboardSubmit: Endpoint = {
       })
       suffix = sameBase.totalDocs >= 1 ? sameBase.totalDocs + 1 : 0
       alias = suffix >= 2 ? `${baseAlias} ${suffix}` : baseAlias
-      await req.payload.create({
+      entry = await req.payload.create({
         collection: 'game-scores',
         data: {
           game,
@@ -573,19 +630,16 @@ export const leaderboardSubmit: Endpoint = {
     }
 
     // — Ранг по лучшему счёту игрока.
-    const better = await req.payload.count({
-      collection: 'game-scores',
-      where: {
-        game: { equals: game },
-        season: { equals: season },
-        score: { greater_than: best },
-      },
-    })
-    const rank = better.totalDocs + 1
+    const rank = await rankFor(
+      req,
+      game,
+      season,
+      best,
+      slug === 'seal-the-hunter' ? entry : undefined,
+    )
     const first = await page(req, game, season, 1, PAGE_SIZE)
-    const percentile = first.total > 0 ? Math.max(1, Math.round((rank / first.total) * 100)) : 100
 
-    void pruneOldSeasons(req, currentSeason())
+    void pruneOldSeasons(req)
 
     return Response.json({
       alias,
@@ -596,9 +650,8 @@ export const leaderboardSubmit: Endpoint = {
       score: best,
       submitted: score,
       improved: !mine || score > (mine.score as number),
-      rank,
+      ...standing(rank, first.total),
       total: first.total,
-      percentile,
       page: 1,
       hasMore: first.hasMore,
       top: first.top,
@@ -617,16 +670,36 @@ export const leaderboardRead: Endpoint = {
       MAX_LIMIT,
       Math.max(1, parseInt(url.searchParams.get('limit') ?? String(PAGE_SIZE), 10) || PAGE_SIZE),
     )
-    const season = currentSeason()
-
-    const resetAt = seasonEnd().toISOString()
+    const now = new Date()
+    const season = currentSeason(now)
+    const resetAt = seasonEnd(now).toISOString()
+    const hunter = slug === 'seal-the-hunter'
+    const headers = { 'Cache-Control': 'no-store' }
     const game = slug ? await gameIdBySlug(req, slug) : null
     if (game == null) {
-      return Response.json({ season, resetAt, total: 0, page: pageNum, hasMore: false, top: [] })
+      return Response.json(
+        {
+          season,
+          resetAt,
+          total: 0,
+          page: pageNum,
+          hasMore: false,
+          top: [],
+          ...(hunter ? { personalBest: null, player: null } : {}),
+        },
+        { headers },
+      )
     }
     const res = await page(req, game, season, pageNum, limit)
-    const identity = slug === 'seal-run' ? runIdentity(req.headers, season) : null
+    const identity =
+      slug === 'seal-run'
+        ? runIdentity(req.headers, season)
+        : hunter
+          ? weeklyIdentity(req.headers, season, slug)
+          : null
+    let player = null
     let personalBest = null
+    let position: ReturnType<typeof standing> | undefined
     if (identity) {
       const mine = await req.payload.find({
         collection: 'game-scores',
@@ -639,11 +712,27 @@ export const leaderboardRead: Endpoint = {
         },
         sort: '-score',
       })
-      personalBest = mine.docs[0]?.score ?? null
+      const entry = mine.docs[0]
+      personalBest = entry?.score ?? null
+      if (hunter && entry) {
+        player = { alias: entry.alias, parts: entry.nameParts, suffix: entry.suffix }
+        // Only page one initializes the board. Extra pages just append rows.
+        if (pageNum === 1) {
+          const rank = await rankFor(req, game, season, entry.score, entry)
+          position = standing(rank, res.total)
+        }
+      }
     }
     return Response.json(
-      { season, resetAt, ...res, ...(slug === 'seal-run' ? { personalBest } : {}) },
-      { headers: { 'Cache-Control': 'no-store' } },
+      {
+        season,
+        resetAt,
+        ...res,
+        ...(slug === 'seal-run' || hunter ? { personalBest } : {}),
+        ...(hunter ? { player } : {}),
+        ...position,
+      },
+      { headers },
     )
   },
 }
@@ -671,6 +760,25 @@ export const leaderboardStart: Endpoint = {
           rulesVersion: RULES_VERSION,
           seed: identity.seed,
           parts: makeParts(identity.seed, slug),
+        },
+        { headers },
+      )
+    }
+    if (slug === 'seal-the-hunter') {
+      if (rateLimited('hunter-start:' + clientIp(req), 60))
+        return Response.json({ error: 'rate_limited' }, { status: 429 })
+      const now = new Date()
+      const season = currentSeason(now)
+      const ttl = Math.ceil((seasonEnd(now).getTime() - now.getTime()) / 1000)
+      const { seed, cookie } = weeklyIdentity(req.headers, season, slug, ttl)!
+      const headers = new Headers({ 'Cache-Control': 'no-store' })
+      if (cookie) headers.set('Set-Cookie', cookie)
+      return Response.json(
+        {
+          token: signToken(slug, { s: season, p: seed }, now.getTime()),
+          season,
+          seed,
+          parts: makeParts(seed, slug),
         },
         { headers },
       )

@@ -1,10 +1,15 @@
 // Network-first for this game's static files only. Bump CACHE on every release.
-const CACHE = 'seal-hunt-static-v23'
+const CACHE = 'seal-hunt-static-v24'
 const ROOT = new URL('./', self.location.href)
 const SHELL = [
   'index.html',
   'style.css',
   'game.js',
+  'core/hunt.js',
+  'render/feedback.js',
+  'assets/title-en.svg',
+  'assets/title-ru.svg',
+  'assets/hunt.webp',
   'i18n.js',
   'core/balance.js',
   'core/sim.js',
@@ -21,7 +26,7 @@ const SHELL = [
 
 // Load the image formats the browser actually requests, never the source art or dev tools.
 const STATIC = new Set(SHELL)
-for (const name of ['cover', 'cover_mobile', 'backdrop-landscape', 'backdrop-portrait']) {
+for (const name of ['backdrop-landscape', 'backdrop-portrait']) {
   for (const ext of ['avif', 'webp', 'jpg']) {
     STATIC.add(new URL('assets/' + name + '.' + ext, ROOT).href)
   }

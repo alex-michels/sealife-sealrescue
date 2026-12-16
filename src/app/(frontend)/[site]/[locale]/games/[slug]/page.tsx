@@ -8,6 +8,8 @@ import { buildAlternates } from '@/i18n/alternates'
 import { getSection } from '@/site/sections'
 import { findGameBySlug, gameLocales } from '@/app/(frontend)/_components/content/getGames'
 import { Cover } from '@/app/(frontend)/_components/content/Cover'
+import { friendScore } from '../../../../../../../public/games/seal-hunt-v1/core/hunt.js'
+import { HunterPlayer } from './HunterPlayer'
 
 type SlugParams = Promise<{ site: string; locale: string; slug: string }>
 const SLUG = 'games'
@@ -24,12 +26,57 @@ export async function generateMetadata({ params }: { params: SlugParams }): Prom
   }
 }
 
-export default async function GameDetail({ params }: { params: SlugParams }) {
+export default async function GameDetail({
+  params,
+  searchParams,
+}: {
+  params: SlugParams
+  searchParams: Promise<{ s?: string | string[] }>
+}) {
   const { site, locale, slug } = await params
   if (!isSite(site) || !isLocale(locale) || !getSection(site, SLUG)) notFound()
 
   const game = await findGameBySlug(locale, slug)
   if (!game) notFound()
+
+  const cover = game.showCover && (
+    <Cover image={game.coverImage} seed={game.coverSeed ?? 0} className="mt-6 rounded-card" />
+  )
+  const excerpt = game.excerpt && <p className="mt-6 text-muted">{game.excerpt}</p>
+  const instructions = game.how && (
+    <>
+      <h2 className="mt-4 text-xl">
+        {{ ru: 'Как играть', en: 'How to play', de: 'So wird gespielt' }[locale]}
+      </h2>
+      <p className="mt-2 whitespace-pre-line text-muted">{game.how}</p>
+    </>
+  )
+
+  if (game.slug === 'seal-the-hunter' && game.embed) {
+    const hunter = `${game.embed}?lang=${locale}&game=${game.slug}`
+    const challenge = (await searchParams).s
+    const target = typeof challenge === 'string' ? friendScore(challenge) : null
+    return (
+      <div className="mx-auto max-w-6xl px-3 pt-3 pb-10 sm:px-5">
+        <Link
+          href={`/${locale}/${SLUG}`}
+          className="inline-flex min-h-6 items-center font-mono text-xs text-muted hover:text-link"
+        >
+          ← {getSection(site, SLUG)!.title[locale]}
+        </Link>
+        <article>
+          {cover}
+          <HunterPlayer
+            src={target === null ? hunter : `${hunter}&s=${target}`}
+            title={game.title}
+            locale={locale}
+          />
+          {excerpt}
+          {instructions}
+        </article>
+      </div>
+    )
+  }
 
   // Играбельный фрейм — главное на странице → даём ему больше места.
   const wide = Boolean(game.embed)
@@ -45,13 +92,8 @@ export default async function GameDetail({ params }: { params: SlugParams }) {
         </span>
         <h1 className="mt-2 text-4xl">{game.title}</h1>
 
-        {/* Картинка-заставка — опционально, переключается в админке (showCover):
-            загруженная обложка (coverImage) либо декоративный плейсхолдер по coverSeed. */}
-        {game.showCover && (
-          <Cover image={game.coverImage} seed={game.coverSeed ?? 0} className="mt-6 rounded-card" />
-        )}
-
-        {game.excerpt && <p className="mt-6 text-muted">{game.excerpt}</p>}
+        {cover}
+        {excerpt}
 
         {/* Встраиваемая статическая игра из /public, либо canvas-заглушка (DESIGN_BRIEF §13). */}
         {game.embed ? (
@@ -68,14 +110,7 @@ export default async function GameDetail({ params }: { params: SlugParams }) {
           </div>
         )}
 
-        {game.how && (
-          <>
-            <h2 className="mt-4 text-xl">
-              {{ ru: 'Как играть', en: 'How to play', de: 'So wird gespielt' }[locale]}
-            </h2>
-            <p className="mt-2 whitespace-pre-line text-muted">{game.how}</p>
-          </>
-        )}
+        {instructions}
       </article>
     </div>
   )

@@ -7,7 +7,7 @@ import type { Page, Route } from '@playwright/test'
  *
  * It fulfils the three endpoints the client talks to (single board — the desktop/mobile
  * split was removed 2026-07-03):
- *   • GET  /api/leaderboard/start?game=      → { token }            (anti-cheat play-token)
+ *   • GET  /api/leaderboard/start?game=      → { token, seed }            (anti-cheat play-token)
  *   • POST /api/leaderboard                   → the player's standing + page 1   (submitScore)
  *   • GET  /api/leaderboard?game=&page=       → one page of rows                 (fetchPage)
  *
@@ -79,8 +79,10 @@ export async function installLeaderboardMock(
   }
   const hasMore = (pageNum: number): boolean => pageNum * pageSize < total
   const standing = (pageNum: number) => ({
-    alias,
-    rank,
+    ...row(rank),
+    suffix: 1,
+    season: 123,
+    improved: true,
     total,
     percentile,
     resetAt,
@@ -93,14 +95,21 @@ export async function installLeaderboardMock(
     const req = route.request()
     const url = new URL(req.url())
     if (url.pathname.endsWith('/leaderboard/start')) {
-      return route.fulfill({ json: { token: 'test-play-token' } })
+      return route.fulfill({ json: { token: 'test-play-token', seed: 42 } })
     }
     if (req.method() === 'POST') {
       return route.fulfill({ json: standing(1) }) // submitScore → player standing + page 1
     }
     const pageNum = Number(url.searchParams.get('page') || '1')
     return route.fulfill({
-      json: { total, resetAt, top: pageRows(pageNum), page: pageNum, hasMore: hasMore(pageNum) },
+      json: {
+        season: 123,
+        total,
+        resetAt,
+        top: pageRows(pageNum),
+        page: pageNum,
+        hasMore: hasMore(pageNum),
+      },
     })
   })
 

@@ -1,151 +1,165 @@
-// i18n.js — локализация игры по языку сайта (ru — исходный, en — перевод).
-// Классический (не module) скрипт: подключается ПЕРЕД <script type="module" src="game.js">,
-// поэтому выполняется синхронно при парсинге и применяет статические строки до отрисовки
-// (без «мигания» исходного языка). game.js берёт динамические строки из window.SealI18n.
-//
-// Язык приходит из ?lang=ru|en (его проставляет страница-обёртка по локали сайта).
-// Имена/бренд не «переводим на лету» — это заранее подготовленные варианты в словаре.
+// Static RU/EN copy is also used in the offline shell.
 ;(function () {
   'use strict'
-
-  // Контактной точки в игре нет: по COMPLIANCE контакт оператора живёт в Impressum сайта.
-
   var DICT = {
-    ru: {
-      // — статика (index.html)
-      title: 'Тюль-Охотник',
-      metaDescription: 'Мобильная игра про тюленя — лови рыбу за 60 секунд!',
-      hudAriaLabel: 'Панель игры',
-      canvasAriaLabel: 'Игровое поле: тюлень охотится за рыбой',
-      hudTimeTitle: 'Оставшееся время',
-      hudScoreTitle: 'Очки',
-      hudBestTitle: 'Рекорд на этом устройстве',
-      btnStart: 'Старт',
-      btnPause: 'Пауза',
-      btnSoundTitle: 'Звук',
-      btnAgain: 'Играть ещё',
-      btnShareEnd: 'Поделиться',
-      btnShareEndTitle: 'Поделиться результатом',
-      noscript: 'Для игры нужен JavaScript.',
-      // — динамика (game.js)
-      btnPlay: 'Играть',
-      btnResume: 'Продолжить',
-      soundOn: 'Звук: вкл',
-      soundOff: 'Звук: выкл',
-      intro:
-        'Лови как можно больше 🐟 за <b>60 секунд</b>.<br>Управление: удерживай палец/мышь — тюлень плывёт за касанием, или клавиатурой (WASD/стрелки).',
-      friendChallenge: function (v) {
-        return (
-          'Ваш друг (подруга) набрал(а) <b>' +
-          v.score +
-          '</b> очков (рекорд: <b>' +
-          v.best +
-          '</b>). Сможете больше?'
-        )
-      },
-      timeUpNewRecord: function (v) {
-        return 'Время вышло! Ваш счёт: <b>' + v.score + '</b> 🐟 — <b>Новый рекорд!</b> 🏆'
-      },
-      timeUp: function (v) {
-        return 'Время вышло! Ваш счёт: <b>' + v.score + '</b> 🐟 рекорд: <b>' + v.best + '</b> 🏆'
-      },
-      // Переходный экран (пока идёт сабмит + загрузка доски) — стабильная длительность, без «мигания».
-      transitionWait: 'Время вышло! 🎣 Считаем, сколько 🐟 ты поймал(а)…',
-      shareNewRecordTag: ' — новый рекорд!',
-      shareText: function (v) {
-        return 'Мой счёт: ' + v.score + ' 🐟 рекорд: ' + v.best + ' 🏆 за 60 секунд' + v.tag
-      },
-      linkCopied: 'Ссылка скопирована!',
-      copyShare: 'Скопируйте и поделитесь:',
-      // — лидерборд
-      lbTitle: 'Доска тюлидеров',
-      lbResetNote: 'за неделю',
-      lbEmpty: 'Пока пусто — будь первым!',
-      lbOffline: 'Доска тюлидеров недоступна.',
-      lbLoading: 'Загрузка…',
-      lbMore: 'Показать ещё',
-      lbPlayers: function (v) {
-        return 'Игроков: ' + v.n
-      },
-      lbResetIn: function (v) {
-        return '⏳ Сброс через ' + v.t
-      },
-      lbYouLine: function (v) {
-        return 'Вы: #' + v.rank + ' из ' + v.total + ' · топ ' + v.pct + '%'
-      },
-      helloLine: function (v) {
-        return 'Привет, ' + v.alias + '!'
-      },
-      // — standalone (игра открыта прямым URL): переключатель языка
-      langSwitchLabel: 'Язык игры',
-    },
     en: {
-      // — static (index.html)
       title: 'Seal The Hunter',
-      metaDescription: 'A mobile game about a seal — catch fish in 60 seconds!',
-      hudAriaLabel: 'Game toolbar',
-      canvasAriaLabel: 'Playfield: a seal hunts for fish',
+      metaDescription:
+        'Catch fish in 60 seconds, earn daily medals and climb the weekly leaderboard.',
+      hudAriaLabel: 'Hunt controls',
+      canvasAriaLabel: 'Hunting grounds. Drag to swim or use WASD or arrow keys. P pauses.',
       hudTimeTitle: 'Time left',
-      hudScoreTitle: 'Score',
-      hudBestTitle: 'Best score on this device',
-      btnStart: 'Start',
+      hudScoreTitle: 'Points',
+      hudBestTitle: 'Weekly best',
       btnPause: 'Pause',
-      btnSoundTitle: 'Sound',
-      btnAgain: 'Play again',
-      btnShareEnd: 'Share',
-      btnShareEndTitle: 'Share your result',
-      noscript: 'JavaScript is required to play.',
-      // — dynamic (game.js)
-      btnPlay: 'Play',
       btnResume: 'Resume',
-      soundOn: 'Sound: on',
-      soundOff: 'Sound: off',
-      intro:
-        'Catch as many 🐟 as you can in <b>60 seconds</b>.<br>Controls: hold finger/mouse — the seal follows your touch, or use the keyboard (WASD/arrows).',
-      friendChallenge: function (v) {
-        return (
-          'A friend scored <b>' +
-          v.score +
-          '</b> points (best: <b>' +
-          v.best +
-          '</b>). Can you beat it?'
-        )
-      },
-      timeUpNewRecord: function (v) {
-        return "Time's up! Your score: <b>" + v.score + '</b> 🐟 — <b>New record!</b> 🏆'
-      },
-      timeUp: function (v) {
-        return "Time's up! Your score: <b>" + v.score + '</b> 🐟 best: <b>' + v.best + '</b> 🏆'
-      },
-      // Transition screen (while the score submits + the board loads) — stable duration, no flash.
-      transitionWait: "Time's up! 🎣 Counting your catch…",
-      shareNewRecordTag: ' — new record!',
-      shareText: function (v) {
-        return 'My score: ' + v.score + ' 🐟 best: ' + v.best + ' 🏆 in 60 seconds' + v.tag
-      },
-      linkCopied: 'Link copied!',
-      copyShare: 'Copy and share:',
-      // — leaderboard
-      lbTitle: 'Leaderboard',
-      lbResetNote: 'this week',
-      lbEmpty: 'Empty — be the first!',
-      lbOffline: 'Leaderboard unavailable.',
-      lbLoading: 'Loading…',
-      lbMore: 'Show more',
-      lbPlayers: function (v) {
-        return v.n + ' players'
-      },
-      lbResetIn: function (v) {
-        return '⏳ Resets in ' + v.t
-      },
-      lbYouLine: function (v) {
-        return 'You: #' + v.rank + ' of ' + v.total + ' · top ' + v.pct + '%'
-      },
-      helloLine: function (v) {
-        return 'Hello, ' + v.alias + '!'
-      },
-      // — standalone (game opened by direct URL): language switcher
+      btnSoundTitle: 'Sound',
+      soundOn: 'Mute sound',
+      soundOff: 'Enable sound',
+      btnAgain: 'Play again',
+      btnPlay: 'Play',
+      btnShareEnd: 'Share',
+      btnShareEndTitle: 'Challenge a friend',
       langSwitchLabel: 'Game language',
+      home: 'Main menu',
+      paused: 'Paused',
+      quit: 'End hunt without scoring',
+      ranks: 'Rankings',
+      close: 'Close',
+      how: 'How to play',
+      controls:
+        'Hold and drag to swim, or use the arrow keys or WASD. Release to glide. Press P or Esc to pause.',
+      rules:
+        'Catch prey for 1 point each. A rare lightning star gives 5 points and doubles your speed for 3 seconds.',
+      chains:
+        'Catch again within 2 seconds to build a streak. Earn up to three medals in one round. The task changes at midnight UTC. Streaks and medals don’t change your score.',
+      weekly:
+        'Play enters your best score under an anonymous name each week. A game cookie keeps your name until Monday, 00:00 UTC. Offline rounds stay in this tab.',
+      artCredit: 'Cover illustration created with AI.',
+      intro: '60 seconds. Catch as many fish as you can!',
+      guest: 'Rookie seal',
+      friend: 'A friend scored {n}. Can you beat it?',
+      target: 'Beat {n}',
+      beat: 'Challenge won!',
+      short: '{n} more to win',
+      daily: 'Daily hunt',
+      points: 'Score {n} points',
+      variety: 'Catch {n} different species',
+      chain: 'Get a streak of {n}',
+      sprintResult: 'Sprint over · {n} caught',
+      sprint: 'Catch {n} in the first 20s',
+      shoal: 'Catch {n} round fish',
+      medal1: 'Bronze',
+      medal2: 'Silver',
+      medal3: 'Gold',
+      completed: 'Daily gold earned!',
+      refresh: 'New in {time}',
+      streak: 'Streak {n}',
+      result: 'Your catch',
+      personal: 'New weekly best!',
+      stats: 'Best streak {chain} · Species {kinds}',
+      chase: 'Next up · {name} · {score}',
+      personalGoal: 'Beat your best · {n}',
+      session: 'Best this session · {n}',
+      weeklyBest: 'Weekly best · {n}',
+      shareText: 'I scored {score} in 60 seconds. Can you beat me?',
+      linkCopied: 'Challenge link copied!',
+      copyShare: 'Copy this link',
+      lbTitle: 'Weekly leaderboard',
+      lbEmpty: 'Be the first to set a score!',
+      lbOffline: 'Leaderboard unavailable. You can still play.',
+      unsaved: 'Score not confirmed.',
+      lbLoading: 'Checking scores…',
+      lbMore: 'Show more',
+      retry: 'Retry',
+      lbPlayers: 'Players · {n}',
+      lbYouLine: 'You’re #{rank} of {total} · Top {pct}%',
+      me: ' (you)',
+      weeklyReset: 'Resets Monday at 00:00 UTC',
+      legal: 'Legal notice',
+      privacy: 'Privacy',
+      cookies: 'Cookies',
+      terms: 'Terms',
+      noscript: 'JavaScript is required to play.',
+    },
+    ru: {
+      title: 'Тюль-Охотник',
+      metaDescription: 'Лови рыбу за 60 секунд, получай медали дня и поднимайся в рейтинге недели.',
+      hudAriaLabel: 'Управление охотой',
+      canvasAriaLabel: 'Охота. Веди пальцем или мышью, используй WASD или стрелки. Пауза по P.',
+      hudTimeTitle: 'Осталось времени',
+      hudScoreTitle: 'Очки',
+      hudBestTitle: 'Рекорд недели',
+      btnPause: 'Пауза',
+      btnResume: 'Продолжить',
+      btnSoundTitle: 'Звук',
+      soundOn: 'Выключить звук',
+      soundOff: 'Включить звук',
+      btnAgain: 'Ещё раз',
+      btnPlay: 'Играть',
+      btnShareEnd: 'Вызов',
+      btnShareEndTitle: 'Бросить вызов другу',
+      langSwitchLabel: 'Язык игры',
+      home: 'Главное меню',
+      paused: 'Пауза',
+      quit: 'Выйти без результата',
+      ranks: 'Рейтинг',
+      close: 'Закрыть',
+      how: 'Как играть',
+      controls:
+        'Зажми и веди пальцем или мышью. Можно играть стрелками или WASD. Отпусти, чтобы скользить по инерции. P или Esc — пауза.',
+      rules:
+        'Каждая добыча даёт 1 очко. Редкая звезда-молния даёт 5 очков и удваивает скорость на 3 секунды.',
+      chains:
+        'Между уловами до 2 секунд — серия продолжается. За одну охоту можно взять три медали. Задание меняется в полночь по UTC. Серии и медали не меняют счёт.',
+      weekly:
+        'При игре лучший счёт попадает в рейтинг под псевдонимом. Игровой cookie хранит связь с ним до понедельника, 00:00 UTC. Офлайн-результаты остаются во вкладке.',
+      artCredit: 'Обложка создана с помощью ИИ.',
+      intro: '60 секунд. Налови побольше рыбы!',
+      guest: 'Тюлень-новичок',
+      friend: 'Счёт друга — {n}. Сможешь больше?',
+      target: 'Побей счёт {n}',
+      beat: 'Вызов выигран!',
+      short: 'До победы ещё {n}',
+      daily: 'Охота дня',
+      points: 'Набери {n} очков',
+      variety: 'Разных видов добычи — {n}',
+      chain: 'Собери серию из {n}',
+      sprintResult: 'Спринт окончен · улов {n}',
+      sprint: 'Улов за первые 20 с — {n}',
+      shoal: 'Поймай круглых рыбок — {n}',
+      medal1: 'Бронза',
+      medal2: 'Серебро',
+      medal3: 'Золото',
+      completed: 'Золото дня взято!',
+      refresh: 'Смена через {time}',
+      streak: 'Серия {n}',
+      result: 'Твой улов',
+      personal: 'Новый рекорд недели!',
+      stats: 'Лучшая серия {chain} · Видов {kinds}',
+      chase: 'Впереди · {name} · {score}',
+      personalGoal: 'Побей рекорд · {n}',
+      session: 'Рекорд сессии · {n}',
+      weeklyBest: 'Рекорд недели · {n}',
+      shareText: 'Мой счёт за 60 секунд — {score}. Сможешь больше?',
+      linkCopied: 'Ссылка на вызов скопирована!',
+      copyShare: 'Скопируй ссылку',
+      lbTitle: 'Доска тюлидеров',
+      lbEmpty: 'Открой счёт первым!',
+      lbOffline: 'Рейтинг недоступен. Играть можно и без сети.',
+      unsaved: 'Результат не подтверждён.',
+      lbLoading: 'Проверяем результаты…',
+      lbMore: 'Показать ещё',
+      retry: 'Повторить',
+      lbPlayers: 'Игроков · {n}',
+      lbYouLine: 'Твоё место — {rank} из {total} · Топ {pct}%',
+      me: ' (ты)',
+      weeklyReset: 'Сброс в понедельник в 00:00 UTC',
+      legal: 'Реквизиты',
+      privacy: 'Приватность',
+      cookies: 'Cookie',
+      terms: 'Условия',
+      noscript: 'Для игры нужен JavaScript.',
     },
   }
 
@@ -154,7 +168,7 @@
   var STANDALONE = (function () {
     try {
       return window.self === window.top
-    } catch (e) {
+    } catch {
       return false
     }
   })()
@@ -166,7 +180,7 @@
   function storedLang() {
     try {
       return validLang(localStorage.getItem(LANG_KEY))
-    } catch (e) {
+    } catch {
       return null
     }
   }
@@ -177,16 +191,14 @@
     return n === 'ru' ? 'ru' : 'en'
   }
 
-  // Источник — ru; поддерживаем en и de. Порядок выбора:
-  //   ?lang= → (standalone) сохранённый выбор → (standalone) язык браузера → ru.
+  // RU/EN
+  //   ?lang= → (standalone) сохранённый выбор → (standalone) язык браузера → en.
   var param = validLang(new URLSearchParams(location.search).get('lang'))
-  var LANG = param || (STANDALONE ? storedLang() || navLang() : null) || 'ru'
+  var LANG = param || (STANDALONE ? storedLang() || navLang() : null) || 'en'
   var STR = DICT[LANG]
 
   function t(key, vars) {
-    var v = STR[key]
-    if (v == null) v = DICT.ru[key] // подстраховка: недостающий перевод → исходный ru
-    return typeof v === 'function' ? v(vars || {}) : v
+    return (STR[key] || DICT.en[key] || key).replace(/\{(\w+)\}/g, (_, name) => vars?.[name] ?? '')
   }
 
   // Применяем статические строки сразу (DOM выше этого скрипта уже распарсен).
@@ -227,12 +239,12 @@
     if (persist) {
       try {
         localStorage.setItem(LANG_KEY, LANG)
-      } catch (e) {}
+      } catch {}
     }
     if (typeof onChange === 'function') {
       try {
         onChange(LANG)
-      } catch (e) {}
+      } catch {}
     }
   }
 

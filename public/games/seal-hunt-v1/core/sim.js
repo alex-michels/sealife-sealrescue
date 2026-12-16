@@ -9,7 +9,7 @@ import { PREY, spawnPrey, starTick } from '../entities/prey.js';
 
 export const ROUND_MS = 60_000; // a round is always 60s
 
-const { hypot, min, max, sin, exp } = Math;
+const { hypot, min, max, exp } = Math;
 
 /**
  * Advance the seal one tick. `ctrl` is the unified control input:

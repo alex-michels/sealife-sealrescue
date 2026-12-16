@@ -9,7 +9,7 @@ let seaGrad = null, topGrad = null, botGrad = null;
 
 // ——— Optional static backdrop image (e.g. an AI-generated foggy coral scene). Drop files at
 // assets/backdrop-landscape.{avif,webp,jpg} and assets/backdrop-portrait.{...} (see assets/README).
-// When present they replace the procedural sea gradient + seabed flora as the field's base layer;
+// When present they replace the procedural sea gradient + rocks as the field's base layer;
 // the light shafts, depth tint and bubbles still draw on top for life. Absent → the procedural
 // scene renders unchanged (no behaviour change, no console errors). The image is decoded before
 // first use, so it never paints half-loaded — the gradient shows until it's ready (no pop-in).
@@ -124,9 +124,7 @@ function makeSeaGradient(ctx, world) {
   return g;
 }
 
-// — Animated-kelp colour: an underwater GREEN in varied dark "Stufen" (random base lightness), with
-// a darker-base → lighter-tip gradient per strand. ~1/3 of strands SHIMMER (переливаются). The spec
-// is built once per strand; kelpStroke() rebuilds the gradient each frame so the shimmer animates.
+// Each frond retains its own colour, silhouette and phase when motion is reduced.
 function makeKelpColor() {
   return {
     hue: 142 + Math.random() * 30,   // green → teal-green (142–172); never toward cyan/blue
@@ -136,19 +134,78 @@ function makeKelpColor() {
     phase: Math.random() * Math.PI * 2,
   };
 }
-// Gradient stroke for one strand: base (x0,y0) darker → tip (x1,y1) lighter. The shimmer drifts only
-// LIGHTNESS + SATURATION (HUE stays fixed in the green range), so it never washes toward blue or grey
-// as it brightens. Saturation is floored (never greys) and the tip lightness capped (never pale) —
-// the whole strand stays inside a narrow dark-green band.
-function kelpStroke(ctx, col, x0, y0, x1, y1, t, reduced) {
-  let l = col.lBase, sat = col.sat;
-  if (col.shimmer && !reduced) { const s = Math.sin(t * 0.7 + col.phase); l += s * 4; sat += s * 7; }
-  sat = Math.max(36, Math.min(70, sat));
-  const lRoot = Math.max(7, l), lTip = Math.min(l + 9, 33);
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  g.addColorStop(0, `hsl(${col.hue}, ${sat}%, ${lRoot}%)`);
-  g.addColorStop(1, `hsl(${col.hue}, ${sat}%, ${lTip}%)`);
+
+// Two cached paths per plant. Each tapered blade has a folded, lighter face.
+// Build the curves once on resize. Sway shears the whole plant around its root.
+function blade(plant, x, y, reach, height, width, curl) {
+  const a = x + reach * .35 + curl, b = x + reach * .65 - curl;
+  const y1 = y - height * .42, y2 = y - height * .78;
+  for (const path of [plant.body, plant.light]) {
+    path.moveTo(x, y);
+    path.bezierCurveTo(a - width, y1, b - width * .7, y2, x + reach, y - height);
+    const w = path === plant.body ? width : -.35 * width;
+    path.bezierCurveTo(b + w * .7, y2, a + w, y1, x, y);
+    path.closePath();
+  }
+}
+
+function makeKelp(ctx, k, wall = false) {
+  const { col, phase, h } = k;
+  k.body = new Path2D();
+  k.light = new Path2D();
+  k.fill = ctx.createLinearGradient(0, 0, 0, -h);
+  k.fill.addColorStop(0, PALETTE.water.floor);
+  k.fill.addColorStop(.52, `hsl(${col.hue}, ${col.sat}%, ${col.lBase * .8}%)`);
+  k.fill.addColorStop(1, `hsl(${col.hue}, ${col.sat}%, ${col.lBase + 6}%)`);
+  const arc = Math.min(h * .21, wall ? 41 : 70) * (Math.cos(phase) < 0 ? 1 : -1);
+  const a = arc * .8, b = -arc, tip = arc * Math.sin(phase) * .5;
+  const width = wall ? k.lw * .48 : 3.2;
+  const stalk = h - Math.min(35, h * .22);
+  k.body.moveTo(-width, 0);
+  k.body.bezierCurveTo(a - width, -stalk / 3, b - 2, -2 * stalk / 3, tip - 1, -stalk);
+  k.body.lineTo(tip + 1, -stalk);
+  k.body.bezierCurveTo(b + 2, -2 * stalk / 3, a + width, -stalk / 3, width, 0);
+  k.body.closePath();
+  // Match each blade's root to the centreline of the cubic stalk. The offsets
+  // derive from its phase so decorative detail never consumes extra game RNG.
+  const count = Math.min(wall ? 6 : 13, Math.ceil(stalk / 22));
+  for (let i = 0; i < count; i++) {
+    const u = (i + .4 + .19 * Math.sin(i * 5 + phase)) / count, v = 1 - u;
+    const x = 3 * v * v * u * a + 3 * v * u * u * b + u * u * u * tip;
+    const side = i % 2 ? 1 : -1;
+    const size = Math.min(1, h / 132) * (1.05 - .4 * u + .24 * Math.cos(i * 2.3 + phase));
+    blade(k, x, -u * stalk, side * 31 * size, size * (wall ? 87 : 43), size * 9, side * 12 * size);
+  }
+  blade(k, tip, -stalk + 3, (tip - b) * .3, h - stalk + 3, 7, 8 * Math.cos(phase));
+  return k;
+}
+
+function makeGrass(g) {
+  g.body = new Path2D();
+  g.light = new Path2D();
+  for (let i = 0; i < g.blades; i++) {
+    const spread = 2 * i / (g.blades - 1) - 1;
+    const wave = Math.sin(g.phase + i * 2.4);
+    const height = g.h * (.84 - .26 * Math.abs(spread) + .21 * wave);
+    const reach = spread * g.width + .19 * g.h * Math.sin(g.phase);
+    blade(g, spread * g.width * .32, 0, reach, height, 3.5 + wave, height * .28 * wave);
+  }
   return g;
+}
+
+function drawPlant(ctx, p, floor, extra, time, reduced, alpha) {
+  const height = p.h + extra;
+  const sway = reduced ? 0 : Math.min(height * .14, 17) * Math.sin(time + p.phase);
+  ctx.save();
+  ctx.transform(1, 0, -sway / p.h, height / p.h, p.x, floor);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = p.fill;
+  ctx.fill(p.body);
+  const shimmer = p.col?.shimmer && !reduced ? Math.sin(time * .7 + p.col.phase) * .05 : 0;
+  ctx.globalAlpha = alpha * (.14 + shimmer);
+  ctx.fillStyle = PALETTE.fish.teal.belly;
+  ctx.fill(p.light);
+  ctx.restore();
 }
 
 // Only the x offset animates. Rasterize each soft beam once at half logical
@@ -206,33 +263,37 @@ export function initScenery(world, ctx) {
   }));
 
   const kelpCols = Math.max(3, Math.round(world.w / 320));
-  tallKelp = Array.from({ length: kelpCols }, (_, i) => ({
-    x: (i + 0.5) * world.w / (kelpCols + 1),
-    h: world.h * (0.42 + Math.random() * 0.4), // longer kelp (was 0.28–0.56)
-    col: makeKelpColor(),
-    swayPhase: Math.random() * Math.PI * 2,
-  }));
+  tallKelp = Array.from({ length: kelpCols }, (_, i) => {
+    // Keep the taller fronds around the edges of the cove.
+    const height = .36 + Math.random() * .23;
+    const col = makeKelpColor(), phase = Math.random() * Math.PI * 2;
+    const position = .09 + .82 * i / (kelpCols - 1) + Math.sin(phase) * .057;
+    const h = Math.min(world.h, 670) * height * (.45 + 1.25 * Math.abs(.5 - position));
+    return makeKelp(ctx, { x: world.w * position, h, col, phase });
+  });
 
   const shortCount = Math.max(4, Math.round(world.w / 260));
-  shortKelp = Array.from({ length: shortCount }, () => ({
-    x: Math.random() * world.w,
-    h: world.h * (0.2 + Math.random() * 0.18), // taller (was 0.12–0.24)
+  shortKelp = Array.from({ length: shortCount }, (_, i) => makeKelp(ctx, {
+    x: i < kelpCols
+      ? tallKelp[i].x + (i % 2 ? -1 : 1) * (22 + Math.random() * 42)
+      : Math.random() * world.w,
+    h: Math.min(world.h, 670) * (.13 + Math.random() * .14),
     col: makeKelpColor(),
-    swayPhase: Math.random() * Math.PI * 2,
+    phase: Math.random() * Math.PI * 2,
   }));
 
   const tuftCount = Math.max(5, Math.round(world.w / 280));
-  grassTufts = Array.from({ length: tuftCount }, () => ({
+  grassTufts = Array.from({ length: tuftCount }, () => makeGrass({
     x: Math.random() * world.w,
     blades: 6 + (Math.random() * 5 | 0),
-    h: world.h * (0.1 + Math.random() * 0.1),
-    width: 10 + Math.random() * 18,
-    c: `hsl(${160 + Math.random() * 22}, 40%, ${15 + Math.random() * 7}%)`, // dark, slightly varied
+    h: 48 + Math.random() * 42,
+    width: 18 + Math.random() * 21,
+    fill: `hsl(${160 + Math.random() * 22}, 40%, ${15 + Math.random() * 7}%)`, // dark, slightly varied
     phase: Math.random() * Math.PI * 2,
   }));
 }
 
-export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra = 0) {
+export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra = 0, dt = 1 / 60) {
   // `bottomExtra` (world units) extends the seabed flora below the field down to the SCREEN bottom
   // in backdrop mode, so kelp/grass grow from the real (art) seabed on >1:2 screens instead of the
   // field edge that floats above it. floorY = where the plants are rooted (tips keep their y).
@@ -273,56 +334,15 @@ export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
     ctx.fill();
-    b.y -= (reducedMotion ? 0.2 : 0.6) + b.s * 0.005;
+    if (!reducedMotion) b.y -= (36 + b.s * 0.3) * dt;
     if (b.y < -10) { b.y = world.h + 10; b.x = Math.random() * world.w; }
   }
   ctx.globalAlpha = 1;
 
-  // Animated seabed flora (swaying kelp / grass) — drawn on top of the backdrop image too, so the
-  // plants keep moving over it (the image is the static scene BEHIND them). Design the backdrop to
-  // sit behind the kelp — corals / rocks / fog, palette-matched, without big foreground kelp.
-  // Tall kelp — rooted at floorY (screen bottom in backdrop mode); tips stay at world.h − k.h.
-  ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  for (const k of tallKelp) {
-    const sway = reducedMotion ? 0 : Math.sin(t + k.swayPhase) * 18;
-    const topY = world.h - k.h, totalH = floorY - topY;
-    ctx.strokeStyle = kelpStroke(ctx, k.col, k.x, floorY, k.x + sway, topY, t, reducedMotion);
-    ctx.beginPath();
-    ctx.moveTo(k.x, floorY);
-    ctx.quadraticCurveTo(k.x + sway * 0.3, floorY - totalH * 0.6, k.x + sway, topY);
-    ctx.stroke();
-  }
-
-  // Short kelp
-  ctx.lineWidth = 5;
-  for (const s of shortKelp) {
-    const sway = reducedMotion ? 0 : Math.sin(t * 1.1 + s.swayPhase) * 12;
-    const topY = world.h - s.h, totalH = floorY - topY;
-    ctx.strokeStyle = kelpStroke(ctx, s.col, s.x, floorY, s.x + sway * 0.8, topY, t, reducedMotion);
-    ctx.beginPath();
-    ctx.moveTo(s.x, floorY);
-    ctx.quadraticCurveTo(s.x + sway * 0.35, floorY - totalH * 0.6, s.x + sway * 0.8, topY);
-    ctx.stroke();
-  }
-
-  // Eelgrass tufts
-  ctx.lineWidth = 2;
-  for (const g of grassTufts) {
-    const amp = reducedMotion ? 0 : 10;
-    const cx = g.x, baseY = floorY, topY = world.h - g.h, totalH = baseY - topY;
-    const step = g.width / (g.blades - 1);
-    ctx.strokeStyle = g.c;
-    for (let i = 0; i < g.blades; i++) {
-      const x = cx - g.width / 2 + i * step;
-      const phase = g.phase + i * 0.3;
-      const sway = Math.sin(t * 1.2 + phase) * amp;
-      ctx.beginPath();
-      ctx.moveTo(x, baseY);
-      ctx.quadraticCurveTo(x + sway * 0.2, baseY - totalH * 0.55, x + sway * 0.6, topY);
-      ctx.stroke();
-    }
-  }
+  // Bluer, more translucent plants behind the foreground tufts.
+  for (const k of tallKelp) drawPlant(ctx, k, floorY, bottomExtra, t * .68, reducedMotion, .54);
+  for (const k of shortKelp) drawPlant(ctx, k, floorY, bottomExtra, t * .85, reducedMotion, .75);
+  for (const g of grassTufts) drawPlant(ctx, g, floorY, bottomExtra, t, reducedMotion, .74);
 
   // Seabed rocks (static) — skipped when a backdrop image is active (the art provides the rocks).
   if (!bd) {
@@ -364,12 +384,12 @@ export function initBorder(view, world, ctx) {
     deepGrad, kelp: [], rocks: [], sky: null, seabed: null,
   };
 
-  if (B.hasSides) buildSideWalls(dispW, dispH, ax0, ax1);
+  if (B.hasSides) buildSideWalls(ctx, dispW, dispH, ax0, ax1);
   if (B.hasTopBottom) { B.sky = buildSky(ctx, dispW, ay0); B.seabed = buildSeabed(ctx, dispW, ay1, dispH); }
 }
 
 // — Sides: rocky kelp walls (rocks at the base, kelp tallest/densest toward the field edge).
-function buildSideWalls(dispW, dispH, ax0, ax1) {
+function buildSideWalls(ctx, dispW, dispH, ax0, ax1) {
   const kelp = [], rocks = [];
   const wall = (x0, x1, edgeX) => {
     const w = x1 - x0;
@@ -383,15 +403,15 @@ function buildSideWalls(dispW, dispH, ax0, ax1) {
         c: Math.random() < 0.5 ? '#2A4750' : '#21404A',
       });
     }
-    const n = Math.max(7, Math.round(w / 7));
+    const n = Math.max(3, Math.round(w / 15));
     for (let i = 0; i < n; i++) {
       const x = x0 + Math.random() * w;
       const nearEdge = 1 - Math.min(1, Math.abs(x - edgeX) / w);
-      kelp.push({
+      kelp.push(makeKelp(ctx, {
         x, h: dispH * (0.5 + 0.46 * nearEdge + Math.random() * 0.14),
         col: makeKelpColor(),
         lw: 5 + nearEdge * 6 + Math.random() * 3, phase: Math.random() * Math.PI * 2,
-      });
+      }, true));
     }
   };
   wall(0, ax0, ax0); wall(ax1, dispW, ax1);
@@ -456,10 +476,10 @@ function buildSeabed(ctx, dispW, ay1, dispH) {
     x: 40 + Math.random() * (dispW - 80), y: yIn(0.45, 0.85), len: 60 + Math.random() * 90,
     ang: -0.5 + Math.random(), thick: 5 + Math.random() * 5, c: Math.random() < 0.5 ? '#5C4A38' : '#6B5A46',
   }));
-  const grass = Array.from({ length: Math.max(3, Math.round(dispW / 150)) }, () => ({
+  const grass = Array.from({ length: Math.max(3, Math.round(dispW / 150)) }, () => makeGrass({
     x: Math.random() * dispW, baseY: yIn(0.2, 0.55), blades: 4 + (Math.random() * 4 | 0),
-    gh: 16 + Math.random() * Math.min(46, h * 0.55), width: 10 + Math.random() * 16,
-    c: `hsl(${160 + Math.random() * 22}, 40%, ${15 + Math.random() * 7}%)`, phase: Math.random() * Math.PI * 2,
+    h: 22 + Math.random() * Math.min(64, h * 0.85), width: 10 + Math.random() * 16,
+    fill: `hsl(${160 + Math.random() * 22}, 40%, ${15 + Math.random() * 7}%)`, phase: Math.random() * Math.PI * 2,
   }));
   return { grad, haze, hazeH, dunes, ripples, pebbles, rocks, driftwood, grass };
 }
@@ -474,7 +494,7 @@ export function drawDeepBackdrop(ctx, view) {
 // Border layers BEHIND the play field (seabed, sky + clouds + boats, side-wall rocks).
 export function drawBorderBack(ctx, view, world, t, reducedMotion = false, bd = false) {
   if (!B) return;
-  if (B.hasTopBottom) { drawSeabed(ctx, t, reducedMotion, bd); drawSkyBack(ctx, t, reducedMotion, bd); }
+  if (B.hasTopBottom) { drawSeabed(ctx, t, reducedMotion, bd); drawSkyBack(ctx, t, reducedMotion); }
   if (B.hasSides) drawSideWallRocks(ctx, bd);
 }
 
@@ -497,20 +517,18 @@ function drawSideWallRocks(ctx, bd = false) {
 }
 
 function drawSideWallKelp(ctx, t, reduced) {
-  const { dispH } = B;
-  ctx.save(); ctx.lineCap = 'round'; // animated kelp-wall — always (the boundary marker)
-  for (const k of B.kelp) {
-    const sway = reduced ? 0 : Math.sin(t * 0.8 + k.phase) * 10;
-    ctx.lineWidth = k.lw;
-    ctx.strokeStyle = kelpStroke(ctx, k.col, k.x, dispH, k.x + sway, dispH - k.h, t, reduced);
-    ctx.beginPath(); ctx.moveTo(k.x, dispH);
-    ctx.quadraticCurveTo(k.x + sway * 0.4, dispH - k.h * 0.6, k.x + sway, dispH - k.h);
-    ctx.stroke();
-  }
+  // The border is drawn over the animals. Leave the entire playfield visible.
+  const { dispH, dispW, ax0, ax1 } = B;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, ax0, dispH);
+  ctx.rect(ax1, 0, dispW - ax1, dispH);
+  ctx.clip();
+  for (const k of B.kelp) drawPlant(ctx, k, dispH, 0, t * .66, reduced, .82);
   ctx.restore();
 }
 
-function drawSkyBack(ctx, t, reduced, bd = false) {
+function drawSkyBack(ctx, t, reduced) {
   const { dispW, ay0 } = B, S = B.sky;
   // Sky/AIR above the surface — drawn in BOTH modes (the bd flag no longer skips it) so there's a
   // clear water↔air separation at the waterline: the backdrop art is water, so the air must cover
@@ -558,7 +576,7 @@ function drawWaterline(ctx, y, w, t, reduced) {
   ctx.lineTo(w, y + 12); ctx.closePath();
   ctx.fillStyle = 'rgba(60,124,151,0.28)'; ctx.fill(); // softer surface band (was 0.5)
   ctx.beginPath();
-  for (let x = 0; x <= w; x += 8) { const yy = y + Math.sin(x * k + ph) * amp; x === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); }
+  for (let x = 0; x <= w; x += 8) { const yy = y + Math.sin(x * k + ph) * amp; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
   ctx.strokeStyle = 'rgba(244,248,250,0.22)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.stroke(); // dimmer, thinner (was 0.5 / 2)
   ctx.restore();
 }
@@ -583,16 +601,8 @@ function drawSeabed(ctx, t, reduced, bd = false) {
     ctx.beginPath(); ctx.ellipse(r.x - r.rw * 0.3, r.y - r.rh * 0.35, r.rw * 0.5, r.rh * 0.4, 0, 0, Math.PI * 2); ctx.fill();
   }
   } // end if (!bd) — static seabed
-  ctx.lineWidth = 2; ctx.lineCap = 'round'; // animated seabed grass — always (bottom-edge marker)
   for (const g of S.grass) {
-    const step = g.width / Math.max(1, g.blades - 1);
-    ctx.strokeStyle = g.c;
-    for (let i = 0; i < g.blades; i++) {
-      const x = g.x - g.width / 2 + i * step;
-      const sway = reduced ? 0 : Math.sin(t * 1.2 + g.phase + i * 0.3) * 6;
-      ctx.beginPath(); ctx.moveTo(x, g.baseY);
-      ctx.quadraticCurveTo(x + sway * 0.3, g.baseY - g.gh * 0.6, x + sway * 0.7, g.baseY - g.gh); ctx.stroke();
-    }
+    drawPlant(ctx, g, bd ? dispH : g.baseY, 0, t, reduced, .8);
   }
   if (!bd) { ctx.fillStyle = S.haze; ctx.fillRect(0, ay1, dispW, S.hazeH); }
 }

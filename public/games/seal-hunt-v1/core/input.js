@@ -59,8 +59,9 @@ export function attachKeyboard(target = window, keymap = DEFAULT_KEYS) {
     if (_matches(key, keymap.down))  state.down  = val;
   };
 
-  const onKeyDown = (e) => { set(e.key, true);  /* do not preventDefault here */ };
-  const onKeyUp   = (e) => { set(e.key, false); };
+  const key = (e) => /^Key[WASD]$/.test(e.code) ? e.code[3] : e.key;
+  const onKeyDown = (e) => { if (!e.metaKey && !e.altKey && !e.ctrlKey) set(key(e), true); };
+  const onKeyUp   = (e) => { set(key(e), false); };
 
   target.addEventListener('keydown', onKeyDown);
   target.addEventListener('keyup',   onKeyUp);

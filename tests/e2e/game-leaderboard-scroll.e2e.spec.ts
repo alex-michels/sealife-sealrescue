@@ -19,14 +19,14 @@ async function openGame(page: Page) {
 }
 
 // Observe the drawn seal, without exposing game state or changing its physics. The centred
-// fur gradient in entities/seal.js spans the seal's diameter (the prey gradients are smaller).
+// fur gradient in entities/seal.js uses normalized body coordinates, scaled by the seal radius.
 async function observeSeal(page: Page) {
   return page.evaluateHandle(() => {
     const ctx = document.querySelector<HTMLCanvasElement>('#game')!.getContext('2d')!
     const gradient = ctx.createLinearGradient.bind(ctx)
     const point = { x: NaN, y: NaN }
     ctx.createLinearGradient = (x0, y0, x1, y1) => {
-      if (x0 === 0 && x1 === 0 && y0 < -30 && y1 === -y0) {
+      if (x0 === 0 && x1 === 0 && y0 === -1.05 && y1 === -y0) {
         const transform = ctx.getTransform()
         point.x = transform.e
         point.y = transform.f
@@ -42,9 +42,7 @@ async function observeSeal(page: Page) {
   })
 }
 
-test('QA-07 · keyboard round → three seconds counting the catch → scroll to the player', async ({
-  page,
-}) => {
+test('QA-07 · keyboard round → immediate replay → scroll to the player', async ({ page }) => {
   // 3,750 animation frames, including drawing. A single fastForward would skip the simulation.
   test.setTimeout(240_000)
   await page.setViewportSize({ width: 640, height: 360 })
@@ -70,22 +68,11 @@ test('QA-07 · keyboard round → three seconds counting the catch → scroll to
   expect(await seal.evaluate(({ point }) => point.x)).toBeGreaterThan(start + 50)
   await seal.evaluate(({ stop }) => stop())
 
-  // Record the actual reveal of the interstitial, even if the final rAF is slightly off-tick.
-  const transition = await page.evaluateHandle(() => {
-    const overlay = document.getElementById('overlay')!
-    const stamp = { at: -1 }
-    const observer = new MutationObserver(() => {
-      if (overlay.classList.contains('is-waiting')) {
-        stamp.at = performance.now()
-        observer.disconnect()
-      }
-    })
-    observer.observe(overlay, { attributes: true, attributeFilter: ['class'] })
-    return stamp
-  })
   await page.clock.runFor(60_032 - 32 - 512)
   await expect(page.locator('#time')).toHaveText('0')
-  await expect(page.locator('#message')).toContainText('Counting your catch')
+  await expect(page.locator('#btnAgain')).toHaveText('Play again')
+  await expect(page.locator('#btnAgain')).toBeFocused()
+  await expect(page.locator('#resultScore')).toHaveText(await page.locator('#score').innerText())
   const board = page.locator('#board')
   const list = board.locator('.lb-list')
   const me = board.locator('.lb-row.me')
@@ -101,15 +88,6 @@ test('QA-07 · keyboard round → three seconds counting the catch → scroll to
     }),
   ])
 
-  // Regression from #30/#31. The ready list has no layout during the interstitial. A scroll
-  // attempted only while hidden is lost. Give scrollToMe the full wait, then a visible frame.
-  const elapsed = await transition.evaluate(({ at }) => performance.now() - at)
-  expect(elapsed).toBeLessThan(64)
-  await page.clock.runFor(2999 - elapsed)
-  await expect(board).toBeHidden()
-  await expect(page.locator('#btnAgain')).toBeHidden()
-  expect(await list.evaluate((el) => [el.clientHeight, el.scrollTop])).toEqual([0, 0])
-  await page.clock.runFor(33)
   await expect(board).toBeVisible()
   await expect(page.locator('#btnAgain')).toBeVisible()
   expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)

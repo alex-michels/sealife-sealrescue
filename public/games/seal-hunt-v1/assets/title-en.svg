@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="540" height="240" viewBox="0 0 540 240" xml:lang="en" role="img" aria-labelledby="name">
+  <title id="name">Seal The Hunter</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f8ffff"/>
+      <stop offset=".98" stop-color="#b3edff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffeb74"/>
+      <stop offset=".38" stop-color="#ffdb42"/>
+      <stop offset=".69" stop-color="#ffcf32"/>
+      <stop offset="1" stop-color="#ffad16"/>
+    </linearGradient>
+    <g id="top">
+    <path d="M82 28H53V26Q53 21 47 21H35Q29 21 29 26V27Q29 31 35 32L65 39Q82 43 82 58V70Q82 91 60 91H22Q0 91 0 71V62H29V65Q29 70 35 70H47Q53 70 53 65V64Q53 60 47 59L17 52Q0 49 0 34V22Q0 0 23 0H60Q82 0 82 20Z"/>
+    <path transform="translate(89)" d="M0 0H75L70 22H30V34H66V55H30V68H75L70 91H0Z"/>
+    <path transform="translate(164)" d="M0 91L23 0H72L95 91H63L60 76H34L31 91ZM38 56H56L48 20H46Z"/>
+    <path transform="translate(264)" d="M0 0H31V67H76L71 91H0Z"/>
+    <path transform="translate(345 21)" d="M0 0H43V13H30V49H13V13H0ZM47 0H63V17H74V0H90V49H74V30H63V49H47ZM95 0H136L133 12H111V18H131V30H111V37H136L133 49H95Z"/>
+    </g>
+    <g id="base" transform="translate(0 99)">
+    <path d="M0 0H30V34H51V0H81V96H51V60H30V96H0Z"/>
+    <path transform="translate(88)" d="M0 0H30V65Q30 72 37 72H44Q51 72 51 65V0H81V71Q81 96 55 96H26Q0 96 0 71Z"/>
+    <path transform="translate(176)" d="M0 0H32L58 46V0H85V96H54L27 50V96H0Z"/>
+    <path transform="translate(267)" d="M0 0H78V25H54V96H24V25H0Z"/>
+    <path transform="translate(351)" d="M0 0H75L70 23H30V36H66V58H30V72H75L70 96H0Z"/>
+    <path transform="translate(431)" d="M0 0H58Q81 0 81 23V42Q81 60 65 64L86 96H51L34 67H30V96H0ZM30 23V45H43Q51 45 51 38V30Q51 23 43 23Z"/>
+    </g>
+    <g id="jets">
+    <path d="M327 2H449L441 15H314ZM454 2H466L458 15H446ZM471 2H483L475 15H463ZM359 76H465L457 89H346ZM470 76H482L474 89H462Z"/>
+    </g>
+    <g id="logo">
+      <use xlink:href="#top"/>
+      <use xlink:href="#base"/>
+      <use xlink:href="#jets"/>
+    </g>
+    <clipPath id="glint">
+      <path d="M-20 56Q130 16 257 44T530 38V-8H-20ZM-20 158Q130 115 257 143T530 137V98H-20Z"/>
+    </clipPath>
+  </defs>
+  <g transform="matrix(.968 -.044 -.22 .98 58 31)" fill-rule="evenodd" stroke-linejoin="round">
+    <g fill="#051734" stroke="#051734">
+      <use xlink:href="#logo" y="6" stroke-width="16"/>
+      <use xlink:href="#logo" stroke-width="14"/>
+    </g>
+    <use xlink:href="#logo" y="5.5" fill="#1097b3" stroke="#1097b3" stroke-width="1.5"/>
+    <use xlink:href="#logo" y="1.2" stroke="#061d42" stroke-width="3.5"/>
+    <use xlink:href="#top" fill="url(#ice)" stroke="#fff" stroke-width="1.5"/>
+    <use xlink:href="#base" fill="url(#sun)" stroke="#ffed85" stroke-width="1.5"/>
+    <use xlink:href="#jets" fill="#25f2e7"/>
+    <use xlink:href="#logo" fill="#fff" opacity=".16" clip-path="url(#glint)"/>
+  </g>
+</svg>
