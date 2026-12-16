@@ -45,10 +45,16 @@ node tools/encode-image.mjs assets/backdrop-landscape-src.png --name backdrop-la
 node tools/encode-image.mjs assets/backdrop-portrait-src.png  --name backdrop-portrait  --out assets --width 900  --blur 2
 ```
 
-## SH-15 cover
+## SH-16 cover
 
-The original cover was generated with the built-in image generation tool. The current image is
-the fourth pass. The early open fans were replaced with the slim profile of paired, upright feet.
+The cover was generated with the built-in image generation tool. Pass five shows a power stroke
+with two upright, spread hind feet. A close-up provided by the project owner informed the
+scalloped webbing and raised toes. The reference photo is not distributed with the game.
+
+Passes six and seven correct the nearest foreflipper at high magnification. The tile is
+256 × 192 pixels at (1200, 398) on the 1672 × 941 master, enlarged 4× for the edit. The
+export scales the result back to its original bounds and feathers the outer 32 pixels into
+pass five. Verify that there are four grooves and exactly five pale claws in both formats.
 Keep the tail short and centred between the two bases. Leave the left side clear for the title
 and actions. See the [anatomy notes](../../../../docs/game-seal-hunter.md).
 
@@ -78,5 +84,17 @@ node -e "const sharp=require('sharp'), source=process.argv[1], dir='public/games
 **Pass 4**
 
 > Surgical correction to the last 12 percent of the seal's body at very top right only. Keep the two seal hind flippers vertical and edge-on to camera like they already are, but make them more clearly separate anatomical seal feet. Separate their tips slightly with a VERY narrow view of turquoise water between them, curving gently together to the right in a stroke. Make each one about 50 percent thicker than current pencil-thin version, rounding off ends and giving one a little flutter and glimpse of folded webbing. Avoid spiky sharp tips. Preserve their orientation as two parallel upright feet seen from directly above. IMPORTANT make the small stub of the true seal tail visible as a pale grey short rounded nub poking backwards from the center of the rump, right BETWEEN the flipper roots, extending a quarter of the distance towards the feet tips. No other change, keep all exact artwork and size. No text.
+
+**Pass 5**
+
+> Edit the first image, the original widescreen arcade illustration. Preserve its exact 16:9 format, composition, character, surface, goldfish and uninterrupted empty navy left half. Make ONE localized correction at the extreme upper right: completely REDRAW the seal's two rear feet using the second image only as a natural history reference for anatomy. The seal is now in a POWER STROKE with the digits SPLAYED and webbing stretched. Turn its narrow hindquarters to show the faces of the two UPRIGHT webbed hind feet in a three-quarter side view like the photograph. The feet extend backwards from two narrow grey ankles NEAR EACH OTHER, gently offset in depth, one a little behind and ABOVE the other. The closer right-hand foot should be a DISTINCTLY BROAD OPEN FAN, its five digit tips at different heights forming a NEAR VERTICAL scalloped edge on the right, with a lightly translucent dark navy-grey membrane stretched between five gently raised, silver spotted, radiating digit ridges. The top and bottom outer digits are thick and longer than the three middle digits, so each foot has a concave outer contour, subtle pale claw dots at ends and shallow scoops between digits. The other, slightly more foreshortened foot behind it also has visible webbing and five digits, partially overlapped like the supplied photo. Keep the two separate rear feet visibly distinct and offset, with a VERY SHORT small silver grey rounded pointed tail stub visible exactly between the two rear ankle roots. The overall feet area stays comfortably inside image approx x=82–96%, y=6–25%. Stylized energetic illustration consistent with the rest of the seal. Neither long closed tubes nor a flat horizontal whale tail, no individual separated fingers like hands, no symmetrical fork. Preserve all else. No text. Do not copy pixels or any graphic from photograph; create original painted anatomy.
+
+**Pass 6**
+
+> In this close-up of the front flipper of a swimming harbor seal, ERASE the end of the flipper and completely re-illustrate that area. Draw a flattened, rounded, broad blue-grey webbed paw with exactly FIVE digits ending in exactly FIVE clearly separate, small pointed ivory claws. Four neat gently curving creases only, just enough to separate the five toes, all part of a single flipper. The five single claws make one arc, each claw has its own dark outline and ample blue space around it. Space them well apart like the points on the arc of a fan. Count them from top to bottom: one on the top edge, one upper right, one at the middle right furthest outward, one lower right, one at the lower edge. Remove all extra little white slivers. Keep the existing painterly anime arcade art style, the soft bands of light at the wrist, spots and underwater background. Match the original size, color, framing and edges exactly. No text, no labels.
+
+**Pass 7**
+
+> Delete the sixth toe. In the photo the small bottom toe at the lower right edge of this blue flipper, and its claw at x=63% y=76% are extra. Erase that one lowest little toe and delete its white claw and its dividing line completely. Fill its place smoothly with the blue skin of the toe just above it, continuing down to the turquoise edge. Keep ONLY the five large upper toes with their five claws, no new ones. The bottom of the flipper should be one smooth continuous arc. Preserve everything else exactly as supplied, same framing, lighting, texture, colours, size.
 
 </details>

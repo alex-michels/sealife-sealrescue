@@ -15,19 +15,101 @@ export function swimPose(phase, effort, turn) {
     hip: 0.26 * sweep + turn * 0.26,
     yaw: -0.29 * sin(phase - 0.48) * effort - turn * 0.24,
     // Both feet sweep in the same direction. The trailing one fans out.
-    left: 0.34 + 0.28 * effort + 0.32 * sideSpeed,
-    right: 0.34 + 0.28 * effort - 0.32 * sideSpeed,
+    left: 0.44 + 0.2 * effort + 0.36 * sideSpeed,
+    right: 0.44 + 0.2 * effort - 0.36 * sideSpeed,
   }
 }
 
-// Half-widths in seal radii. The open web increases vertical depth, so the
-// projected pair is still much slimmer than the chest even at mid-stroke.
-export function hindProfile(spread) {
-  return {
-    reach: 0.94 - 0.105 * spread,
-    edge: 0.105 + 0.088 * spread,
-    gap: 0.012 + 0.03 * spread,
+// A slight oblique view reveals the upright web as the ankle rolls. The first
+// and fifth digits support its two long edges. The three inner tips sit back.
+const digitArc = [0, 0.74, 1, 0.77, 0]
+export function hindProfile(spread, side) {
+  const span = (0.15 + 0.47 * spread) * (1 + side * 0.07)
+  const reach = 0.93 - 0.09 * spread + side * 0.065
+  const gap = 0.08 + 0.015 * spread
+  const arch = 0.073 + 0.064 * spread
+  const tilt = 0.025 - side * 0.04 * spread
+  return digitArc.map((recess, i) => ({
+    x: -reach + arch * recess + (i / 4) * tilt,
+    y: gap + span * (i / 4),
+  }))
+}
+
+// One continuous web. Round the two load-bearing outer toes, then scoop
+// the four membrane edges back towards the ankle between adjacent knuckles.
+function drawHindFoot(ctx, spread, side) {
+  const toes = hindProfile(spread, side)
+  const first = toes[0]
+  const last = toes[4]
+  const step = (last.y - first.y) / 4
+  const radius = step * 0.4
+  const web = ctx.createLinearGradient(-0.15, 0, -0.81, 0)
+  web.addColorStop(0, S.body)
+  web.addColorStop(0.42, S.back)
+  web.addColorStop(1, S.web)
+  ctx.save()
+  ctx.scale(1, side)
+  ctx.beginPath()
+  ctx.moveTo(0, 0.018)
+  ctx.bezierCurveTo(-0.21, 0.02, -0.48, first.y - radius, first.x + radius, first.y - radius)
+  for (let i = 0; i < toes.length; i++) {
+    const { x, y } = toes[i]
+    if (i === 0 || i === 4) {
+      ctx.quadraticCurveTo(x - radius, y, x + radius, y + radius)
+    } else {
+      ctx.quadraticCurveTo(x - 0.018, y, x + 0.018, y + step * 0.16)
+    }
+    const next = toes[i + 1]
+    if (next) {
+      const scoop = 0.032 + 0.029 * spread
+      const outer = i === 3
+      ctx.quadraticCurveTo(
+        Math.max(x, next.x) + scoop,
+        y + step / 2,
+        next.x + (outer ? radius : 0.018),
+        next.y - (outer ? radius : step * 0.16),
+      )
+    }
   }
+  ctx.bezierCurveTo(last.x + 0.29, last.y + radius, -0.41, 0.215, -0.16, 0.2)
+  ctx.quadraticCurveTo(-0.04, 0.21, 0, 0.225)
+  ctx.fillStyle = web
+  ctx.fill()
+  ctx.lineWidth = 0.036
+  ctx.strokeStyle = S.dark
+  ctx.stroke()
+  ctx.clip()
+
+  // Taper the silver ridges into the spotted ankle. The membrane is darkest
+  // at the scalloped edge and remains visible between the splayed digits.
+  const fur = ctx.createLinearGradient(-0.18, 0, -0.86, 0)
+  fur.addColorStop(0, S.body)
+  fur.addColorStop(0.5, S.flipper)
+  fur.addColorStop(1, side < 0 ? S.flipper : S.body)
+  for (let i = 0; i < toes.length; i++) {
+    const { x, y } = toes[i]
+    const root = 0.095 + i * 0.018
+    const width = (i === 0 || i === 4 ? 0.36 : 0.19) * step
+    const mid = root + (y - root) * 0.57
+    ctx.beginPath()
+    ctx.moveTo(-0.16, root - 0.029)
+    ctx.quadraticCurveTo(-0.48, mid - width, x + 0.042, y - width)
+    ctx.quadraticCurveTo(x - 0.016, y, x + 0.045, y + width)
+    ctx.quadraticCurveTo(-0.48, mid + width * 0.84, -0.16, root + 0.032)
+    ctx.fillStyle = fur
+    ctx.fill()
+    ctx.beginPath()
+    ctx.ellipse(x + 0.038, y, 0.027, step * 0.095, 0, 0, 2 * PI)
+    ctx.fillStyle = S.belly
+    ctx.fill()
+  }
+  ctx.fillStyle = S.spot
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath()
+    ctx.ellipse(-0.25 - 0.084 * i, 0.115 + (i % 2) * 0.052, 0.036, 0.023, -0.4, 0, 2 * PI)
+    ctx.fill()
+  }
+  ctx.restore()
 }
 
 export function makeSeal(makeSpots) {
@@ -94,79 +176,99 @@ export function makeSeal(makeSpots) {
         ctx.stroke()
       }
 
-      // The web opens in a near-vertical plane. From above we see the two slim
-      // dorsal edges, not two fans. A little roll exposes more of the trailing foot.
-      ctx.save()
-      ctx.translate(-1.28, pose.hip)
-      ctx.rotate(pose.yaw)
-      for (const side of [-1, 1]) {
-        const spread = side < 0 ? pose.left : pose.right
-        const { reach, edge, gap } = hindProfile(spread)
-        ctx.save()
-        ctx.scale(1, side)
-        ctx.beginPath()
-        ctx.moveTo(0.13, 0)
-        ctx.bezierCurveTo(-0.2, 0, -0.57, gap, -reach + 0.065, gap)
-        ctx.quadraticCurveTo(-reach - 0.035, gap, -reach, edge * 0.5)
-        ctx.bezierCurveTo(-reach + 0.09, edge * 1.18, -0.48, edge, -0.32, 0.169)
-        ctx.quadraticCurveTo(-0.14, 0.178, 0.12, 0.26)
-        fill(S.back, 0.035)
-        ctx.strokeStyle = S.body
-        ctx.lineWidth = 0.029
-        ctx.beginPath()
-        ctx.moveTo(-0.13, 0.154)
-        ctx.quadraticCurveTo(-0.37, 0.11, -reach + 0.088, edge * 0.55)
-        ctx.stroke()
-        ctx.restore()
-      }
-      // Short, flattened tail. The tip stays between the two much longer hind feet.
-      ctx.beginPath()
-      ctx.moveTo(0.1, -0.135)
-      ctx.quadraticCurveTo(-0.1, -0.12, -0.33, -0.058)
-      ctx.quadraticCurveTo(-0.41, 0, -0.33, 0.058)
-      ctx.quadraticCurveTo(-0.1, 0.12, 0.1, 0.135)
-      fill(S.belly, 0.035)
-      ctx.restore()
-
-      // Rounded chest held steady. Lumbar flexion leads the hind feet.
-      ctx.beginPath()
-      ctx.moveTo(0.94, 0)
-      ctx.bezierCurveTo(0.9, -0.54, 0.23, -0.69, -0.34, -0.6)
-      ctx.bezierCurveTo(-0.82, -0.54, -1.05, pose.hip - 0.31, -1.32, pose.hip - 0.21)
-      ctx.quadraticCurveTo(-1.47, pose.hip, -1.32, pose.hip + 0.21)
-      ctx.bezierCurveTo(-1.05, pose.hip + 0.31, -0.82, 0.54, -0.34, 0.6)
-      ctx.bezierCurveTo(0.23, 0.69, 0.9, 0.54, 0.94, 0)
-      fill(fur)
-      ctx.save()
-      ctx.clip()
-      for (const { rx, ry, r: radius, a } of this.spots) {
-        ctx.globalAlpha = Math.min(1, a * 1.42)
-        oval(rx - 0.22, ry + max(0, -rx) * pose.hip, radius, radius * 0.7, S.spot)
-      }
-      ctx.restore()
-
-      // Short steering flippers fold back along the sides during straight swimming.
+      // The chest occludes both shoulders in dorsal view. Only the short,
+      // swept-back tips show outside the flanks until the seal steers.
       for (const side of [-1, 1]) {
         ctx.save()
         ctx.scale(1, side)
-        ctx.translate(0.39, 0.42)
-        ctx.rotate(0.18 + 0.12 * this.effort - 0.62 * max(0, side * turn))
+        ctx.translate(0.32, 0.41)
+        ctx.rotate(-0.15 + 0.1 * this.effort - 0.38 * max(0, side * turn))
         ctx.beginPath()
         ctx.moveTo(0.075, 0.08)
         ctx.bezierCurveTo(-0.02, 0.29, -0.61, 0.47, -0.72, 0.36)
         ctx.quadraticCurveTo(-0.79, 0.23, -0.49, 0.13)
         ctx.quadraticCurveTo(-0.16, -0.1, 0.075, 0.08)
-        fill(S.back)
-        ctx.lineWidth = 0.021
-        ctx.strokeStyle = S.claw
+        fill(S.flipper, 0.04)
+        // Follow the curved edge with a single row of five claws.
         for (let i = 0; i < 5; i++) {
+          const x = -0.74 + 0.011 * (i - 1.65) ** 2
+          const y = 0.244 + 0.036 * i
           ctx.beginPath()
-          ctx.moveTo(-0.6 + i * 0.017, 0.212 + i * 0.041)
-          ctx.lineTo(-0.735 + i * 0.017, 0.25 + i * 0.041)
+          ctx.moveTo(x + 0.14, y - 0.04)
+          ctx.lineTo(x, y)
+          ctx.strokeStyle = S.claw
+          ctx.lineWidth = 0.022
           ctx.stroke()
+          oval(x + 0.008, y - 0.003, 0.021, 0.009, S.belly, -0.28)
         }
         ctx.restore()
       }
+
+      // Both ankles follow the same lateral sweep. Only the roll and spread
+      // swap, so the pair never beats up and down like a cetacean fluke.
+      ctx.save()
+      ctx.translate(-1.28, pose.hip)
+      ctx.rotate(pose.yaw)
+      // Underpaint the shared edge, keeping the water out of antialiased pixels.
+      oval(0, 0, 0.075, 0.214, S.body)
+      drawHindFoot(ctx, pose.left, -1)
+      drawHindFoot(ctx, pose.right, 1)
+      ctx.restore()
+
+      // Meet the rotated ankles tangentially and keep the dorsal fur continuous.
+      const offsetX = 0.225 * sin(pose.yaw)
+      const offsetY = 0.225 * cos(pose.yaw)
+      const body = new Path2D()
+      body.moveTo(-1.28 + offsetX, pose.hip - offsetY)
+      body.bezierCurveTo(-1.05, pose.hip - 0.31, -0.82, -0.54, -0.34, -0.6)
+      body.bezierCurveTo(0.23, -0.69, 0.9, -0.54, 0.94, 0)
+      body.bezierCurveTo(0.9, 0.54, 0.23, 0.69, -0.34, 0.6)
+      body.bezierCurveTo(-0.82, 0.54, -1.05, pose.hip + 0.31, -1.28 - offsetX, pose.hip + offsetY)
+      ctx.fillStyle = fur
+      ctx.fill(body)
+      ctx.save()
+      ctx.clip(body)
+      for (const { rx, ry, r: radius, a } of this.spots) {
+        ctx.globalAlpha = Math.min(1, a * 1.42)
+        oval(rx - 0.22, ry + max(0, -rx) * pose.hip, radius, radius * 0.7, S.spot)
+      }
+
+      // Fade the spotted back into the paler ankles across the turning joint.
+      ctx.globalAlpha = 1
+      ctx.translate(-1.28, pose.hip)
+      ctx.rotate(pose.yaw)
+      const blend = ctx.createLinearGradient(0, 0, 0.32, 0)
+      blend.addColorStop(0, S.body)
+      blend.addColorStop(1, S.body + '00')
+      ctx.fillStyle = blend
+      ctx.fillRect(-0.02, -0.5, 0.35, 1)
+      ctx.restore()
+      ctx.strokeStyle = S.dark
+      ctx.lineWidth = 0.047
+      ctx.stroke(body)
+
+      // The short tail sits on the midline, above the web roots. Its base
+      // blends into the rump without a dark seam across the back.
+      ctx.save()
+      ctx.translate(-1.28, pose.hip)
+      ctx.rotate(pose.yaw)
+      const tail = ctx.createLinearGradient(-0.055, 0, -0.37, 0)
+      tail.addColorStop(0, S.body)
+      tail.addColorStop(1, S.belly)
+      ctx.beginPath()
+      ctx.moveTo(0.035, -0.114)
+      ctx.quadraticCurveTo(-0.09, -0.128, -0.32, -0.048)
+      ctx.quadraticCurveTo(-0.42, 0, -0.32, 0.048)
+      ctx.quadraticCurveTo(-0.09, 0.128, 0.035, 0.114)
+      ctx.fillStyle = tail
+      ctx.fill()
+      const tailEdge = ctx.createLinearGradient(0.035, 0, -0.16, 0)
+      tailEdge.addColorStop(0, S.dark + '00')
+      tailEdge.addColorStop(1, S.dark)
+      ctx.strokeStyle = tailEdge
+      ctx.lineWidth = 0.023
+      ctx.stroke()
+      ctx.restore()
 
       // Smooth earless head leads a turn, with a short muzzle, whisker pads and closed nares.
       ctx.translate(0.46, 0)

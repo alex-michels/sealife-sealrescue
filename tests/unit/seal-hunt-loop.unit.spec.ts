@@ -108,19 +108,34 @@ describe('SH-15 · seal swimming', () => {
     expect(glide.yaw).toBeCloseTo(swimPose(Math.PI, 0, 0).yaw)
   })
 
-  it('keeps the web edge-on from above across the stroke and glide', () => {
-    for (const effort of [0, 0.5, 1]) {
-      for (let frame = 0; frame < 60; frame++) {
-        const pose = swimPose((frame * Math.PI) / 30, effort, 0)
-        for (const spread of [pose.left, pose.right]) {
-          const { gap, edge, reach } = hindProfile(spread)
-          expect(gap).toBeGreaterThan(0)
-          expect(gap).toBeLessThan(0.05)
-          expect(edge).toBeLessThan(reach / 4)
-          expect(reach).toBeGreaterThan(0.8)
-        }
+  it('SH-16 · five connected digits form a scalloped web with two longer outer toes', () => {
+    for (const spread of [0.28, 0.44, 0.64, 1]) {
+      for (const side of [-1, 1]) {
+        const toes = hindProfile(spread, side)
+        expect(toes).toHaveLength(5)
+        // The seal faces +x. The longer outside toes point farther back.
+        const outer = Math.max(toes[0].x, toes[4].x)
+        for (const tip of toes.slice(1, 4)) expect(tip.x).toBeGreaterThan(outer)
+        for (let i = 1; i < toes.length; i++) expect(toes[i].y).toBeGreaterThan(toes[i - 1].y)
+        expect(toes[0].y).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('SH-16 · the trailing web visibly opens, then the opposite foot takes over', () => {
+    const span = (spread: number, side: number) => {
+      const toes = hindProfile(spread, side)
+      return toes[4].y - toes[0].y
+    }
+    const driving = swimPose(0, 1, 0)
+    const reverse = swimPose(Math.PI, 1, 0)
+    const glide = swimPose(0, 0, 0)
+    expect(span(driving.left, -1)).toBeGreaterThan(span(driving.right, 1) * 1.65)
+    expect(span(reverse.right, 1)).toBeGreaterThan(span(reverse.left, -1) * 1.65)
+    // Keep webbing visible even at phone scale (390 CSS pixels over 540 world units).
+    const radius = (30 * 390) / 540
+    expect(span(glide.left, -1) * radius).toBeGreaterThan(6)
+    expect(span(driving.left, -1) * radius).toBeGreaterThan(11)
   })
 
   it('eases into a glide after release or at a wall, without changing collision geometry', () => {
