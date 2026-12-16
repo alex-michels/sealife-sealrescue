@@ -43,8 +43,7 @@ const labels = {
     help: 'The comparison uses the latest saved version. Check the publication status before sharing a link.',
     asSaved:
       'The list shows the saved translation status. Open a record to check its text and source revision.',
-    centers:
-      'Only the description is translated. Keep the name, address, phone numbers and URLs unchanged.',
+    centers: 'Check the localized text. Keep the name, address, phone numbers and URLs unchanged.',
   },
   ru: {
     title: 'Переводы',
@@ -79,7 +78,7 @@ const labels = {
     asSaved:
       'В списке указан сохранённый статус. Откройте запись для проверки текста и версии исходника.',
     centers:
-      'Переводится только описание. Оставляйте название, адрес, телефоны и ссылки без изменений.',
+      'Проверьте перевод текста. Оставляйте название, адрес, телефоны и ссылки без изменений.',
   },
 }
 const positive = z

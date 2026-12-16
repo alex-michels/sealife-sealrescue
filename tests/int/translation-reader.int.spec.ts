@@ -106,7 +106,7 @@ it('distinguishes clearing a localized field from omitting it in a patch', async
   }
 }, 60_000)
 
-it('projects only translatable center descriptions, even with no locale text', async () => {
+it('projects only localized center text, even when all optional fields are empty', async () => {
   const privateValue = 'staff-only-' + randomUUID()
   const { id } = await payload.create({
     collection: 'rescue-centers',
@@ -121,7 +121,12 @@ it('projects only translatable center descriptions, even with no locale text', a
     },
   })
   const detail = await readTranslation(req, 'rescue-centers', id, 'ru')
-  expect(detail?.comparison.rows).toEqual([{ field: 'description', en: '', ru: '' }])
+  const rows = detail?.comparison.rows ?? []
+  expect(rows).toContainEqual({ field: 'description', en: '', ru: '' })
+  for (const row of rows) {
+    expect(['description', 'operatingHours', 'serviceArea']).toContain(row.field)
+    expect(row).toMatchObject({ en: '', ru: '' })
+  }
   expect(detail?.comparison.status).toBe('unknown')
   expect(JSON.stringify(detail)).not.toContain(privateValue)
   expect((await listTranslations(req, 'rescue-centers', 1)).docs).toContainEqual({

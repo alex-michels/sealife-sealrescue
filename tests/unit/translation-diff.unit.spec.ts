@@ -190,6 +190,22 @@ describe('M3-T12 · allowlisted localized text', () => {
     })
   })
 
+  it('compares localized hours and service area when the center schema includes them', () => {
+    const en = { operatingHours: 'Daily', serviceArea: 'Coast', emergencyPhone: 'private' }
+    const ru = { operatingHours: 'Ежедневно', serviceArea: null, website: 'private' }
+    const result = compareTranslations('rescue-centers', en, ru)
+    expect(result.status).toBe('review')
+    expect(result.rows).toEqual([
+      { field: 'description', en: '', ru: '' },
+      { field: 'operatingHours', en: 'Daily', ru: 'Ежедневно' },
+      { field: 'serviceArea', en: 'Coast', ru: '' },
+    ])
+    expect(compareTranslations('rescue-centers', en, {}).status).toBe('missing')
+    expect(compareTranslations('rescue-centers', en, { ...ru, serviceArea: 'Берег' }).status).toBe(
+      'unknown',
+    )
+  })
+
   it('ignores game embeds and restricts collections to those with supported routes', () => {
     expect(translationCollections).toEqual([
       'content',

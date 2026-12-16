@@ -74,6 +74,8 @@ const fields: Record<string, Record<Locale, string>> = {
   'seo.metaTitle': { en: 'SEO title', ru: 'SEO-заголовок' },
   'seo.metaDescription': { en: 'Meta description', ru: 'Метаописание' },
   description: { en: 'Description', ru: 'Описание' },
+  operatingHours: { en: 'Operating hours', ru: 'Часы работы' },
+  serviceArea: { en: 'Service area', ru: 'Зона обслуживания' },
   name: { en: 'Name', ru: 'Название' },
   size: { en: 'Size', ru: 'Размер' },
   region: { en: 'Range', ru: 'Ареал' },

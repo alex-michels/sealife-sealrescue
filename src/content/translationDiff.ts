@@ -98,11 +98,25 @@ export function compareTranslations(
     }
   }
 
-  const primary = collection === 'rescue-centers' ? 'description' : titleFieldFor[collection]
-  if (!plain(source[primary])) {
-    // Both descriptions may be intentionally blank. Emergency contacts remain usable in both locales.
-    if (collection !== 'rescue-centers' || plain(target[primary])) result.status = 'noSource'
-  } else if (!plain(target[primary])) result.status = 'missing'
+  if (collection === 'rescue-centers') {
+    // Optional localized fields can be added independently of the comparison screen.
+    // Never infer a translation from the shared name, phone number, address or URL.
+    const extraFields = ['operatingHours', 'serviceArea'].filter(
+      (key) => Object.hasOwn(source, key) || Object.hasOwn(target, key),
+    )
+    add(source, target, ['description', ...extraFields])
+    const hasSource = result.rows.some((row) => row.en)
+    const hasTranslation = result.rows.some((row) => row.ru)
+    if (hasSource && !hasTranslation) result.status = 'missing'
+    else if (!hasSource && hasTranslation) result.status = 'noSource'
+    else if (result.rows.some((row) => Boolean(row.en) !== Boolean(row.ru)))
+      result.status = 'review'
+    return result
+  }
+
+  const primary = titleFieldFor[collection]
+  if (!plain(source[primary])) result.status = 'noSource'
+  else if (!plain(target[primary])) result.status = 'missing'
 
   if (collection === 'content') {
     const { row, current, baselineHash } = tracking(source)
@@ -149,6 +163,6 @@ export function compareTranslations(
     })
   } else if (collection === 'games') {
     add(source, target, ['title', 'excerpt', 'how'])
-  } else if (collection === 'rescue-centers') add(source, target, ['description'])
+  }
   return result
 }
