@@ -3,6 +3,7 @@ import { allowedSources } from './sourcePolicy'
 import { verifyResearcherFacts } from './researcherVerification'
 import { isPack } from './editorialPack'
 import { createPackDraft, validatePack } from './editorialReview'
+import { reviewContentAdmin } from './contentAdminReview'
 import { createNewsDraft, validateNews } from './newsReview'
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from 'payload'
@@ -73,6 +74,7 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
     const common = { req, overrideAccess: false as const, depth: 0 }
     // A reviewer can return after the center or source has changed. Check live
     // evidence against the current draft and the locked source rows on both actions.
+    const editorial = doc.proposalType === 'news_draft' && evidence.kind === 'content-admin-v1'
     const liveCenter = evidence.kind === 'researcher-center'
     const checkedCenter = async () => {
       const proposal = storedResearcherProposal(doc)
@@ -135,6 +137,7 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
           throw new ReviewError('pending_proposal_required')
         if (action.action === 'approve') {
           if (isPack(doc)) await validatePack(req, doc)
+          else if (editorial) await reviewContentAdmin(req, doc, false)
           else if (doc.proposalType === 'news_draft') await validateNews(req, doc)
           else if (liveCenter) await checkedCenter()
           else storedResearcherProposal(doc)
@@ -164,6 +167,8 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
     let draftId: number
     if (isPack(doc)) {
       draftId = await createPackDraft(req, doc)
+    } else if (editorial) {
+      draftId = await reviewContentAdmin(req, doc, true)
     } else if (doc.proposalType === 'news_draft') {
       draftId = await createNewsDraft(req, doc)
     } else {
