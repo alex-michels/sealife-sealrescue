@@ -17,6 +17,14 @@ let id: number
 const accountIds: number[] = []
 const url = () => `${BASE}${route}?collection=content&id=${id}`
 
+// With no router state, Next expects an empty _rsc key. Reject redirects so a login page or
+// cache-key normalization can never stand in for the actual server component response.
+const readFlight = (page: Page) =>
+  page.request.get(url() + '&_rsc=', {
+    headers: { Origin: BASE, RSC: '1', Accept: 'text/x-component' },
+    maxRedirects: 0,
+  })
+
 test.beforeAll(async () => {
   test.setTimeout(120_000)
   payload = await getPayload({ config: await config })
@@ -102,6 +110,10 @@ test('M3-T12 · translator compares a draft with the exact source used for RU', 
   await expect(ru.getByText('Machine translation', { exact: true })).toBeVisible()
   await expect(table).not.toContainText(intermediate)
   await expect(page.getByText('Out of date', { exact: true })).toBeVisible()
+  const flight = await readFlight(page)
+  expect(flight.status()).toBe(200)
+  expect(flight.headers()['content-type']).toContain('text/x-component')
+  expect(await flight.text()).toContain(current)
 })
 
 test('M3-T12 · viewer gets no comparison link or draft in HTML or RSC', async ({ page }) => {
@@ -119,10 +131,7 @@ test('M3-T12 · viewer gets no comparison link or draft in HTML or RSC', async (
   await expect(page.getByRole('table', { name: 'Translation comparison' })).toHaveCount(0)
   expect((await page.content()).includes(marker)).toBe(false)
 
-  const flight = await page.request.get(url(), {
-    headers: { Origin: BASE, RSC: '1', Accept: 'text/x-component' },
-    maxRedirects: 0,
-  })
+  const flight = await readFlight(page)
   expect([200, 404]).toContain(flight.status())
   if (flight.ok()) expect(flight.headers()['content-type']).toContain('text/x-component')
   expect((await flight.text()).includes(marker)).toBe(false)
