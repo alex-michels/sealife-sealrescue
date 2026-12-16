@@ -37,12 +37,7 @@ export async function generateMetadata({ params }: { params: SlugParams }): Prom
   return {
     title: sp.name,
     description: sp.excerpt || undefined,
-    alternates: buildAlternates(
-      `/${SLUG}/${slug}`,
-      locale,
-      sites[site],
-      await speciesLocales(slug),
-    ),
+    alternates: buildAlternates(`/${SLUG}/${slug}`, locale, sites[site], await speciesLocales(slug)),
   }
 }
 

@@ -125,9 +125,13 @@ test.describe('LanguageSwitcher', () => {
 
   test('свитчер есть и в футере (меню открывается вверх)', async ({ page }) => {
     await page.goto(`${BASE}/ru`)
-    const footerButton = page.getByRole('contentinfo').locator('button[aria-haspopup="menu"]')
+    const footerButton = page
+      .getByRole('contentinfo')
+      .locator('button[aria-haspopup="menu"]')
     await expect(footerButton).toBeVisible()
     await footerButton.click()
-    await expect(page.getByRole('contentinfo').locator('nav[id][aria-label]')).toBeVisible()
+    await expect(
+      page.getByRole('contentinfo').locator('nav[id][aria-label]'),
+    ).toBeVisible()
   })
 })

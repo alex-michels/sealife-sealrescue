@@ -41,12 +41,7 @@ export async function generateMetadata({ params }: { params: SlugParams }): Prom
   return {
     title: quiz.title,
     description: quiz.description || undefined,
-    alternates: buildAlternates(
-      `/${SLUG}/${slug}`,
-      locale as Locale,
-      sites[site],
-      await quizLocales(slug),
-    ),
+    alternates: buildAlternates(`/${SLUG}/${slug}`, locale as Locale, sites[site], await quizLocales(slug)),
   }
 }
 
@@ -132,10 +127,7 @@ function Questions({ locale, questions }: { locale: Locale; questions: QuizQuest
                         любое место строки, а не пять букв. Плюс `min-h-6` держит высоту цели
                         ≥24px (WCAG 2.2 §2.5.8).
                       */}
-                      <label
-                        htmlFor={id}
-                        className="flex min-h-6 flex-1 cursor-pointer items-center"
-                      >
+                      <label htmlFor={id} className="flex min-h-6 flex-1 cursor-pointer items-center">
                         {o.text}
                       </label>
                     </div>
@@ -196,7 +188,10 @@ function Result({
                   return (
                     <li
                       key={oi}
-                      className={cx('flex items-start gap-2', correct ? 'text-text' : 'text-muted')}
+                      className={cx(
+                        'flex items-start gap-2',
+                        correct ? 'text-text' : 'text-muted',
+                      )}
                     >
                       {/*
                         Цвет не единственный носитель смысла (WCAG 2.2 AA): у каждой строки есть
