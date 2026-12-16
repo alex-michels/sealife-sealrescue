@@ -15,6 +15,7 @@
 | Док | О чём |
 | --- | --- |
 | [architecture.md](architecture.md) | Общая картина: два сайта на одном Payload-в-Next, жизненный цикл запроса, провенанс, инварианты |
+| [share-cards.md](share-cards.md) | Карточки публикаций, квизов и игр в соцсетях, локальные шрифты и кеш PNG |
 | [data-model.md](data-model.md) | Все коллекции Payload: назначение, ключевые поля, связи, матрица доступа (RBAC) |
 | [api.md](api.md) | Endpoints (лидерборд), авто-REST/GraphQL Payload, какие маршруты публичны, route guards |
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |

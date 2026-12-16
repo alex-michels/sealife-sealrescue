@@ -11,6 +11,7 @@ import { translatedWhere, localesWithContent } from '@/i18n/translated'
 import { isPreview } from '@/preview/state'
 import { contentSite } from '@/content/contentTypes'
 import { socialMetadata } from '@/site/social'
+import { publicCard } from '@/site/shareCardPath'
 import { articleJsonLd } from '@/site/jsonLd'
 import { JsonLd } from '@/app/(frontend)/_components/JsonLd'
 import { ContentDetail } from '@/app/(frontend)/_components/content/ContentDetail'
@@ -79,7 +80,15 @@ export async function generateMetadata({
     description,
     // CR-10: у материала своя карточка в соцсетях. `article` — потому что это и есть статья;
     // соцсети показывают её иначе, чем обычную страницу.
-    ...socialMetadata({ site, locale, title, description, path: `/${slug}`, type: 'article' }),
+    ...socialMetadata({
+      site,
+      locale,
+      title,
+      description,
+      path: `/${slug}`,
+      type: 'article',
+      card: publicCard(locale, 'content', doc),
+    }),
     // hreflang перечисляет только те локали, где документ реально есть (CR-01): рекламировать
     // альтернативу, которая отдаёт 404, хуже, чем не рекламировать ничего.
     alternates: buildAlternates(`/${slug}`, locale, sites[site], await availableLocales(slug)),
@@ -113,6 +122,7 @@ export default async function ContentPage({
           publishedAt: doc.publishedAt,
           updatedAt: doc.updatedAt,
           isNews: doc.type === 'news',
+          image: publicCard(locale, 'content', doc)?.url,
         })}
       />
       <ContentDetail doc={doc} locale={locale} />
