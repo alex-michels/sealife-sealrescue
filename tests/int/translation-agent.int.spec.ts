@@ -39,7 +39,7 @@ beforeAll(async () => {
     await payload.create({
       collection: 'glossary',
       locale: 'en',
-      data: { category: 'term', source: 'Тюлень', translation: 'seal' },
+      data: { category: 'term', source: 'Обыкновенный тюлень', translation: 'Harbour seal' },
     })
   ).id
 }, 120000)
@@ -95,7 +95,10 @@ async function fixture() {
   })
   runs.push(runId)
   const input = await prepareTranslation(await local(agent), id)
-  expect(input?.segments[0].hints[0].options[0].russian).toBe('Тюлень')
+  const term = input?.segments[0].hints.find(
+    (hint) => hint.english.toLowerCase() === 'harbour seal',
+  )
+  expect(term?.options.map((option) => option.russian)).toContain('Обыкновенный тюлень')
   const candidate = {
     revision: input!.revision,
     snapshots: [{ sourceId, url, text: quote, checkedAt: new Date().toISOString() }],
