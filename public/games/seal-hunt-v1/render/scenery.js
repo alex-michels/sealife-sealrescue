@@ -60,7 +60,7 @@ export function isBackdropActive(world) { return !!activeBackdrop(world); }
 // the overflow so the top edge always stays covered.
 const PORTRAIT_BOTTOM_CUT = 0.11; // ~11% of viewport height (≈ 90–130px); tune to taste
 let bdCache = null, bdCacheKey = ''; // offscreen canvas: the cover-fit backdrop, pre-composited once
-export function drawBackdropFullscreen(ctx, view, world, dpr = 1) {
+export function drawBackdropFullscreen(ctx, view, world, dpr = 1, bakeTint = false) {
   const b = activeBackdrop(world);
   if (!b) return false;
   const W = view.dispW, H = view.dispH;
@@ -73,7 +73,7 @@ export function drawBackdropFullscreen(ctx, view, world, dpr = 1) {
   // Cache the cover-fit result in an offscreen canvas at BACKING-STORE resolution — pixel-identical
   // to drawing the source each frame (same scale, no quality loss) — and blit it 1:1, so we don't
   // re-scale the source image every frame. Rebuilt only when the viewport / image / DPR changes.
-  const key = `${W}|${H}|${dpr}|${b.img.currentSrc || b.img.src}`;
+  const key = `${W}|${H}|${dpr}|${bakeTint}|${b.img.currentSrc || b.img.src}`;
   if (bdCacheKey !== key) {
     bdCache = bdCache || document.createElement('canvas');
     bdCache.width = Math.max(1, Math.round(W * dpr));
@@ -81,6 +81,13 @@ export function drawBackdropFullscreen(ctx, view, world, dpr = 1) {
     const octx = bdCache.getContext('2d');
     octx.clearRect(0, 0, bdCache.width, bdCache.height);
     octx.drawImage(b.img, dx * dpr, dy * dpr, dw * dpr, dh * dpr);
+    // Without an animated border there is nothing between the backdrop and the tint.
+    if (bakeTint) {
+      octx.save();
+      octx.scale(dpr, dpr);
+      drawWaterGradient(octx, view);
+      octx.restore();
+    }
     bdCacheKey = key;
   }
   ctx.save();
@@ -144,6 +151,29 @@ function kelpStroke(ctx, col, x0, y0, x1, y1, t, reduced) {
   return g;
 }
 
+// Only the x offset animates. Rasterize each soft beam once at half logical
+// resolution, with three blur radii of padding so the glow isn't clipped.
+function makeRay(w, height) {
+  const blur = 12, margin = 3 * blur, drift = height * 0.18;
+  const left = w * 0.5 + margin;
+  const layer = document.createElement('canvas');
+  layer.width = Math.ceil((left + drift + w * 1.3 + margin) / 2);
+  layer.height = Math.ceil((height + margin * 2) / 2);
+  const c = layer.getContext('2d');
+  c.scale(0.5, 0.5);
+  c.translate(left, margin);
+  if (typeof c.filter === 'string') c.filter = 'blur(' + blur / 2 + 'px)';
+  c.fillStyle = PALETTE.rays;
+  c.beginPath();
+  c.moveTo(-w * 0.5, 0);
+  c.lineTo(w * 0.5, 0);
+  c.lineTo(w * 1.3 + drift, height);
+  c.lineTo(w * 0.2 + drift, height);
+  c.closePath();
+  c.fill();
+  return { layer, left, margin };
+}
+
 export function initScenery(world, ctx) {
   seaGrad = makeSeaGradient(ctx, world);
 
@@ -161,7 +191,7 @@ export function initScenery(world, ctx) {
   const rayCount = Math.max(2, Math.round(world.w / 360));
   rays = Array.from({ length: rayCount }, (_, i) => ({
     x: (i + 0.5) * world.w / rayCount + (Math.random() - 0.5) * world.w * 0.1,
-    w: world.w * (0.05 + Math.random() * 0.06),
+    ...makeRay(world.w * (0.05 + Math.random() * 0.06), world.h),
     phase: Math.random() * Math.PI * 2,
   }));
 
@@ -216,23 +246,11 @@ export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra
     ctx.fillRect(0, 0, world.w, world.h);
   }
 
-  // Light shafts (additive, subtle). A soft blur diffuses the hard polygon edges so they read as
-  // hazy god-rays rather than crisp beams — kept dim (PALETTE.rays) so they don't fight the art.
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  if (typeof ctx.filter === 'string') ctx.filter = `blur(${Math.round(Math.min(world.w, world.h) * 0.022)}px)`;
   for (const ray of rays) {
     const sway = reducedMotion ? 0 : Math.sin(t * 0.3 + ray.phase) * world.w * 0.02;
-    const tx = ray.x + sway;
-    const drift = world.h * 0.18;
-    ctx.fillStyle = PALETTE.rays;
-    ctx.beginPath();
-    ctx.moveTo(tx - ray.w * 0.5, 0);
-    ctx.lineTo(tx + ray.w * 0.5, 0);
-    ctx.lineTo(tx + ray.w * 1.3 + drift, world.h);
-    ctx.lineTo(tx + ray.w * 0.2 + drift, world.h);
-    ctx.closePath();
-    ctx.fill();
+    ctx.drawImage(ray.layer, ray.x + sway - ray.left, -ray.margin, ray.layer.width * 2, ray.layer.height * 2);
   }
   ctx.restore();
 

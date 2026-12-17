@@ -274,8 +274,11 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `game-offline.e2e.spec.ts` (QA-33) проверяет манифест и значок на сервере приложения.
     Для смены версии service worker тест поднимает свой HTTP-сервер на свободном порту
     `127.0.0.1`. Файлы игры берутся из репозитория. Доступ к внешней сети не нужен.
-  - `game-leaderboard-scroll.e2e.spec.ts` + `helpers/mock-leaderboard.ts` — регрессионный тест
-    авто-скролла к строке игрока (в CI с QA-09; расширение обвязки — Roadmap **QA-32**).
+  - `game-leaderboard-scroll.e2e.spec.ts` (QA-07, QA-32) проходит полный раунд с подменой
+    API таблицы результатов. Проверяет управление, паузу, поворот и полноэкранный режим.
+  - `game-performance.e2e.spec.ts` (QA-34) измеряет частоту кадров и вес статики Seal Hunt.
+    Для локального замера запустите `npm run test:e2e -- game-performance --workers=1`
+    без параллельной нагрузки. В отчёт Playwright прикрепляются измерения JSON.
   - `consent.e2e.spec.ts` — TDDDG-контракт аналитики (QA-23): opt-in гейт Plausible, равнозначные
     кнопки, consent-cookie (не localStorage), отзыв через Cookie-Settings. Бежит только при
     заданном `NEXT_PUBLIC_PLAUSIBLE_SRC` (CI ставит фиктивный `.test`-URL; локально — по желанию
