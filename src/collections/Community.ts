@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { guardSubmission, recordSubmission, recordSubmissionDeletion } from '../hooks/moderation'
+import { moderateSubmission } from '../endpoints/moderation'
 import { isEditor, isEditorField } from '../access/roles'
 import { canCreateSubmission, submitReport } from '../endpoints/report'
 import { incrementReaction } from '../endpoints/reactions'
@@ -20,7 +22,13 @@ export const UserSubmissions: CollectionConfig = {
     update: isEditor,
     delete: isEditor,
   },
-  endpoints: [submitReport],
+  endpoints: [submitReport, moderateSubmission],
+  forceSelect: { status: true },
+  hooks: {
+    beforeChange: [guardSubmission],
+    afterChange: [recordSubmission],
+    beforeDelete: [recordSubmissionDeletion],
+  },
   fields: [
     { name: 'summary', type: 'text' },
     {

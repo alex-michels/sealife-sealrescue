@@ -105,10 +105,16 @@ test.describe('Report form', () => {
         contactHandle: null,
       })
     } finally {
-      await payload.delete({
+      const removed = await payload.delete({
         collection: 'user-submissions',
         where: { content: { equals: message } },
       })
+      if (removed.docs.length) {
+        await payload.delete({
+          collection: 'moderation-events',
+          where: { submissionId: { in: removed.docs.map(({ id }) => id) } },
+        })
+      }
     }
   })
 

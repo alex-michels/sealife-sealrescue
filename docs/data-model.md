@@ -187,7 +187,15 @@ UGC всегда на премодерации. Минимум данных: **e
 create и самоодобриться; закрыто в QA-25, контракт — `tests/int/user-submissions.int.spec.ts`).
 Прямые операции CRUD доступны только editor/admin. [Публичный обработчик](reporting.md)
 `POST /api/user-submissions/submit` проверяет данные и лимиты, в production требует
-Turnstile и отправляет заявку на премодерацию со статусом `pending`.
+Turnstile и отправляет заявку на премодерацию со статусом `pending`. При изменении
+содержимого прошлое решение сбрасывается, включая правки через штатный CRUD.
+
+### `moderation-events` — журнал модерации
+
+События `submitted`, `edited`, `approved`, `rejected`, `reopened` и `deleted` привязаны к
+номеру обращения. В журнале только `submissionId`, `actorId` сотрудника при наличии, `action`,
+`previousStatus`, `nextStatus` и системные поля записи. Обращение и сотрудник не подгружаются.
+[Доступ и миграция](reporting.md) описаны в инструкции по модерации.
 
 ### `reactions` — анонимные реакции
 Для пары `key` (`content:id`) и `emoji` хранится единственный обязательный целый
@@ -286,6 +294,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `media` | public | editor | editor | editor |
 | `glossary` | public | staff | staff | editor |
 | `sources` | logged-in | +agent | translator/+agent | editor |
+| `moderation-events` | editor | только внутренний хук | — | — |
 | `user-submissions` | editor | editor³ | editor | editor |
 | `game-scores` | public | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
