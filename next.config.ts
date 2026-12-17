@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
   // `public/` и `.next/static` Next в standalone НЕ копирует — это делает деплой-пайплайн.
   output: 'standalone',
   outputFileTracingRoot: path.resolve(dirname),
+  // QA-38. The public game iframe is served by the same origin as its parent.
+  async headers() {
+    const headers = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+    ]
+    return [
+      { source: '/:locale(ru|en|de)/:path*', headers },
+      { source: '/games/:path*', headers },
+      { source: '/api/leaderboard', headers },
+    ]
+  },
   images: {
     localPatterns: [
       {

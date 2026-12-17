@@ -57,9 +57,15 @@ test.describe('Seal The Hunter — standalone-заглушка', () => {
 
   test('во фрейме флаг игнорируется — заглушки нет даже при off', async ({ page }) => {
     await mockConfig(page, false) // перехват действует и на запросы из фрейма
-    await page.setContent(
-      `<iframe id="game" style="width:900px;height:640px;border:0" src="${HUNT}"></iframe>`,
+    // The deployed wrapper and game share an origin (QA-38, X-Frame-Options).
+    const wrapper = 'http://localhost:3000/qa-game-frame'
+    await page.route(wrapper, (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<iframe id="game" style="width:900px;height:640px;border:0" src="${HUNT}"></iframe>`,
+      }),
     )
+    await page.goto(wrapper)
     const frame = page.frameLocator('#game')
     await expect(frame.locator('#overlay')).toBeVisible()
     await expect(frame.locator('#comingSoon')).toBeHidden()

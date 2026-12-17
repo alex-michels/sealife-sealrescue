@@ -59,6 +59,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Test post-deploy checks offline
+        run: node --test tests/smoke/deploy.test.mjs
+
       - name: Lint
         run: npm run lint
 
