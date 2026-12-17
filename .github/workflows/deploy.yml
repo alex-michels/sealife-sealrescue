@@ -7,7 +7,7 @@ name: Deploy (main → VPS)
 # см. shutdown-alpha.yml) — АВТО-деплой по push в main ВЫКЛЮЧЕН на время локальной разработки.
 # Workflow остаётся для будущего QA/prod (ручной запуск). Проект живёт только на sealife.info
 # и sealrescue.info (плюс их поддомены), поэтому цель финального health-check задаётся входом
-# `health_url` — указывайте URL того окружения, куда деплоите. Auto-push вернуть =
+# `health_url` и при наличии второго домена `other_health_url`. Auto-push вернуть =
 # раскомментировать блок `push:` ниже.
 #
 # Why build in CI: the box is 8 GB and `next build` runs with --max-old-space-size=8000; building
@@ -27,10 +27,18 @@ on:
   workflow_dispatch:
     inputs:
       health_url:
-        description: Базовый URL окружения для финального health-check (sealife.info / sealrescue.info или их поддомен)
+        description: HTTPS-адрес первого сайта без пути (sealife.info / sealrescue.info или их поддомен)
         type: string
         required: false
         default: https://sealife.info
+      other_health_url:
+        description: HTTPS-адрес второго сайта. Пустое поле проверит второй сайт через ?site= на первом хосте
+        type: string
+        required: false
+      health_bootstrap:
+        description: Только для первого запуска до baseline. Разрешить 404 страниц игры с предупреждением
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-main
@@ -47,6 +55,12 @@ jobs:
           node-version-file: .nvmrc
           check-latest: true
           cache: npm
+
+      - name: Validate smoke targets before any database or server changes
+        env:
+          HEALTH_URL: ${{ inputs.health_url || 'https://sealife.info' }}
+          OTHER_HEALTH_URL: ${{ inputs.other_health_url }}
+        run: node scripts/deploy-smoke.mjs --validate
 
       - run: npm ci
 
@@ -155,17 +169,23 @@ jobs:
              sudo systemctl restart sealife; \
              ls -1dt /opt/sealife/releases/*/ | tail -n +6 | xargs -r rm -rf"
 
-      - name: Health check (game + leaderboard reachable)
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+
+      - name: Check both sites and the game after restart
         env:
-          # Fallback дублирует default инпута — нужен, если вернут триггер `push:` (там inputs пуст).
           HEALTH_URL: ${{ inputs.health_url || 'https://sealife.info' }}
-        run: |
-          set -e
-          BASE="${HEALTH_URL%/}"
-          for i in $(seq 1 10); do
-            if curl -fsS "$BASE/api/leaderboard?game=seal-the-hunter" >/dev/null; then
-              echo "healthy"; exit 0
-            fi
-            echo "waiting for app… ($i)"; sleep 3
-          done
-          echo "health check failed: $BASE"; exit 1
+          OTHER_HEALTH_URL: ${{ inputs.other_health_url }}
+          HEALTH_BOOTSTRAP: ${{ inputs.health_bootstrap }}
+        run: node scripts/deploy-smoke.mjs

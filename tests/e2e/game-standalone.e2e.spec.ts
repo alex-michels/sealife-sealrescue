@@ -109,9 +109,15 @@ test.describe('Seal The Hunter — standalone (opened directly, not framed)', ()
 test.describe('Seal The Hunter — embedded (inside an iframe, like sealife.*)', () => {
   test('hides the language switcher; language comes from ?lang=', async ({ page }) => {
     // Frame the game exactly like the site wrapper does (src/app/.../games/[slug]/page.tsx).
-    await page.setContent(
-      `<iframe id="game" style="width:900px;height:640px;border:0" src="${GAME}&lang=en"></iframe>`,
+    // The deployed wrapper and game share an origin (QA-38, X-Frame-Options).
+    const wrapper = 'http://localhost:3000/qa-game-frame'
+    await page.route(wrapper, (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<iframe id="game" style="width:900px;height:640px;border:0" src="${GAME}&lang=en"></iframe>`,
+      }),
     )
+    await page.goto(wrapper)
     const frame = page.frameLocator('#game')
 
     // Wait for the game to initialise, then assert it knows it is NOT standalone.
