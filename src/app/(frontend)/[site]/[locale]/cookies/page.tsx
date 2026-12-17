@@ -39,7 +39,7 @@ export default async function CookiesPage({
         <p>{t(ui, 'cookiesPlausible')}</p>
         <p>{t(ui, 'cookiesWithdraw')}</p>
       </div>
-      <CookieControls lang={ui} />
+      <CookieControls lang={ui} site={site} />
     </div>
   )
 }

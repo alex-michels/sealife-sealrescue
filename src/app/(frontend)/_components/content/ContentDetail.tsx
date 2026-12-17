@@ -4,10 +4,11 @@ import type { Content } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/i18n/date'
 import { topicLabel } from '@/content/topics'
-import { typeLabel } from '@/content/contentTypes'
+import { contentTypes, typeLabel } from '@/content/contentTypes'
 import { Cover } from './Cover'
 import { AiBadge } from './AiBadge'
 import { CrossLink } from './CrossLink'
+import { ReactionBar } from './ReactionBar'
 
 /** Темы как ссылки на отфильтрованный каталог соответствующего типа. */
 function TopicChips({ doc, locale, basePath }: { doc: Content; locale: Locale; basePath: string }) {
@@ -38,11 +39,23 @@ function crossLinkPath(doc: Content): string {
  * Шаблоны рендера Content по type (M1-T01), RU/EN. Канонический URL — /[locale]/[slug];
  * сюда приходит уже найденный опубликованный документ в активной локали (depth>=1).
  */
-export function ContentDetail({ doc, locale }: { doc: Content; locale: Locale }) {
+export function ContentDetail({
+  doc,
+  locale,
+  preview,
+}: {
+  doc: Content
+  locale: Locale
+  preview: boolean
+}) {
   // CR-05: читателю показываем дату ВЫХОДА. Фолбэк на updatedAt — только для материалов,
   // опубликованных до появления поля (иначе у них не было бы даты вовсе).
   const date = formatDate(doc.publishedAt ?? doc.updatedAt, locale)
   const label = typeLabel(doc.type, locale)
+  const reactions =
+    !preview && doc._status === 'published' && contentTypes[doc.type].inFeed ? (
+      <ReactionBar contentId={doc.id} locale={locale} />
+    ) : null
 
   // Мем — картинка + подпись, минимум хрома.
   if (doc.type === 'meme') {
@@ -59,6 +72,7 @@ export function ContentDetail({ doc, locale }: { doc: Content; locale: Locale })
         />
         <h1 className="mt-6 text-3xl">{doc.title}</h1>
         <AiBadge locale={locale} provenance={doc.provenance} aiGenerated={doc.aiGenerated} />
+        {reactions}
         <TopicChips doc={doc} locale={locale} basePath={`/${locale}/memes`} />
       </article>
     )
@@ -98,6 +112,7 @@ export function ContentDetail({ doc, locale }: { doc: Content; locale: Locale })
           <RichText data={doc.body} />
         </div>
       )}
+      {reactions}
       <TopicChips doc={doc} locale={locale} basePath={basePath} />
       <CrossLink locale={locale} variant="curious" path={crossLinkPath(doc)} />
     </article>

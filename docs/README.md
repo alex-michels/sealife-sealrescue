@@ -2,6 +2,7 @@
 
 - [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
 - [Форма обращений и Turnstile](reporting.md)
+- [Реакции, хранение выбора и миграция](reactions.md)
 - [План статей](editorial/README.md) и [редакторская очередь](editorial/review.md)
 - [Обход ссылок обоих сайтов](link-checker.md)
 
