@@ -276,6 +276,31 @@ function ProposalCard({
   return (
     <article style={{ marginBlock: '2rem' }} aria-label={doc.summary}>
       <h2>{doc.summary}</h2>
+      {news && evidence.kind === 'content-admin-v1' && (
+        <fieldset>
+          <legend>{language === 'ru' ? 'Тексты для соцсетей' : 'Social copy'}</legend>
+          <p>
+            {language === 'ru'
+              ? 'Сначала опубликуйте новость вручную и проверьте ссылку. Отправка в соцсети выполняется отдельно.'
+              : 'Publish the article manually and verify the link before sharing. Posting is a separate step.'}
+          </p>
+          {(['vk', 'telegram'] as const).map((key) => {
+            const value = record(record(doc.diff)[key]).to
+            return typeof value === 'string' ? (
+              <label key={key} style={{ display: 'block' }}>
+                {key === 'vk' ? 'VK' : 'Telegram'}
+                <textarea
+                  style={{ width: '100%' }}
+                  readOnly
+                  rows={6}
+                  value={value}
+                  aria-label={key === 'vk' ? 'VK' : 'Telegram'}
+                />
+              </label>
+            ) : null
+          })}
+        </fieldset>
+      )}
       {news && (
         <p>
           {doc.status === 'pending' && t.news}

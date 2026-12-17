@@ -22,6 +22,8 @@ import { SectionContent } from './globals/SectionContent'
 import { isEditor } from './access/roles'
 import { mediaDirWarning, mediaStaticDir } from './media/storage'
 import { leaderboardSubmit, leaderboardRead, leaderboardStart } from './endpoints/leaderboard'
+import { withContentAdminAudit } from './hooks/contentAdminRun'
+import { contentAdminEndpoint } from './endpoints/contentAdmin'
 import { gameConfigRead } from './endpoints/gameConfig'
 import { locales, defaultLocale, localeLabels } from './i18n/config'
 import { ModerationEvents } from './collections/ModerationEvents'
@@ -129,14 +131,20 @@ export default buildConfig({
     Sources,
     Glossary,
     AgentProposals,
-    AgentRuns,
+    withContentAdminAudit(AgentRuns),
     UserSubmissions,
     ModerationEvents,
     Reactions,
     Media,
   ],
   globals: [SectionContent, RescueGuidance],
-  endpoints: [leaderboardStart, leaderboardSubmit, leaderboardRead, gameConfigRead],
+  endpoints: [
+    leaderboardStart,
+    leaderboardSubmit,
+    leaderboardRead,
+    gameConfigRead,
+    contentAdminEndpoint,
+  ],
   localization: {
     // Контент-локали берутся из единого источника (src/i18n/config.ts): ru/en.
     locales: locales.map((code) => ({ code, label: localeLabels[code] })),

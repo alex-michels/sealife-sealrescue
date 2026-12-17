@@ -90,7 +90,7 @@ const animalEvent = new RegExp(
 const centreEvent =
   /^(?:opened|reopened|closed) (?:a|an|its|the) (?:new )?(?:(?:seal|rescue|rehabilitation|visitor) ){0,2}(?:centre|center|hospital|unit|facility)$/
 
-function checkLead(quote: string, eventDate: string, name: string) {
+export function checkLead(quote: string, eventDate: string, name: string) {
   if (!/^[\p{L}\p{M} &'’().-]+$/u.test(name) || !name.trim()) reject()
   if (!quote.endsWith('.') || quote.split(/\s+/).length > 25) reject()
   const date = new Date(eventDate)
@@ -105,7 +105,7 @@ function checkLead(quote: string, eventDate: string, name: string) {
     else if (quote.startsWith(name + ' ') && quote.endsWith(suffix))
       action = quote.slice(name.length + 1, -suffix.length)
     else continue
-    if (animalEvent.test(action) || centreEvent.test(action)) return
+    if (animalEvent.test(action) || centreEvent.test(action)) return action
   }
   reject()
 }
