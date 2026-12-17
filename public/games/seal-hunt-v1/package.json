@@ -8,6 +8,6 @@
   "devDependencies": {
     "cpy-cli": "7.0.0",
     "rimraf": "6.1.5",
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   }
 }

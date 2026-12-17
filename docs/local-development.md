@@ -7,9 +7,11 @@
   задают [требования Payload](https://payloadcms.com/docs/getting-started/installation).
   Если 24-я ветка уже установлена, проверьте `node -v` и обновите её через менеджер версий.
 - **npm** и `package-lock.json` общие для разработки и CI. Установка из чистого checkout — `npm ci`.
-  Основные версии — Payload 3.96.0, Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.5.
+  Основные версии — Payload 3.97.0, Next.js 16.5.2, React 19.3.1, Tailwind CSS 4.3.5.
   GraphQL остаётся на 16 по требованиям Payload, TypeScript на 6 по требованиям
   `eslint-config-next`, ESLint на 9 для совместимости с `eslint-plugin-react`.
+- Скрипт очистки устаревшей локали и тест восстановления схемы напрямую используют `pg`.
+  Драйвер и типы закреплены на 8.20.0, как в адаптере Payload.
 - **Postgres с PostGIS** (поле `rescue-centers.location` использует `geometry`).
   Локально доступен Docker Compose, для облачной БД выбирайте регион EU/EEA.
 
