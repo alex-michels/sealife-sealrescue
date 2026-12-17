@@ -153,6 +153,7 @@ jobs:
 
       - name: E2E tests
         env:
+          DATABASE_URI_TEST: ${{ env.DATABASE_URI }}
           PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
         run: npm run test:e2e
 

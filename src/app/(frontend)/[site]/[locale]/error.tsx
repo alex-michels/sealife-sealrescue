@@ -14,10 +14,10 @@ import { ErrorBlock } from '@/app/(frontend)/_components/ui/ErrorBlock'
  */
 export default function LocaleError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   useEffect(() => {
     // Без PII в логах (CLAUDE.md): только сообщение/digest.
@@ -38,7 +38,7 @@ export default function LocaleError({
         site={site}
         locale={locale}
         action={
-          <button type="button" onClick={reset} className={buttonClasses('primary', 'md')}>
+          <button type="button" onClick={() => retry()} className={buttonClasses('primary', 'md')}>
             {t(locale, 'retry')}
           </button>
         }
