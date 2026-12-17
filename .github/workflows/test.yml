@@ -154,6 +154,13 @@ jobs:
       - name: Assemble the deployable standalone server
         run: bash scripts/assemble-standalone.sh "$RUNNER_TEMP/sealife-app"
 
+      # QA-27 requires the empty database, before any e2e fixtures.
+      - name: Compare both sites against the Linux visual baselines
+        env:
+          DATABASE_URI_TEST: ${{ env.DATABASE_URI }}
+          PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
+        run: npm run test:visual
+
       - name: E2E tests
         env:
           DATABASE_URI_TEST: ${{ env.DATABASE_URI }}
