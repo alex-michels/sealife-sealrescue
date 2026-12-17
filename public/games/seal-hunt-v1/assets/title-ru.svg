@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="540" height="240" viewBox="0 0 540 240" xml:lang="ru" role="img" aria-labelledby="name">
+  <title id="name">Тюль-Охотник</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f8ffff"/>
+      <stop offset=".98" stop-color="#b3edff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffeb74"/>
+      <stop offset=".38" stop-color="#ffdb42"/>
+      <stop offset=".69" stop-color="#ffcf32"/>
+      <stop offset="1" stop-color="#ffad16"/>
+    </linearGradient>
+    <g id="top">
+    <path d="M0 0H88V24H60V91H28V24H0Z"/>
+    <path transform="translate(95)" d="M0 0H31V33H43V24Q43 0 71 0H101Q129 0 129 24V67Q129 91 101 91H71Q43 91 43 67V58H31V91H0ZM74 30V61Q74 68 81 68H91Q98 68 98 61V30Q98 23 91 23H81Q74 23 74 30Z"/>
+    <path transform="translate(230)" d="M0 67H3Q12 67 13 54L18 0H92V91H61V24H45L42 61Q39 91 12 91H0Z"/>
+    <path transform="translate(330)" d="M0 0H32V28H60Q86 28 86 52V67Q86 91 60 91H0ZM32 50V69H47Q55 69 55 62V57Q55 50 47 50Z"/>
+    <path d="M431 36H483L476 60H424Z"/>
+    </g>
+    <g id="base" transform="translate(0 99)">
+    <path id="o" d="M0 24Q0 0 22 0H47Q69 0 69 24V72Q69 96 47 96H22Q0 96 0 72ZM25 30V66Q25 73 31 73H38Q44 73 44 66V30Q44 23 38 23H31Q25 23 25 30Z"/>
+    <path transform="translate(71)" d="M0 0H28L36 26H38L46 0H74L55 46L75 96H46L38 68H36L28 96H-1L19 46Z"/>
+    <use xlink:href="#o" x="147"/>
+    <path transform="translate(220)" d="M0 0H67V24H46V96H21V24H0Z"/>
+    <path transform="translate(292)" d="M0 0H25V35H43V0H68V96H43V60H25V96H0Z"/>
+    <path transform="translate(366)" d="M0 0H24V48L45 0H71V96H47V48L26 96H0Z"/>
+    <path transform="translate(443)" d="M0 0H25V35H30L44 0H72L51 46L74 96H45L30 59H25V96H0Z"/>
+    </g>
+    <g id="jets">
+    <path d="M389 3H454L446 16H376ZM459 3H471L463 16H451ZM476 3H488L480 16H468ZM429 78H466L460 88H418ZM471 78H483L477 88H465ZM21 34H-8L-19 45H15ZM19 52H-2L-10 61H13Z"/>
+    </g>
+    <g id="logo">
+      <use xlink:href="#top"/>
+      <use xlink:href="#base"/>
+      <use xlink:href="#jets"/>
+    </g>
+    <clipPath id="glint">
+      <path d="M-20 56Q130 16 257 44T530 38V-8H-20ZM-20 158Q130 115 257 143T530 137V98H-20Z"/>
+    </clipPath>
+  </defs>
+  <g transform="matrix(.968 -.044 -.22 .98 52 31)" fill-rule="evenodd" stroke-linejoin="round">
+    <g fill="#051734" stroke="#051734">
+      <use xlink:href="#logo" y="6" stroke-width="16"/>
+      <use xlink:href="#logo" stroke-width="14"/>
+    </g>
+    <use xlink:href="#logo" y="5.5" fill="#1097b3" stroke="#1097b3" stroke-width="1.5"/>
+    <use xlink:href="#logo" y="1.2" stroke="#061d42" stroke-width="3.5"/>
+    <use xlink:href="#top" fill="url(#ice)" stroke="#fff" stroke-width="1.5"/>
+    <use xlink:href="#base" fill="url(#sun)" stroke="#ffed85" stroke-width="1.5"/>
+    <use xlink:href="#jets" fill="#25f2e7"/>
+    <use xlink:href="#logo" fill="#fff" opacity=".16" clip-path="url(#glint)"/>
+  </g>
+</svg>

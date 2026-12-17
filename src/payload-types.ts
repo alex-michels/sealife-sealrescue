@@ -79,6 +79,7 @@ export interface Config {
     'agent-proposals': AgentProposal;
     'agent-runs': AgentRun;
     'user-submissions': UserSubmission;
+    'moderation-events': ModerationEvent;
     reactions: Reaction;
     media: Media;
     'payload-kv': PayloadKv;
@@ -100,6 +101,7 @@ export interface Config {
     'agent-proposals': AgentProposalsSelect<false> | AgentProposalsSelect<true>;
     'agent-runs': AgentRunsSelect<false> | AgentRunsSelect<true>;
     'user-submissions': UserSubmissionsSelect<false> | UserSubmissionsSelect<true>;
+    'moderation-events': ModerationEventsSelect<false> | ModerationEventsSelect<true>;
     reactions: ReactionsSelect<false> | ReactionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -618,6 +620,11 @@ export interface Quiz {
   questions?:
     | {
         question: string;
+        /**
+         * У мифа два варианта, у силуэта от двух до шести. Добавьте текстовую подсказку к силуэту, один верный ответ, объяснение и ссылку на источник.
+         */
+        card?: ('standard' | 'myth' | 'elephant' | 'bearded' | 'hooded' | 'ribbon') | null;
+        sourceUrl?: string | null;
         options?:
           | {
               text: string;
@@ -957,6 +964,20 @@ export interface UserSubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moderation-events".
+ */
+export interface ModerationEvent {
+  id: number;
+  submissionId: number;
+  actorId?: number | null;
+  action: 'submitted' | 'approved' | 'rejected' | 'reopened' | 'edited' | 'deleted';
+  previousStatus?: ('pending' | 'approved' | 'rejected') | null;
+  nextStatus?: ('pending' | 'approved' | 'rejected') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reactions".
  */
 export interface Reaction {
@@ -966,7 +987,7 @@ export interface Reaction {
    */
   key: string;
   emoji: string;
-  count?: number | null;
+  count: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1284,6 +1305,8 @@ export interface QuizzesSelect<T extends boolean = true> {
     | T
     | {
         question?: T;
+        card?: T;
+        sourceUrl?: T;
         options?:
           | T
           | {
@@ -1444,6 +1467,19 @@ export interface UserSubmissionsSelect<T extends boolean = true> {
   relatedId?: T;
   contactHandle?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moderation-events_select".
+ */
+export interface ModerationEventsSelect<T extends boolean = true> {
+  submissionId?: T;
+  actorId?: T;
+  action?: T;
+  previousStatus?: T;
+  nextStatus?: T;
   updatedAt?: T;
   createdAt?: T;
 }

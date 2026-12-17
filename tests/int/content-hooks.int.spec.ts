@@ -36,9 +36,7 @@ type LocaleStatus = Array<{
 const lex = (text: string) => ({
   root: {
     type: 'root',
-    children: [
-      { type: 'paragraph', version: 1, children: [{ type: 'text', text, version: 1 }] },
-    ],
+    children: [{ type: 'paragraph', version: 1, children: [{ type: 'text', text, version: 1 }] }],
     direction: null,
     format: '' as const,
     indent: 0,
@@ -153,6 +151,25 @@ describe('trackTranslationStatus (live Payload)', () => {
     expect(row.sourceHash).toBe(before.sourceHash)
     expect(row.translatedAt).toBe(before.translatedAt)
     expect(summary).toBe('stale')
+  })
+
+  it('сохранение прежнего RU и SEO не подтверждает устаревший перевод', async () => {
+    const { row } = await readStatus()
+    await payload.update({
+      collection: 'content',
+      id: docId,
+      locale: target,
+      data: {
+        title: `${RUN} Тюлень`,
+        seo: { metaTitle: 'Новый SEO-заголовок' },
+        translationStatus: 'current',
+        localeStatus: [],
+      },
+    })
+    expect(await readStatus()).toMatchObject({
+      row: { status: 'stale', translatedAt: row.translatedAt, sourceHash: row.sourceHash },
+      summary: 'stale',
+    })
   })
 
   it('перевели заново — снова current, с новым хэшем', async () => {

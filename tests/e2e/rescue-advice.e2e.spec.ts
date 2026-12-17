@@ -137,13 +137,15 @@ test.describe('rescue-квест учит правильному (BIO-01/BIO-05)
     ]) {
       await page.getByRole('button', { name: option }).click()
       await expect(page.getByRole('status').filter({ hasText: /^Right\./ })).toBeVisible()
-      await page.getByRole('button', { name: /Next →|See result →/ }).click()
+      await page.getByRole('button', { name: /Next →|See result →/ }).press('Enter')
+      await expect(page.locator('main h2[tabindex]')).toBeFocused()
     }
     await expect(page.getByRole('link', { name: /Open center directory/i })).toHaveAttribute(
       'href',
       '/en/rescue-centers',
     )
-    await page.getByRole('button', { name: /Start over/i }).click()
+    await page.getByRole('button', { name: /Start over/i }).press('Enter')
+    await expect(page.locator('main h2[tabindex]')).toBeFocused()
     await expect(page.getByRole('heading', { name: /A seal is alone/i })).toBeVisible()
   })
 })

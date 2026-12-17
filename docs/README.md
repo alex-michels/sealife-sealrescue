@@ -5,6 +5,7 @@
 - [Инструкция и квест в CMS](rescue-guidance.md) и [проверка рекомендаций](rescue-guidance-sources.md)
 - [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
 - [Форма обращений и Turnstile](reporting.md)
+- [Реакции, хранение выбора и миграция](reactions.md)
 - [План статей](editorial/README.md) и [редакторская очередь](editorial/review.md)
 - [Обход ссылок обоих сайтов](link-checker.md)
 
@@ -23,10 +24,15 @@
 | Док | О чём |
 | --- | --- |
 | [architecture.md](architecture.md) | Общая картина: два сайта на одном Payload-в-Next, жизненный цикл запроса, провенанс, инварианты |
+| [share-cards.md](share-cards.md) | Карточки публикаций, квизов и игр в соцсетях, локальные шрифты и кеш PNG |
 | [data-model.md](data-model.md) | Все коллекции Payload: назначение, ключевые поля, связи, матрица доступа (RBAC) |
 | [api.md](api.md) | Endpoints (лидерборд), авто-REST/GraphQL Payload, какие маршруты публичны, route guards |
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |
+| [Переводчик EN → RU](agents/translator.md) | Локальная генерация перевода, глоссарий, проверка версии и цитат, ревью в Payload |
+| [Переводы в Payload](localization.md#сравнение-переводов-в-payload) | Сравнение EN и RU, версия оригинала, статусы и происхождение текста (M3-T12) |
 | [agents.md](agents.md) | RBAC-роли, очередь `agent-proposals`, audit `agent-runs`, хуки, human-in-the-loop, безопасность |
+| [agents/seo.md](agents/seo.md) | Проверка HTML, карты сайта и переводов, отчёт редактора в Payload |
+| [Модерация](reporting.md#очередь-и-журнал--m3-t07) | Очередь обращений в Payload, журнал и миграция M3-T07 |
 | [game-seal-hunter.md](game-seal-hunter.md) | Игра «Seal The Hunter»: структура, fairness, service worker, лидерборд, анти-чит, **статический бэкдроп + анимированная сцена**, финальный interstitial |
 | [game-seal-hunter-worklog.md](game-seal-hunter-worklog.md) | Журнал работ: full-screen + 2:1 clamp (PR #25), fairness-харнесс, prey-решение (PR #26), **визуал-цикл: leaderboard-фиксы (#28–31) + статический бэкдроп (#32)** |
 | [game-seal-run.md](game-seal-run.md) | Игра «Seal Run»: side-scroll Phaser 4-раннер, свободный Y + banded-контент, сид-детерминированная трасса, лидерборд, SR-01..SR-20 |

@@ -9,7 +9,7 @@ import { PREY, spawnPrey, starTick } from '../entities/prey.js';
 
 export const ROUND_MS = 60_000; // a round is always 60s
 
-const { hypot, min, max, sin, exp } = Math;
+const { hypot, min, max, exp } = Math;
 
 /**
  * Advance the seal one tick. `ctrl` is the unified control input:
@@ -63,13 +63,21 @@ export function stepSeal(seal, ctrl, dt, world) {
   // Clamp overall speed (×boost во время баффа)
   { const sp = hypot(seal.vx, seal.vy); if (sp > vMax) { const k = vMax / sp; seal.vx *= k; seal.vy *= k; } }
 
-  // 3) Free-drift damping only when no input is active
-  if (!ctrl.active && !(kx || ky)) { seal.vx *= 0.985; seal.vy *= 0.985; }
+  // A short glide after release. At 320 units/s the coast is about a body length.
+  if (!ctrl.active && !(kx || ky)) {
+    const drag = exp(-dt / 0.26);
+    seal.vx *= drag; seal.vy *= drag;
+  }
 
   // Integrate + clamp to world
   seal.x += seal.vx * dt; seal.y += seal.vy * dt;
   seal.x = max(seal.r, min(world.w - seal.r, seal.x));
   seal.y = max(seal.r, min(world.h - seal.r, seal.y));
+  // Release the blocked keyboard axis so reversing at a wall responds on the next tick.
+  if (!ctrl.active) {
+    if ((seal.x === seal.r && seal.vx < 0) || (seal.x === world.w - seal.r && seal.vx > 0)) seal.vx = 0;
+    if ((seal.y === seal.r && seal.vy < 0) || (seal.y === world.h - seal.r && seal.vy > 0)) seal.vy = 0;
+  }
 }
 
 /**

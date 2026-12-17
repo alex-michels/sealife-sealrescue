@@ -56,6 +56,12 @@ export default defineConfig({
         : 'npm run dev',
     env: {
       PLAYWRIGHT_STYLEGUIDE: '1',
+      // QA-29. Limit waits only in the dedicated test server, never in the app config.
+      ...(productionTest &&
+        process.env.DATABASE_URI_TEST &&
+        process.env.DATABASE_URI_TEST === process.env.DATABASE_URI && {
+          PGOPTIONS: '-c lock_timeout=8000',
+        }),
       TURNSTILE_SITE_KEY: productionTest ? 'playwright-site' : '',
       TURNSTILE_SECRET_KEY: productionTest ? 'playwright-secret' : '',
       ...(productionTest && { NODE_OPTIONS: `--no-deprecation --import=${turnstileMock}` }),

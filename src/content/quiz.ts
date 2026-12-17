@@ -34,9 +34,18 @@ type Params = Record<string, Raw>
 
 /** Один вариант ответа в том виде, в каком его отдаёт Payload. */
 export type QuizOption = { text?: string | null; isCorrect?: boolean | null }
+
+export const silhouetteCues = ['elephant', 'bearded', 'hooded', 'ribbon'] as const
+export type SilhouetteCue = (typeof silhouetteCues)[number]
+export function isSilhouette(value: unknown): value is SilhouetteCue {
+  return silhouetteCues.some((cue) => cue === value)
+}
+
 /** Один вопрос в том виде, в каком его отдаёт Payload. */
 export type QuizQuestion = {
   question?: string | null
+  card?: string | null
+  sourceUrl?: string | null
   options?: QuizOption[] | null
   explanation?: string | null
 }
@@ -96,10 +105,7 @@ export type QuizResult = {
  * Ноль верных вариантов и два верных — это не «сложный вопрос», а незаполненная разметка: такой
  * вопрос выпадает из знаменателя, и читателю показывается, что он не оценивался.
  */
-export function scoreQuiz(
-  questions: QuizQuestion[],
-  answers: Array<number | null>,
-): QuizResult {
+export function scoreQuiz(questions: QuizQuestion[], answers: Array<number | null>): QuizResult {
   const outcomes = questions.map((q, i) => {
     const options = q.options ?? []
     const correct = options.reduce<number[]>((acc, o, idx) => {
@@ -125,6 +131,13 @@ export function scoreQuiz(
   }
 }
 
+/** Treat saved links as untrusted, including old drafts that bypassed field validation. */
+export function quizReference(value?: string | null): URL | null {
+  if (!value || value.length > 2048 || !URL.canParse(value)) return null
+  const url = new URL(value)
+  return url.protocol === 'https:' && !url.username && !url.password && !url.port ? url : null
+}
+
 /**
  * Вопросы, которые вообще можно показать: у вопроса есть текст и минимум два варианта с текстом.
  *
@@ -134,8 +147,17 @@ export function scoreQuiz(
  * вариантами хуже, чем не показать его.
  */
 export function answerableQuestions(questions: QuizQuestion[] | null | undefined): QuizQuestion[] {
-  return (questions ?? []).filter(
-    (q) =>
-      q.question?.trim() && (q.options ?? []).filter((o) => o.text?.trim()).length >= 2,
-  )
+  return (questions ?? []).filter((q) => {
+    const options = q.options ?? []
+    // Dropping individual options would renumber answers and could change the right one.
+    if (!q.question?.trim() || options.length < 2 || options.some((o) => !o.text?.trim()))
+      return false
+    if (!q.card || q.card === 'standard') return true
+    if (!q.explanation?.trim() || !quizReference(q.sourceUrl)) return false
+    if (options.filter((o) => o.isCorrect).length !== 1) return false
+    const labels = options.map((o) => o.text?.trim().toLowerCase())
+    if (new Set(labels).size !== labels.length) return false
+    if (isSilhouette(q.card)) return options.length <= 6
+    return q.card === 'myth' && options.length === 2
+  })
 }

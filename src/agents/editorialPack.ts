@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
+import { silhouetteCues } from '../content/quiz'
 import { topicSlugs } from '../content/topics'
 import type { AgentProposal } from '../payload-types'
 import manifest from './editorialManifest.json'
@@ -65,9 +66,71 @@ const center = z.strictObject({
   confidence: z.enum(['medium', 'high']),
   rationale: text,
 })
-export const entrySchema = z.union([article, center])
+const question = z.strictObject({
+  question: bilingual,
+  options: z
+    .array(z.strictObject({ text: bilingual, isCorrect: z.boolean() }))
+    .min(2)
+    .max(6)
+    .refine(
+      (values) =>
+        (['en', 'ru'] as const).every(
+          (locale) =>
+            new Set(values.map((o) => o.text[locale].toLowerCase())).size === values.length,
+        ),
+      'Duplicate option',
+    )
+    .refine((values) => values.filter((option) => option.isCorrect).length === 1),
+  explanation: bilingual,
+  source: z.strictObject({
+    title: text,
+    url,
+    checkedAt,
+    confidence: z.number().min(0).max(1),
+  }),
+})
+const quiz = z
+  .strictObject({
+    slug,
+    format: z.literal('myth'),
+    title: bilingual,
+    description: bilingual,
+    questions: z.array(question).min(1).max(20),
+  })
+  .refine(
+    (quiz) =>
+      quiz.questions.every(
+        ({ options }) =>
+          options.length === 2 &&
+          options[0].text.en === 'Myth' &&
+          options[0].text.ru === 'Миф' &&
+          options[1].text.en === 'Fact' &&
+          options[1].text.ru === 'Правда',
+      ),
+    'Use the same myth and fact options in both languages',
+  )
+const speciesQuiz = z.strictObject({
+  slug,
+  format: z.literal('species'),
+  title: bilingual,
+  description: bilingual,
+  questions: z
+    .array(question.extend({ cue: z.enum(silhouetteCues) }))
+    .min(1)
+    .max(20),
+})
+export const entrySchema = z.union([article, center, quiz, speciesQuiz])
 export type Entry = z.infer<typeof entrySchema>
 export function citations(entry: Entry) {
+  if ('questions' in entry) {
+    // One source relationship per URL. Keep the oldest date in the summary, all dates in the diff.
+    const dates = new Map<string, string>()
+    for (const { source } of entry.questions) {
+      const previous = dates.get(source.url)
+      if (!previous || previous > source.checkedAt) dates.set(source.url, source.checkedAt)
+    }
+    return Array.from(dates, ([url, checkedAt]) => ({ url, checkedAt }))
+  }
   return 'paragraphs' in entry
     ? entry.sources.map(({ url, checkedAt }) => ({ url, checkedAt }))
     : entry.sources.map((url) => ({ url, checkedAt: entry.checkedAt }))
@@ -92,11 +155,18 @@ export function packProposal(entry: Entry, ids: number[]) {
     new Set(ids).size !== ids.length
   )
     throw Error('Invalid source mapping')
-  const isArticle = 'paragraphs' in entry
+  const targetCollection =
+    'paragraphs' in entry ? 'content' : 'questions' in entry ? 'quizzes' : 'rescue-centers'
+  const confidence =
+    'paragraphs' in entry
+      ? Math.min(...entry.sources.map((s) => s.confidence))
+      : 'questions' in entry
+        ? Math.min(...entry.questions.map((q) => q.source.confidence))
+        : null
   return {
-    summary: `[editorial-v1/${digest}] ${isArticle ? entry.title.en : entry.name}`,
+    summary: `[editorial-v1/${digest}] ${'title' in entry ? entry.title.en : entry.name}`,
     proposalType: 'other' as const,
-    targetCollection: isArticle ? ('content' as const) : ('rescue-centers' as const),
+    targetCollection,
     diff: { editorialEntry: { from: null, to: entry } },
     evidence: {
       format: 'editorial-v1',
@@ -104,8 +174,8 @@ export function packProposal(entry: Entry, ids: number[]) {
     },
     sources: ids,
     // Preserve qualitative confidence on center candidates. It is not a verification score.
-    confidence: isArticle ? Math.min(...entry.sources.map((s) => s.confidence)) : null,
-  }
+    confidence,
+  } as const
 }
 
 export function isPack(doc: AgentProposal) {

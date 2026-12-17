@@ -7,9 +7,11 @@
   задают [требования Payload](https://payloadcms.com/docs/getting-started/installation).
   Если 24-я ветка уже установлена, проверьте `node -v` и обновите её через менеджер версий.
 - **npm** и `package-lock.json` общие для разработки и CI. Установка из чистого checkout — `npm ci`.
-  Основные версии — Payload 3.96.0, Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.5.
+  Основные версии — Payload 3.97.0, Next.js 16.5.2, React 19.3.1, Tailwind CSS 4.3.5.
   GraphQL остаётся на 16 по требованиям Payload, TypeScript на 6 по требованиям
   `eslint-config-next`, ESLint на 9 для совместимости с `eslint-plugin-react`.
+- Скрипт очистки устаревшей локали и тест восстановления схемы напрямую используют `pg`.
+  Драйвер и типы закреплены на 8.20.0, как в адаптере Payload.
 - **Postgres с PostGIS** (поле `rescue-centers.location` использует `geometry`).
   Локально доступен Docker Compose, для облачной БД выбирайте регион EU/EEA.
 
@@ -279,8 +281,14 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `admin.e2e.spec.ts` — логин в админку, dashboard, списки/создание пользователя.
   - `game-standalone.e2e.spec.ts` — standalone vs iframe-режим игры (свитчер языка,
     `?lang=`, запись языка в `localStorage` только после явного выбора).
-  - `game-leaderboard-scroll.e2e.spec.ts` + `helpers/mock-leaderboard.ts` — регрессионный тест
-    авто-скролла к строке игрока (в CI с QA-09; расширение обвязки — Roadmap **QA-32**).
+  - `game-offline.e2e.spec.ts` (QA-33) проверяет манифест и значок на сервере приложения.
+    Для смены версии service worker тест поднимает свой HTTP-сервер на свободном порту
+    `127.0.0.1`. Файлы игры берутся из репозитория. Доступ к внешней сети не нужен.
+  - `game-leaderboard-scroll.e2e.spec.ts` (QA-07, QA-32) проходит полный раунд с подменой
+    API таблицы результатов. Проверяет управление, паузу, поворот и полноэкранный режим.
+  - `game-performance.e2e.spec.ts` (QA-34) измеряет частоту кадров и вес статики Seal Hunt.
+    Для локального замера запустите `npm run test:e2e -- game-performance --workers=1`
+    без параллельной нагрузки. В отчёт Playwright прикрепляются измерения JSON.
   - `consent.e2e.spec.ts` — TDDDG-контракт аналитики (QA-23): opt-in гейт Plausible, равнозначные
     кнопки, consent-cookie (не localStorage), отзыв через Cookie-Settings. Бежит только при
     заданном `NEXT_PUBLIC_PLAUSIBLE_SRC` (CI ставит фиктивный `.test`-URL; локально — по желанию
@@ -307,6 +315,14 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `report-form.e2e.spec.ts` проверяет [форму обращений](reporting.md) без email, обработку
     ошибок, запрет прямого создания и запись в БД со статусом `pending`. Модерация и лимит
     покрыты также в `tests/int/user-submissions.int.spec.ts` (QA-25).
+  - `npm run test:e2e -- responsive.e2e.spec.ts language-switcher.e2e.spec.ts rescue-advice.e2e.spec.ts`
+    проверяет адаптив обеих главных на 320, 390, 640, 820, 821 и 1280 CSS-пикселях, клавиатурную
+    навигацию, отсутствие сдвига карточек при снижении движения и фокус в квесте (M1-T20).
+    На узких экранах тест измеряет [размеры целей](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+    после загрузки шрифтов. Ссылки внутри предложений исключены, для флажков учитывается
+    кликабельная подпись. До выбора согласия баннер оставляет доступной
+    [кнопку в фокусе](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+    в нижней части страницы. При малой высоте окна он остаётся в потоке после футера.
   - `accessibility.e2e.spec.ts` прогоняет [axe через Playwright](https://playwright.dev/docs/accessibility-testing)
     по обоим сайтам (QA-26). Проверяются главная, список и деталь с тестовыми данными, немецкая
     legal-страница, 404, витрина на RU/EN и форма Seal Rescue. Нарушения `serious` и `critical`
@@ -351,6 +367,32 @@ npm run test:e2e
 - **Новая игра** обязана с первого PR иметь: DOM-free sim-ядро, seeded golden-run,
   контрактные тесты лидерборда, e2e-смоук, fairness-пороги (QA-35; образец — Seal The Hunter:
   `core/sim.js` + `tools/fairness-sim.mjs`).
+
+<a id="qa-29"></a>
+
+### Состояния списков (QA-29)
+
+`npm run test:e2e -- list-states.e2e.spec.ts` проверяет статью EN и центр RU через
+реальные маршруты и Payload Local API. Тесты создают свои записи с уникальным slug
+и убирают только эти записи. Для пустой выдачи используются страница за пределами
+списка и фильтр по тестовому региону с требованием телефона.
+
+Полный прогон требует отдельной одноразовой PostGIS на localhost с именем
+`sealife_test` или `sealife_<имя>_test`. Укажите одинаковые `DATABASE_URI` и
+`DATABASE_URI_TEST` без параметров, подготовьте схему, соберите приложение
+и запускайте с `CI=true` или `PLAYWRIGHT_STANDALONE_DIR` в одном процессе.
+В режиме разработки сценарии задержки и сбоя пропускаются.
+
+Тест на время приостанавливает чтение одной таблицы в транзакции. При успешной
+загрузке освобождает её сразу после отрисовки скелета. Для проверки ошибки
+дожидается тайм-аута блокировки в тестовом сервере (8 с) и гарантирует откат перед
+нажатием кнопки повтора. [Next.js повторно запрашивает данные через retry](https://nextjs.org/docs/app/api-reference/file-conventions/error#retry).
+Приложение не содержит переключателя для создания искусственных сбоев.
+
+При задержке сети 150 мс в Chromium измеряем [CLS](https://web.dev/articles/cls)
+от видимого скелета до появления карточек и загрузки шрифтов. Граница 0,1
+применяется к этому переходу в лабораторном сценарии. Значение прикладывается к
+отчёту Playwright как `card-layout-shift`.
 
 ## Docker (опционально)
 - `docker compose up -d` поднимает PostgreSQL 18 с PostGIS 3.7 на `127.0.0.1:5432`.

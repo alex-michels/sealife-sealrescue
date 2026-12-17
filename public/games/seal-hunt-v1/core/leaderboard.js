@@ -1,243 +1,231 @@
-// core/leaderboard.js — клиент анонимного лидерборда (SH-07).
-// Источник правды — сервер. Локально храним только opaque-seed (см. alias.js).
-// Имена приходят как индексы и рисуются на языке зрителя. Доска недельная и ЕДИНАЯ
-// (деление desktop/mobile снято 2026-07-03 — консистентность с Seal Run), пагинация
-// (скролл + «показать ещё»).
-import { getSeed, renderName } from './alias.js';
+// The play ticket belongs to a single round. A late submission can never consume
+// the next ticket, steal focus, or reopen a board after the player has restarted.
+import { renderName } from './alias.js'
+import { ROUND_MS } from './sim.js'
 
-const ROUND_MS = 60000; // раунд всегда 60с
-const PAGE_SIZE = 50; // = серверный лимит страницы (для расчёта страницы игрока)
-const MAX_ROWS = 500; // сколько максимум подгружаем при скролле
+const slug = 'seal-the-hunter'
+const url = '/api/leaderboard'
+const limit = 500
 
-function lang() {
-  return (window.SealI18n && window.SealI18n.lang) || 'ru';
+async function request(path, options = {}, timeout = 8000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeout)
+  try {
+    const response = await fetch(url + path, {
+      ...options,
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+    if (!response.ok) throw new Error('Leaderboard ' + response.status)
+    return await response.json()
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
-// Play-token (анти-чит): берём на СТАРТЕ раунда, чтобы серверу было видно реально
-// отыгранное время.
-let pending = null;
-export async function startRound(gameSlug) {
-  // Ретрай один раз: одиночный сетевой блип на старте раунда не должен лишать
-  // игрока сабмита (иначе доска покажет «недоступно» за весь раунд).
+export async function startRound() {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(`/api/leaderboard/start?game=${encodeURIComponent(gameSlug)}`);
-      if (!res.ok) throw new Error('start ' + res.status);
-      const data = await res.json();
-      pending = { token: data.token };
-      return;
+      const ticket = await request('/start?game=' + slug)
+      if (ticket.token) return ticket
     } catch {
-      pending = null;
+      /* Retry once. Play remains available offline. */
     }
   }
+  return null
 }
 
-async function submitScore(gameSlug, score) {
-  if (!pending) throw new Error('no token'); // без токена сервер всё равно отклонит
-  const res = await fetch('/api/leaderboard', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      game: gameSlug,
-      score,
-      durationMs: ROUND_MS,
-      seed: getSeed(),
-      token: pending.token,
-    }),
-  });
-  pending = null; // токен одноразовый
-  if (!res.ok) throw new Error('submit ' + res.status);
-  return res.json();
+async function submitScore(ticket, score) {
+  const issued = await ticket
+  if (!issued) throw new Error('No play ticket')
+  const { token, seed } = issued
+  // Cold starts can delay the receipt. Replay is available throughout.
+  return request(
+    '',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ game: slug, token, seed, score, durationMs: ROUND_MS }),
+    },
+    25000,
+  )
 }
 
-async function fetchPage(gameSlug, pageNum) {
-  const res = await fetch(`/api/leaderboard?game=${encodeURIComponent(gameSlug)}&page=${pageNum}`);
-  if (!res.ok) throw new Error('read ' + res.status);
-  return res.json();
+export function displayName(player) {
+  const name = renderName(player.parts, window.SealI18n.lang)
+  return player.suffix >= 2 ? name + ' ' + player.suffix : name
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fetchPage = (page) => request('?game=' + slug + '&page=' + page)
+const t = (key, vars) => window.SealI18n.t(key, vars)
+function el(tag, className, value) {
+  const element = document.createElement(tag)
+  element.className = className
+  if (value != null) element.textContent = value
+  return element
 }
 
-// Оставшееся время до сброса, две крупнейшие единицы, локализовано.
-function fmtRemaining(ms, l) {
-  if (ms <= 0) return l === 'ru' ? 'обновляется…' : 'refreshing…';
-  const s = Math.floor(ms / 1000);
-  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60), sec = s % 60;
-  const ru = l === 'ru';
-  if (d > 0) return ru ? `${d} д ${h} ч` : `${d}d ${h}h`;
-  if (h > 0) return ru ? `${h} ч ${m} мин` : `${h}h ${m}m`;
-  if (m > 0) return ru ? `${m} мин ${sec} с` : `${m}m ${sec}s`;
-  return ru ? `${sec} с` : `${sec}s`;
-}
+export function leaderboard(container, onUpdate, onPick, onReceipt) {
+  let version = 0,
+    current = null,
+    loading = false,
+    failed = false
+  let pendingPage = false
+  function clear() {
+    version++
+    current = null
+    failed = loading = pendingPage = false
+    container.replaceChildren()
+    container.hidden = true
+  }
 
-function startCountdown(container, resetMs, t) {
-  if (container._lbTimer) { clearInterval(container._lbTimer); container._lbTimer = null; }
-  const el = container.querySelector('.lb-reset');
-  if (!el || !resetMs) return;
-  const tick = () => {
-    const target = container.querySelector('.lb-reset');
-    if (!target) { clearInterval(container._lbTimer); container._lbTimer = null; return; }
-    target.textContent = t('lbResetIn', { t: fmtRemaining(resetMs - Date.now(), lang()) });
-  };
-  tick();
-  container._lbTimer = setInterval(tick, 1000);
-}
-
-// Локализованное имя + суффикс уникальности при коллизии («… 2»).
-function displayName(parts, suffix, l) {
-  const base = renderName(parts, l);
-  return suffix && suffix >= 2 ? `${base} ${suffix}` : base;
-}
-
-// Прокрутить список так, чтобы строка игрока («me») оказалась по центру видимой области.
-// ВАЖНО: на финальном экране доску сначала рендерят СКРЫТОЙ — интерстишл держит
-// `#overlay.is-waiting .board { display:none }`, пока идёт сабмит и минимальная пауза. У display:none
-// нет лейаута, поэтому scrollTop там не применяется (getBoundingClientRect = нули) — раньше это
-// «съедало» прыжок к игроку, и доска открывалась на топе. Поэтому ждём (через rAF), пока доска реально
-// станет видимой (`clientHeight > 0`), и только тогда центрируем. Дедлайн — на случай, если доску так
-// и не показали (например, начали новый раунд): тогда `.me` исчезает и мы просто выходим.
-function scrollToMe(container) {
-  const deadline = performance.now() + 8000;
-  const attempt = () => {
-    const list = container.querySelector('.lb-list');
-    const me = container.querySelector('.lb-row.me');
-    if (!list || !me) return; // доску очистили / нет строки игрока — нечего центрировать
-    if (list.clientHeight === 0) { // ещё скрыта интерстишлом — ждём показа
-      if (performance.now() < deadline) requestAnimationFrame(attempt);
-      return;
+  function render(center = false) {
+    const oldScroll = container.querySelector('.lb-list')?.scrollTop ?? 0
+    const heading = el('h3', 'lb-head', t('lbTitle'))
+    container.replaceChildren(heading)
+    if (failed) container.append(el('p', 'lb-off', t('unsaved')))
+    if (loading) {
+      container.append(el('p', 'lb-load', t('lbLoading')))
+      return
     }
-    const lr = list.getBoundingClientRect();
-    const mr = me.getBoundingClientRect();
-    list.scrollTop += mr.top - lr.top - (list.clientHeight / 2 - mr.height / 2);
-  };
-  requestAnimationFrame(attempt);
-}
-
-function rowHtml(r, you) {
-  const me = you && r.alias === you.alias;
-  return (
-    `<li class="lb-row${me ? ' me' : ''}">` +
-    `<span class="lb-rk">#${r.rank}</span>` +
-    `<span class="lb-al">${esc(displayName(r.parts, r.suffix, lang()))}</span>` +
-    `<span class="lb-sc">${r.score}</span></li>`
-  );
-}
-
-function render(container, st, t) {
-  const { you, view, gameSlug } = st;
-  const rows = view.rows.length
-    ? view.rows.map((r) => rowHtml(r, you)).join('')
-    : `<li class="lb-empty">${esc(t('lbEmpty'))}</li>`;
-
-  const youLine = you
-    ? `<div class="lb-you">${esc(t('lbYouLine', { rank: you.rank, total: you.total, pct: you.percentile }))}</div>`
-    : '';
-
-  const more =
-    view.hasMore && view.rows.length < MAX_ROWS
-      ? `<button type="button" class="lb-more">${esc(t('lbMore'))}</button>`
-      : '';
-
-  container.innerHTML =
-    `<div class="lb">` +
-    `<div class="lb-head"><span class="lb-title">${esc(t('lbTitle'))}</span>` +
-    `<span class="lb-note">${esc(t('lbPlayers', { n: view.total }))}</span></div>` +
-    `<div class="lb-reset"></div>` +
-    youLine +
-    `<ol class="lb-list">${rows}</ol>` +
-    more +
-    `</div>`;
-
-  startCountdown(container, st.resetMs, t);
-
-  const moreBtn = container.querySelector('.lb-more');
-  if (moreBtn) {
-    moreBtn.addEventListener('click', async () => {
-      moreBtn.disabled = true;
-      try {
-        const r = await fetchPage(gameSlug, view.page + 1);
-        const list = container.querySelector('.lb-list');
-        if (list) list.insertAdjacentHTML('beforeend', r.top.map((x) => rowHtml(x, you)).join(''));
-        view.rows = view.rows.concat(r.top);
-        view.page = r.page;
-        view.hasMore = r.hasMore && view.rows.length < MAX_ROWS;
-        if (!view.hasMore) moreBtn.remove();
-        else moreBtn.disabled = false;
-      } catch {
-        moreBtn.disabled = false;
+    if (!current) {
+      const retry = el('button', 'lb-more', t('retry'))
+      retry.onclick = () => load(null, failed)
+      container.append(el('p', 'lb-off', t('lbOffline')), retry)
+      return
+    }
+    const { top, total, player, hasMore, rank, percentile } = current
+    heading.append(el('small', 'lb-note', t('lbPlayers', { n: total })))
+    container.append(el('p', 'lb-reset', t('weeklyReset')))
+    if (rank) container.append(el('p', 'lb-you', t('lbYouLine', { rank, total, pct: percentile })))
+    const list = el('ol', 'lb-list')
+    list.tabIndex = 0
+    list.setAttribute('aria-description', t('rankKeys'))
+    list.setAttribute('aria-label', t('lbTitle'))
+    if (!top.length) list.append(el('li', 'lb-empty', t('lbEmpty')))
+    for (const row of top) {
+      const me = player && player.alias === row.alias
+      const li = el('li', 'lb-row' + (me ? ' me' : ''))
+      li.append(
+        el('b', 'lb-rk', '#' + row.rank),
+        el('span', 'lb-al', displayName(row) + (me ? t('me') : '')),
+        el('b', 'lb-sc', row.score),
+      )
+      if (!me && row.score < 188 && onPick) {
+        const label = t('selectRival', { name: displayName(row), n: row.score + 1 })
+        const pick = el('button', 'lb-pick')
+        pick.setAttribute('aria-label', label)
+        pick.title = label
+        pick.tabIndex = -1
+        if (row.alias === current.rival?.alias) pick.classList.add('nearest')
+        const ns = 'http://www.w3.org/2000/svg'
+        const svg = document.createElementNS(ns, 'svg')
+        const flag = document.createElementNS(ns, 'use')
+        flag.setAttribute('href', '#flag')
+        svg.append(flag)
+        pick.append(svg)
+        pick.onclick = () => onPick(row)
+        li.append(pick)
       }
-    });
+      list.append(li)
+    }
+    // One tab stop for the board. Arrows walk the flags in rank order.
+    const flags = Array.from(list.querySelectorAll('.lb-pick'))
+    if (flags.length) {
+      list.onkeydown = (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return
+        const index = flags.indexOf(event.target)
+        const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+        if (!step) return
+        event.preventDefault()
+        const start = index < 0 && step < 0 ? flags.length : index
+        flags[Math.max(0, Math.min(flags.length - 1, start + step))].focus()
+      }
+    }
+    container.append(list)
+    const me = list.querySelector('.me')
+    if (me && center) {
+      list.scrollTop = me.offsetTop - (list.clientHeight - me.offsetHeight) / 2
+    } else list.scrollTop = oldScroll
+    if (hasMore && top.length < limit) {
+      const more = el('button', 'lb-more', pendingPage ? t('lbLoading') : t('lbMore'))
+      more.disabled = pendingPage
+      more.onclick = async () => {
+        const firstNew = current.top.length
+        if (await appendPage(version)) {
+          const next = container.querySelector('.lb-list')
+          next.scrollTop = next.children[firstNew]?.offsetTop ?? next.scrollHeight
+          next.focus({ preventScroll: true })
+        }
+      }
+      container.append(more)
+    }
   }
-}
 
-/** Submit the just-finished score, then render the board (with the player highlighted). */
-export async function mountAfterPlay(container, gameSlug, score, t) {
-  container.hidden = false;
-  container.innerHTML = `<div class="lb"><div class="lb-load">${esc(t('lbLoading'))}</div></div>`;
-  try {
-    const r = await submitScore(gameSlug, score);
-    // Догружаем страницы до позиции игрока, чтобы открыть доску на его строке.
-    let rows = r.top.slice();
-    let page = r.page;
-    let hasMore = r.hasMore;
-    const targetPage = Math.min(Math.ceil(r.rank / PAGE_SIZE), Math.ceil(MAX_ROWS / PAGE_SIZE));
-    while (page < targetPage && hasMore) {
-      const more = await fetchPage(gameSlug, page + 1);
-      rows = rows.concat(more.top);
-      page = more.page;
-      hasMore = more.hasMore;
-    }
-    const st = {
-      gameSlug,
-      resetMs: Date.parse(r.resetAt) || 0,
-      you: { alias: r.alias, rank: r.rank, total: r.total, percentile: r.percentile },
-      view: { total: r.total, page, rows, hasMore },
-    };
-
-    // Keep the "Вы: #N из M" line consistent with the table. The server's `rank` is
-    // COMPETITION-ranked (count of strictly-higher scores + 1 → ties share a rank), while the
-    // table rows are ORDINAL (sequential, ties broken by createdAt). So whenever someone with the
-    // SAME score sat above the player, the summary said #4 while their highlighted row said #5.
-    // Make the rendered board the single source of truth: read the player's rank straight off
-    // their own row. (total is guarded so it never reads below the rows actually shown.)
-    const meRow = rows.find((x) => x.alias === r.alias);
-    const total = Math.max(r.total, rows.length);
-    if (meRow) {
-      st.you.rank = meRow.rank;
-      st.you.total = total;
-      st.you.percentile = Math.max(1, Math.round((meRow.rank / total) * 100));
-      st.view.total = total;
-    }
-
-    container._lbState = st; // для relocalizeBoard при смене языка (standalone)
-    render(container, st, t);
-    scrollToMe(container); // открыть доску на позиции игрока, не на топе
-  } catch {
-    // Сабмит не прошёл (напр. play-token потерялся на старте раунда). Всё равно
-    // показываем доску в режиме чтения — лучше реальные стендинги, чем «недоступно».
+  async function appendPage(id) {
+    if (pendingPage) return false
+    pendingPage = true
+    render()
     try {
-      const r = await fetchPage(gameSlug, 1);
-      const st = {
-        gameSlug,
-        resetMs: Date.parse(r.resetAt) || 0,
-        you: null,
-        view: { total: r.total, page: r.page, rows: r.top, hasMore: r.hasMore },
-      };
-      container._lbState = st; // для relocalizeBoard при смене языка (standalone)
-      render(container, st, t);
+      const more = await fetchPage(current.page + 1)
+      if (id !== version) return false
+      if (more.season !== current.season || more.page !== current.page + 1 || !more.top.length) {
+        current.hasMore = false
+        return false
+      }
+      current.top.push(...more.top)
+      current.page = more.page
+      current.hasMore = more.hasMore
+      return true
     } catch {
-      container.innerHTML = `<div class="lb"><div class="lb-off">${esc(t('lbOffline'))}</div></div>`;
+      return false
+    } finally {
+      if (id === version) {
+        pendingPage = false
+        render()
+      }
     }
   }
-}
 
-/**
- * Перерисовать уже показанную доску на текущем языке зрителя (после смены языка в standalone),
- * БЕЗ повторного сабмита. Имена строятся из частей через renderName на актуальном lang().
- */
-export function relocalizeBoard(container, t) {
-  if (container && container._lbState) render(container, container._lbState, t);
+  async function load(round, unsaved = false) {
+    clear()
+    const id = version
+    container.hidden = false
+    failed = unsaved
+    loading = true
+    render()
+    let data
+    if (round) {
+      try {
+        const result = await submitScore(round.ticket, round.score)
+        data = { ...result, player: result, personalBest: result.score }
+        if (id !== version) {
+          onReceipt?.(data)
+          return
+        }
+      } catch {
+        if (id !== version) return
+        failed = true
+      }
+    }
+    if (!data) {
+      try {
+        data = await fetchPage(1)
+      } catch {
+        /* Keep replay available. */
+      }
+    }
+    if (id !== version) return
+    current = Array.isArray(data?.top) ? data : null
+    loading = false
+    render(true)
+    if (!current) return
+    onUpdate(current)
+    // Keep an accepted score visible even if a subsequent page request fails.
+    while (current.hasMore && current.rank > current.top.length && current.top.length < limit) {
+      if (!(await appendPage(id)) || id !== version) return
+      render(true)
+    }
+  }
+  return { clear, load, render }
 }

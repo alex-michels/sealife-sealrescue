@@ -217,6 +217,7 @@ function ProposalCard({
   reload: () => void
 }) {
   const t = copy[language]
+  const translation = doc.proposalType === 'stale_translation'
   const changes = Object.entries(record(doc.diff)).map(([field, value]) => ({
     field,
     from: record(value).from,
@@ -314,14 +315,30 @@ function ProposalCard({
         {typeof doc.confidence === 'number' ? `${Math.round(doc.confidence * 100)}%` : t.unknown} ·{' '}
         <a href={`/admin/collections/agent-proposals/${doc.id}`}>{t.raw}</a>
       </p>
+      {translation && (
+        <p>
+          {language === 'ru'
+            ? 'Слева оригинал EN, справа предложение RU. Проверьте цитаты и варианты терминов. Уверенность отражает доверие к источникам.'
+            : 'EN source on the left, RU proposal on the right. Check quotes and glossary choices. Confidence reflects source trust.'}{' '}
+          <a
+            href={
+              '/admin/translations?collection=content&id=' + encodeURIComponent(doc.targetId ?? '')
+            }
+          >
+            {language === 'ru'
+              ? 'Сравнить с текущим переводом'
+              : 'Compare with the current translation'}
+          </a>
+        </p>
+      )}
       <div style={{ overflowX: 'auto' }}>
         <table>
           <caption>{t.changes}</caption>
           <thead>
             <tr>
               <th scope="col">{t.field}</th>
-              <th scope="col">{t.before}</th>
-              <th scope="col">{t.after}</th>
+              <th scope="col">{translation ? 'EN' : t.before}</th>
+              <th scope="col">{translation ? 'RU' : t.after}</th>
             </tr>
           </thead>
           <tbody>
@@ -339,6 +356,32 @@ function ProposalCard({
           </tbody>
         </table>
       </div>
+      {translation && Array.isArray(evidence.hints) && evidence.hints.length > 0 && (
+        <details>
+          <summary>
+            {language === 'ru' ? 'Глоссарий и варианты' : 'Glossary and alternatives'}
+          </summary>
+          {evidence.hints.map(record).map((entry, index) => (
+            <div key={index}>
+              <strong>{String(entry.id)}</strong>
+              {Array.isArray(entry.hints) &&
+                entry.hints.map(record).map((hint, i) => (
+                  <ul key={i}>
+                    {Array.isArray(hint.options) &&
+                      hint.options.map(record).map((option, j) => (
+                        <li key={j}>
+                          <span lang="en">{String(hint.english)}</span> →{' '}
+                          <span lang="ru">{String(option.russian)}</span>{' '}
+                          {Array.isArray(option.variants) && option.variants.join(', ')}{' '}
+                          {String(option.note ?? '')}
+                        </li>
+                      ))}
+                  </ul>
+                ))}
+            </div>
+          ))}
+        </details>
+      )}
       <h3>{t.evidence}</h3>
       <ul>
         {sources.map((source, index) => (
@@ -367,7 +410,28 @@ function ProposalCard({
         <summary>{t.raw}</summary>
         <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{json(doc.evidence)}</pre>
       </details>
-      {!targetId && doc.status !== 'applied' && (
+      {translation && !targetId && (doc.status === 'pending' || doc.status === 'approved') && (
+        <fieldset disabled={busy}>
+          <label>
+            {t.notes}
+            <textarea
+              value={notes}
+              maxLength={2000}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </label>
+          <button
+            className={buttonClass}
+            onClick={() => void act(doc.status === 'pending' ? 'approve' : 'apply')}
+          >
+            {doc.status === 'pending' ? t.approve : t.apply}
+          </button>{' '}
+          <button className={buttonClass} onClick={() => void act('reject')}>
+            {t.reject}
+          </button>
+        </fieldset>
+      )}
+      {!translation && !targetId && doc.status !== 'applied' && (
         <fieldset disabled={busy}>
           <label>
             {t.notes}
@@ -412,7 +476,7 @@ function ProposalCard({
       {targetId && (
         <p>
           <a
-            href={`/admin/collections/${doc.targetCollection === 'content' ? 'content' : 'rescue-centers'}/${encodeURIComponent(String(targetId))}`}
+            href={`/admin/collections/${doc.targetCollection === 'content' || doc.targetCollection === 'quizzes' ? doc.targetCollection : 'rescue-centers'}/${encodeURIComponent(String(targetId))}${translation ? '?locale=ru' : ''}`}
           >
             {t.draft}
           </a>

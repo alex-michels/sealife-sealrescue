@@ -9,7 +9,6 @@
 // ⚠️ KEEP IN SYNC с src/endpoints/leaderboard.ts (там EN-копия): порядок/ДЛИНА списков, PATTERNS,
 // mulberry32, порядок бросков. Добавляешь NOUN — добавь EN-строку в NOUN_EN там же (та же позиция).
 
-const SEED_KEY = 'seal_hunt_seed'
 
 const ADJ = [
   { en: 'Salty', ru: 'Солёный' },
@@ -176,25 +175,6 @@ function mulberry32(a) {
   }
 }
 
-/**
- * Стабильный opaque-seed игрока (генерируется один раз, хранится локально).
- * ВСЕГДА uint32 (`>>> 0`): сервер валидирует seed в диапазоне 0..2^32-1, а makeParts
- * всё равно маскирует `seed >>> 0`. Если этого не делать, «большой» seed (старый билд /
- * ручная правка localStorage) даёт корректное имя, но сабмит падает `invalid_input` —
- * счёт молча не засчитывается. Маска не меняет имя (makeParts маскирует так же).
- */
-export function getSeed() {
-  try {
-    const v = localStorage.getItem(SEED_KEY)
-    if (v && /^\d+$/.test(v)) return Number(v) >>> 0
-  } catch {}
-  const s = Math.floor(Math.random() * 4294967295) >>> 0
-  try {
-    localStorage.setItem(SEED_KEY, String(s))
-  } catch {}
-  return s
-}
-
 /** Детерминированные части имени из (seed, game). */
 export function makeParts(seed, game) {
   const rnd = mulberry32(((seed >>> 0) ^ hashStr(game)) >>> 0)
@@ -263,9 +243,4 @@ export function renderName(parts, lang) {
   }
   out.push(n)
   return out.join(' ')
-}
-
-/** Имя текущего игрока для игры на нужном языке (для приветствия на старте). */
-export function getAlias(game, lang) {
-  return renderName(makeParts(getSeed(), game), lang)
 }

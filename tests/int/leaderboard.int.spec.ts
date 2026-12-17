@@ -2,7 +2,13 @@ import crypto from 'crypto'
 import { getPayload, type Payload, type PayloadRequest } from 'payload'
 import config from '@/payload.config'
 import { describe, it, beforeAll, afterAll, expect, vi } from 'vitest'
-import { leaderboardStart, leaderboardSubmit, leaderboardRead, makeParts, renderEn } from '@/endpoints/leaderboard'
+import {
+  leaderboardStart,
+  leaderboardSubmit,
+  leaderboardRead,
+  makeParts,
+  renderEn,
+} from '@/endpoints/leaderboard'
 
 /**
  * QA-15: контракт server-authoritative лидерборда (src/endpoints/leaderboard.ts) —
@@ -332,7 +338,10 @@ describe('идентичность и дедуп', () => {
 
     const rows = await payload.count({
       collection: 'game-scores',
-      where: { playerKey: { equals: playerKeyFor(seed, GAME, season) }, season: { equals: season } },
+      where: {
+        playerKey: { equals: playerKeyFor(seed, GAME, season) },
+        season: { equals: season },
+      },
     })
     expect(rows.totalDocs).toBe(1)
   })
@@ -445,3 +454,95 @@ describe('чтение доски', () => {
     expect(board.page).toBe(1)
   })
 })
+
+it('SH-15: ties, replay and personal best use the same weekly Hunter identity', async () => {
+  const game = 'seal-the-hunter'
+  const slug = `${RUN}-hunter`
+  await payload.create({ collection: 'games', data: { title: slug, slug, _status: 'published' } })
+  const fixture = await payload.find({ collection: 'games', where: { slug: { equals: slug } } })
+  // Resolve only the fixed game's slug to this test's private fixture. All scoring,
+  // tie-breaking, pagination and personal record queries go to the real database.
+  const find = vi.spyOn(payload, 'find')
+  const issue = async (cookie = '') => {
+    const res = await leaderboardStart.handler(
+      bind(
+        new Request(`http://localhost/api/leaderboard/start?game=${game}`, { headers: { cookie } }),
+      ),
+    )
+    const { token, seed } = (await res.json()) as { token: string; seed: number }
+    return { token, seed, cookie: res.headers.get('set-cookie')?.split(';')[0] }
+  }
+  const save = async ({ token, seed }: { token: string; seed: number }, score: number) => {
+    find.mockResolvedValueOnce(fixture)
+    const res = await post({ game, token, seed, score, durationMs: 60_000 })
+    expect(res.status).toBe(200)
+    return res.json
+  }
+  const read = async (cookie = '', page = 1) => {
+    find.mockResolvedValueOnce(fixture)
+    const url = `http://localhost/api/leaderboard?game=${game}&page=${page}&limit=1`
+    const res = await leaderboardRead.handler(bind(new Request(url, { headers: { cookie } })))
+    return res.json()
+  }
+
+  try {
+    const first = await issue()
+    const second = await issue()
+    vi.setSystemTime(Date.now() + 60_000)
+    const leader = await save(first, 42)
+    expect(leader).toMatchObject({ rank: 1, total: 1, rival: null })
+    const opponent = {
+      alias: leader.alias,
+      parts: leader.parts,
+      suffix: leader.suffix,
+      rank: 1,
+      score: 42,
+    }
+    const result = await save(second, 42)
+    expect(result).toMatchObject({ rank: 2, total: 2, improved: true, rival: opponent })
+    const player = { alias: result.alias, parts: result.parts, suffix: result.suffix }
+    expect(await read(second.cookie)).toMatchObject({
+      player,
+      personalBest: 42,
+      rank: 2,
+      percentile: 100,
+    })
+    expect(await read(second.cookie, 2)).toMatchObject({
+      player,
+      personalBest: 42,
+      top: [{ ...player, score: 42, rank: 2 }],
+      rival: opponent,
+    })
+    // The nearest target for a guest is on page two. No private key leaves the API.
+    const guest = await read()
+    expect(guest).toMatchObject({ player: null, personalBest: null })
+    expect(guest.rival).toEqual({ ...player, score: 42, rank: 2 })
+    expect((await read(first.cookie)).rival).toBeNull()
+    const replay = await issue(second.cookie)
+    vi.setSystemTime(Date.now() + 60_000)
+    expect(await save(replay, 20)).toMatchObject({
+      improved: false,
+      submitted: 20,
+      score: 42,
+      rank: 2,
+      total: 2,
+    })
+    const personalRecord = await issue(second.cookie)
+    vi.setSystemTime(Date.now() + 60_000)
+    expect(await save(personalRecord, 45)).toMatchObject({
+      improved: true,
+      score: 45,
+      rank: 1,
+      total: 2,
+    })
+    expect(await read(second.cookie)).toMatchObject({
+      player,
+      personalBest: 45,
+      rank: 1,
+      rival: null,
+      percentile: 50,
+    })
+  } finally {
+    find.mockRestore()
+  }
+}, 30_000)

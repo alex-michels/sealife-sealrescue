@@ -27,15 +27,22 @@ export const PALETTE = {
     deep: '#123E48',
     floor: '#0B2832', // самый низ + цвет letterbox-полей
   },
-  rays: 'rgba(231,238,242,0.032)', // мягкие лучи света от поверхности (приглушённые, рассеянные)
-  bubble: 'rgba(231,238,242,0.45)',
+  // Sunlit shallows, distant reef and the tide pool in front of the kelp.
+  cove: {
+    glint: '#e5fff7', surface: '#56eced', shaft: '#85f7ff',
+    blue: '#096593', twilight: '#072856', abyss: '#041c36',
+    shelf: '#07445f', ledge: '#286e78', moss: '#42aaa1',
+    stone: '#14445b', shade: '#071e36', fan: '#e6956e', rose: '#a35566',
+  },
   kelp: ['#19524E', '#236B5F', '#2C7E68'], // baltic-зелёные водоросли (тёмное→светлее)
   rock: 'rgba(18,40,48,0.55)',
   seabed: 'rgba(12,32,40,0.6)',
 
   // — Тюлень: окрас «серки» (молодой тюлень после линьки белька) — серебристо-серый
-  // с контршейдингом (тёмная спина → светлый живот) и тёмными крапинами (как Weddell/grey seal).
+  // с контршейдингом (тёмная спина → светлый живот) и тёмными крапинами (Phoca vitulina).
   seal: {
+    web: '#33495D', // перепонка заднего ласта
+    flipper: '#728792', // рельеф пальцев
     back: '#5C6970', // спина — тёмный сланцево-серый (dorsal)
     body: '#98A4A9', // основной светло-серый (серка)
     belly: '#DDE3E4', // серебристый живот (ventral)
@@ -46,15 +53,17 @@ export const PALETTE = {
     whisker: 'rgba(237,241,243,0.9)',
   },
 
-  // — Рыбы: холодные «серебристые» схемы + тёплые акценты. {back, body, belly, eye}
+  // Countershading, reflected light and the flash of colour on a turning fin.
   fish: {
-    silver: { back: '#4E7C99', body: '#AFC6D4', belly: '#E4EDF2', eye: INK },
-    steel: { back: AZURE, body: '#86ADC4', belly: AZURE_SOFT, eye: INK },
-    teal: { back: '#17524C', body: '#4E9184', belly: '#CBE6DA', eye: INK }, // зеленее — отделить от steel/silver
-    pale: { back: '#9FB6C0', body: '#D3E0E6', belly: FOG, eye: INK },
-    coral: { back: '#B23A1F', body: BUOY, belly: '#FFC9A6', eye: '#2A0F0A' }, // приз, редко — ярче «золотистый»
-    sand: { back: '#C9B79A', body: SANDBANK, belly: '#F3ECDC', eye: INK }, // тёплый
-    squid: { back: '#AE6459', body: '#CD897C', belly: '#E5BCB2', eye: '#1B0B18' },
+    ink: '#07243C', pearl: '#FAFFF9',
+    silver: { back: '#1756AE', body: '#66C6FF', belly: '#E8FFFF', fin: '#3A93E2', eye: '#14274B' },
+    steel: { back: '#373B92', body: '#8EADFF', belly: '#EFFBFF', fin: '#B0C7FF', eye: '#191C49' },
+    teal: { back: '#066363', body: '#36DDAC', belly: '#DBFFF2', fin: '#5BE8C3', eye: INK },
+    pale: { back: '#427B9F', body: '#ADF0FD', belly: '#FFFCED', fin: '#FFCD63', eye: INK },
+    coral: { back: '#C23517', body: '#FF9222', belly: '#FFF199', fin: '#FF6032', eye: '#461D26' },
+    sand: { back: '#97543B', body: '#ECA25A', belly: '#FFF0BA', fin: '#EE8949', eye: '#422B31' },
+    squid: { back: '#912D62', body: '#FF6982', belly: '#FFD4AC', fin: '#FCA59E', eye: '#32193F' },
+    star: { back: '#B33040', body: '#FF775A', belly: '#FFD08B', fin: '#FFEBBB' },
     // ⚡ молниевая звезда (SH-13): электрический жёлто-белый + голубоватое свечение — единственная
     // «светящаяся» схема, читается и силуэтом (зигзаг-лучи), и цветом
     lightning: { back: '#E8B64A', body: '#FFE87A', belly: '#FFF6D8', eye: INK, glow: '#FFF4C2', spark: '#CFF0FF' },

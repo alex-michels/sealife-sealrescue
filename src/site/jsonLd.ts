@@ -47,6 +47,7 @@ export function articleJsonLd({
   publishedAt,
   updatedAt,
   isNews,
+  image,
 }: {
   site: SiteId
   locale: RouteLocale
@@ -56,6 +57,7 @@ export function articleJsonLd({
   publishedAt?: string | null
   updatedAt?: string | null
   isNews?: boolean
+  image?: string
 }): JsonLd {
   const cfg = sites[site]
   const chrome = chromeLocale(locale)
@@ -67,7 +69,7 @@ export function articleJsonLd({
     ...(description ? { description } : {}),
     inLanguage: chrome,
     mainEntityOfPage: `${base}/${locale}${path}`,
-    image: `${base}/brand/${site}/og-${chrome}.png`,
+    image: image ?? `${base}/brand/${site}/og-${chrome}.png`,
     // Дата выхода — та же, что видит читатель (CR-05). `updatedAt` отдаём отдельным полем:
     // склеивать их значило бы повторить ровно ту путаницу, которую CR-05 и разводил.
     ...(publishedAt ? { datePublished: publishedAt } : {}),

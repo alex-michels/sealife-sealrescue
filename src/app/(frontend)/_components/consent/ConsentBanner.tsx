@@ -32,7 +32,7 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
     <section
       role="region"
       aria-label={t(locale, 'consentTitle')}
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-card border border-border bg-surface p-4 shadow-lg sm:p-5"
+      className="consent-banner mx-auto mb-3 w-[calc(100%-1.5rem)] max-w-2xl rounded-card border border-border bg-surface p-4 shadow-lg sm:p-5"
     >
       <p className="text-sm">
         {t(locale, 'consentText')}{' '}

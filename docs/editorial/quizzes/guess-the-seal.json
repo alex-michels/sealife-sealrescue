@@ -1,0 +1,174 @@
+{
+  "slug": "guess-the-seal",
+  "format": "species",
+  "title": {
+    "en": "Which seal is it?",
+    "ru": "Угадай вид тюленя"
+  },
+  "description": {
+    "en": "Four silhouettes, four clues. Look at the whiskers, the nose and the markings. Choose a name to reveal the explanation.",
+    "ru": "Четыре силуэта и четыре подсказки. Присмотритесь к усам, форме носа и узору на шерсти. Выберите ответ, чтобы открыть объяснение."
+  },
+  "questions": [
+    {
+      "cue": "bearded",
+      "question": {
+        "en": "Look at the short snout and the long, thick white whiskers. Who is this?",
+        "ru": "Короткая морда и целая щётка длинных белых усов. Кто перед вами?"
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Northern elephant seal",
+            "ru": "Северный морской слон"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Bearded seal",
+            "ru": "Морской заяц"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Hooded seal",
+            "ru": "Хохлач"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "A bearded seal uses its sensitive whiskers to find food on the seafloor. Look for its broad, square front flippers too.",
+        "ru": "Морской заяц находит пищу на дне с помощью чувствительных усов. Ещё одна подсказка — широкие передние ласты с почти квадратным краем."
+      },
+      "source": {
+        "title": "NOAA Fisheries · Bearded seal",
+        "url": "https://www.fisheries.noaa.gov/species/bearded-seal",
+        "checkedAt": "2026-12-17",
+        "confidence": 0.95
+      }
+    },
+    {
+      "cue": "elephant",
+      "question": {
+        "en": "This adult male has a thick neck and a nose that hangs below his lower lip. Which species is he?",
+        "ru": "У этого взрослого самца мощная шея, а нос свисает ниже нижней губы. Кто это?"
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Northern elephant seal",
+            "ru": "Северный морской слон"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Hooded seal",
+            "ru": "Хохлач"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Ribbon seal",
+            "ru": "Полосатый тюлень"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "A male northern elephant seal grows a trunk-like nose as he matures. It helps his calls resonate during the breeding season.",
+        "ru": "Когда самец северного морского слона взрослеет, у него вырастает похожий на хобот нос. В сезон размножения он усиливает звучание криков самца."
+      },
+      "source": {
+        "title": "NOAA Fisheries · Northern elephant seal",
+        "url": "https://www.fisheries.noaa.gov/species/northern-elephant-seal",
+        "checkedAt": "2026-12-17",
+        "confidence": 0.95
+      }
+    },
+    {
+      "cue": "ribbon",
+      "question": {
+        "en": "Pale bands circle the neck, front flippers and hips of this dark adult male. Which seal is it?",
+        "ru": "На тёмной шерсти взрослого самца видны светлые кольца вокруг шеи, передних ласт и бёдер. Что за тюлень?"
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Bearded seal",
+            "ru": "Морской заяц"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Northern elephant seal",
+            "ru": "Северный морской слон"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Ribbon seal",
+            "ru": "Полосатый тюлень"
+          },
+          "isCorrect": true
+        }
+      ],
+      "explanation": {
+        "en": "The pattern is especially bold on adult male ribbon seals. The bands on young seals can be hard to see.",
+        "ru": "У взрослых самцов полосатого тюленя рисунок особенно контрастный. У молодых животных полосы бывают едва заметны."
+      },
+      "source": {
+        "title": "NOAA Fisheries · Ribbon seal",
+        "url": "https://www.fisheries.noaa.gov/species/ribbon-seal",
+        "checkedAt": "2026-12-17",
+        "confidence": 0.95
+      }
+    },
+    {
+      "cue": "hooded",
+      "question": {
+        "en": "An adult male has inflated a dark hood over the top of his snout. Which seal can do this?",
+        "ru": "У взрослого самца над мордой раздулся тёмный капюшон. Какой тюлень так умеет?"
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Ribbon seal",
+            "ru": "Полосатый тюлень"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Hooded seal",
+            "ru": "Хохлач"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Bearded seal",
+            "ru": "Морской заяц"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "A male hooded seal can inflate a sac over his face. He can also blow out part of his nasal septum like a pinkish-red balloon.",
+        "ru": "Самец хохлача может раздувать мешок над мордой. А ещё он умеет надувать часть носовой перегородки, и тогда появляется розовато-красный пузырь."
+      },
+      "source": {
+        "title": "NOAA Fisheries · Hooded seal",
+        "url": "https://www.fisheries.noaa.gov/species/hooded-seal",
+        "checkedAt": "2026-12-17",
+        "confidence": 0.95
+      }
+    }
+  ]
+}

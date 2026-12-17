@@ -45,6 +45,7 @@ const MATRIX: Record<string, { create: Actor[]; update: Actor[]; delete: Actor[]
   glossary: { create: STAFF, update: STAFF, delete: EDITORS },
   sources: { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
   'user-submissions': { create: EDITORS, update: EDITORS, delete: EDITORS },
+  'moderation-events': { create: [], update: [], delete: [] },
   'game-scores': { create: EDITORS, update: EDITORS, delete: EDITORS },
   'agent-proposals': { create: CONTENT_CREATORS, update: EDITORS, delete: EDITORS },
   'agent-runs': { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
@@ -63,11 +64,11 @@ const READ: Record<string, Actor[]> = {
   'agent-proposals': ROLES,
   'agent-runs': ROLES,
   'user-submissions': EDITORS,
+  'moderation-events': EDITORS,
 }
 
 let payload: Payload
 const users = {} as Record<RoleName, TestUser>
-let publishedId: number | string
 let draftId: number | string
 let agentTargetId: number | string
 
@@ -95,7 +96,7 @@ beforeAll(async () => {
   }
 
   // Фикстуры для read-фильтра черновиков + хука forceAgentDrafts.
-  const published = await payload.create({
+  await payload.create({
     collection: 'content',
     data: {
       type: 'article',
@@ -104,7 +105,6 @@ beforeAll(async () => {
       _status: 'published',
     },
   })
-  publishedId = published.id
   const draft = await payload.create({
     collection: 'content',
     data: { type: 'article', title: `${RUN} draft`, slug: `${RUN}-draft`, _status: 'draft' },

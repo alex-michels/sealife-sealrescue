@@ -1,7 +1,7 @@
 {
   "name": "Тюль-Охотник",
   "short_name": "Тюль-Охотник",
-  "start_url": ".",
+  "start_url": "./index.html",
   "display": "fullscreen",
   "background_color": "#021622",
   "theme_color": "#0a3555",
@@ -11,5 +11,7 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ]
+  ],
+  "scope": "./",
+  "id": "./"
 }

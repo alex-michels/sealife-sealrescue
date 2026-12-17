@@ -50,6 +50,24 @@ Drafts + `forceAgentDrafts`. **Доступ:** как у `content`. ⚠️ **`tr
 исходный текст вместе с разметкой `isCorrect`. Прохождение — GET-форма, состояние в URL, в БД
 ничего не пишется (`src/content/quiz.ts`).
 
+**M1-T21.** В строках вопросов `card` и `sourceUrl` общие для EN и RU. Значение
+`standard` или пустое поле сохраняет обычный формат. Для `myth` нужны два разных варианта,
+один правильный ответ, объяснение и ссылка HTTPS без реквизитов доступа. Редактор может
+сохранить неполную карточку в черновике. Перед публикацией проверяются все поля
+карточки. Вопросы с неполным переводом вариантов пропускаются целиком. При применении предложения
+в обеих локалях сохраняются идентификаторы вопросов и вариантов.
+
+Перед выпуском проверить [миграцию базы](migrations/M1-T21-quiz-cards.sql)
+на копии рабочей БД. Она расширяет основную и версионную таблицы без изменения
+существующих вопросов. [Процедура ревью](editorial/review.md#квизы).
+
+**M1-T22.** Для силуэта поле `card` хранит ключ `elephant`, `bearded`, `hooded` или
+`ribbon`. Имена ключей совпадают с `cue` в редакционном JSON. Компонент выбирает
+встроенный рисунок по ключу. Текст вопроса на каждом языке передаёт отличительные
+признаки. У карточки от двух до шести разных вариантов, один верный ответ,
+объяснение и источник. После M1-T21 проверить и применить
+[расширение обоих перечислений](migrations/M1-T22-quiz-silhouettes.sql).
+
 ### `media`
 
 `alt` (локализован, обязателен — WCAG/EAA + SEO) + файл. **CR-04:** `staticDir` абсолютный и вне каталога релиза (`MEDIA_DIR`, см. `src/media/storage.ts` и `DEPLOYMENT.md` §7a); оригинал пережимается в webp (снимает EXIF/GPS), производные `thumbnail`/`card`/`hero`; `focalPoint`+`crop`; только `image/*`. `sharp` передан в `buildConfig` — без этого вся обработка молча игнорируется.
@@ -187,13 +205,23 @@ UGC всегда на премодерации. Минимум данных: **e
 create и самоодобриться; закрыто в QA-25, контракт — `tests/int/user-submissions.int.spec.ts`).
 Прямые операции CRUD доступны только editor/admin. [Публичный обработчик](reporting.md)
 `POST /api/user-submissions/submit` проверяет данные и лимиты, в production требует
-Turnstile и отправляет заявку на премодерацию со статусом `pending`.
+Turnstile и отправляет заявку на премодерацию со статусом `pending`. При изменении
+содержимого прошлое решение сбрасывается, включая правки через штатный CRUD.
+
+### `moderation-events` — журнал модерации
+
+События `submitted`, `edited`, `approved`, `rejected`, `reopened` и `deleted` привязаны к
+номеру обращения. В журнале только `submissionId`, `actorId` сотрудника при наличии, `action`,
+`previousStatus`, `nextStatus` и системные поля записи. Обращение и сотрудник не подгружаются.
+[Доступ и миграция](reporting.md) описаны в инструкции по модерации.
 
 ### `reactions` — анонимные реакции
-Анонимные реакции на контент (без PII, без аккаунтов): `key` (`collection:id`), `emoji`, `count`.
-Source of truth — БД, не localStorage. **Доступ:** read публичный; create/update/delete `isEditor` —
-⚠️ атомарный публичный инкремент-эндпоинт (упомянут в комментарии `Community.ts`) пока **не реализован**
-(см. **M1-T12**), поэтому анонимный пользователь сегодня не может оставить реакцию через API вообще.
+Для пары `key` (`content:id`) и `emoji` хранится единственный обязательный целый
+счётчик `count` от нуля до `Number.MAX_SAFE_INTEGER`. Чтение публичное.
+Прямое создание, изменение и удаление доступны только editor/admin.
+Публичный [POST /api/reactions/increment](reactions.md) прибавляет единицу в PostgreSQL,
+если материал опубликован и доступен в запрошенной локали. У RU и EN общий счётчик.
+Персональные данные в коллекцию не записываются.
 
 ## Локализация / источники
 
@@ -258,6 +286,11 @@ Run score ≤494500 (API cap 500000); сортировка по score и created
 контролируют отдельные таблицы PostgreSQL в схеме `researcher_budget`. Изменение аудита в Payload
 не возвращает средства и не снимает защиту от повторного запуска.
 
+Для [SEO](agents/seo.md) действуют отдельные ограничения. Пока прогон выполняется, `logs` хранит
+ID служебной учётной записи. При завершении его заменяет отчёт, проверенный по `seoReportSchema`,
+или пустое значение при сбое. Результаты доступны только admin и editor. Агент завершает только
+свой активный прогон. Нельзя сменить тип прогона с SEO на другой или обратно.
+
 ## Пользователи
 
 ### `users` — staff-аккаунты
@@ -286,10 +319,11 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `media` | public | editor | editor | editor |
 | `glossary` | public | staff | staff | editor |
 | `sources` | logged-in | +agent | translator/+agent | editor |
+| `moderation-events` | editor | только внутренний хук | — | — |
 | `user-submissions` | editor | editor³ | editor | editor |
 | `game-scores` | public | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
-| `agent-runs` | logged-in | +agent | translator/+agent | editor |
+| `agent-runs` | logged-in, SEO только editor/admin | +agent | translator/+agent с ограничениями SEO | editor |
 | `reactions` | public | editor | editor | editor |
 | `users` | self only (admin: все) | admin | admin | admin⁴ |
 

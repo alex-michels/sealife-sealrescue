@@ -26,6 +26,8 @@ import { withContentAdminAudit } from './hooks/contentAdminRun'
 import { contentAdminEndpoint } from './endpoints/contentAdmin'
 import { gameConfigRead } from './endpoints/gameConfig'
 import { locales, defaultLocale, localeLabels } from './i18n/config'
+import { ModerationEvents } from './collections/ModerationEvents'
+import { staffView } from './admin/staffView'
 import { en } from '@payloadcms/translations/languages/en'
 import { ru } from '@payloadcms/translations/languages/ru'
 
@@ -95,6 +97,11 @@ const Media: CollectionConfig = {
 
 export default buildConfig({
   serverURL: process.env.SERVER_URL,
+  plugins: [
+    staffView('seoAudit', 'seo-audit', 'SeoAudit'),
+    staffView('moderation', 'moderation', 'Moderation'),
+    staffView('translations', 'translations', 'Translations'),
+  ],
   // CR-04: без явной передачи sharp Payload пишет предупреждение в лог и МОЛЧА игнорирует
   // imageSizes / resizeOptions / formatOptions — производные не генерируются, а оригинал
   // сохраняется как есть, вместе с EXIF. Пакет в зависимостях был; не хватало этой строки.
@@ -126,6 +133,7 @@ export default buildConfig({
     AgentProposals,
     withContentAdminAudit(AgentRuns),
     UserSubmissions,
+    ModerationEvents,
     Reactions,
     Media,
   ],

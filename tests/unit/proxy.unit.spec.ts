@@ -160,15 +160,14 @@ describe('CR-16: legal-only paths are rejected before list streaming', () => {
   )
 })
 
-describe('SR-12: static game directory entry', () => {
-  it.each(['/games/seal-run-v1', '/games/seal-run-v1/'])(
-    'redirects %s to index and preserves explicit language/seed',
-    (path) => {
-      const res = proxy(req(path + '?lang=ru&seed=route', { 'accept-language': 'de' }))
+describe.each(['/games/seal-run-v1', '/games/seal-hunt-v1'])('static game directory %s', (path) => {
+  it.each(['', '/'])(
+    'redirects with suffix "%s" and preserves language and game parameters',
+    (suffix) => {
+      const query = '?lang=ru&seed=route&s=21'
+      const res = proxy(req(path + suffix + query, { 'accept-language': 'de' }))
       expect(res.status).toBe(307)
-      expect(res.headers.get('location')).toBe(
-        'http://localhost:3000/games/seal-run-v1/index.html?lang=ru&seed=route',
-      )
+      expect(res.headers.get('location')).toBe(`http://localhost:3000${path}/index.html${query}`)
       expect(res.headers.has('x-middleware-rewrite')).toBe(false)
     },
   )

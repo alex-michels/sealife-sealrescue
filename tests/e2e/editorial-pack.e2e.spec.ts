@@ -6,6 +6,8 @@ import { AgentCMSClient } from '../../src/agents/cmsClient'
 import { queuePack } from '../../src/agents/queuePack'
 import { entrySchema, readPack } from '../../src/agents/editorialPack'
 import article from '../../docs/editorial/drafts/antarctic-fur-seal-family-calls.json'
+import species from '../../docs/editorial/quizzes/guess-the-seal.json'
+import myths from '../../docs/editorial/quizzes/seal-myths.json'
 import centers from '../../docs/rescue-centers/candidates.json'
 
 test('editorial pack · real agent key queues once, without trusting sources or writing content', async () => {
@@ -39,11 +41,11 @@ test('editorial pack · real agent key queues once, without trusting sources or 
       }
       return response
     })
-    const entries = [article, centers[0]].map((entry) => entrySchema.parse(entry))
+    const entries = [article, centers[0], myths, species].map((entry) => entrySchema.parse(entry))
     const result = await queuePack(client, entries)
-    expect(result.created + result.skipped).toBe(2)
-    if (process.env.CI) expect(result.created).toBe(2)
-    expect(await queuePack(client, entries)).toMatchObject({ created: 0, skipped: 2 })
+    expect(result.created + result.skipped).toBe(entries.length)
+    if (process.env.CI) expect(result.created).toBe(entries.length)
+    expect(await queuePack(client, entries)).toMatchObject({ created: 0, skipped: entries.length })
     for (const id of proposals) {
       const proposal = await payload.findByID({ collection: 'agent-proposals', id, depth: 0 })
       expect(proposal.status).toBe('pending')

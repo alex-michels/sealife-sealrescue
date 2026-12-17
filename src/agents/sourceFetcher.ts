@@ -13,7 +13,16 @@ const MAX_HTML_BYTES = 2_000_000
 export const MAX_SNAPSHOT_CHARS = 100_000
 
 /** Browser never accesses the network. TLS uses the checked IP and original SNI/Host. */
-export async function downloadSource(url: URL): Promise<string> {
+export async function downloadSource(
+  url: URL,
+  kind: 'source' | 'page' | 'sitemap' = 'source',
+): Promise<string> {
+  const xml = kind === 'sitemap'
+  const contentType = xml
+    ? /^(application|text)\/xml(;|$)/i
+    : kind === 'page'
+      ? /^(text\/html|application\/xhtml\+xml)(;|$)/i
+      : /^(text\/html|application\/xhtml\+xml|text\/plain)(;|$)/i
   const address = await resolvePublicSource(url)
   return new Promise((resolve, reject) => {
     const req = request(
@@ -26,9 +35,9 @@ export async function downloadSource(url: URL): Promise<string> {
         path: url.pathname + url.search,
         headers: {
           Host: url.host,
-          Accept: 'text/html,application/xhtml+xml,text/plain',
+          Accept: xml ? 'application/xml,text/xml' : 'text/html,application/xhtml+xml,text/plain',
           'Accept-Encoding': 'identity',
-          'User-Agent': 'SeaLife-Researcher/1.0',
+          'User-Agent': kind === 'source' ? 'SeaLife-Researcher/1.0' : 'SeaLife-SEO/1.0',
         },
         signal: AbortSignal.timeout(15_000),
       },
@@ -37,9 +46,7 @@ export async function downloadSource(url: URL): Promise<string> {
           // Redirects require a new, explicitly approved canonical source URL.
           if (
             response.statusCode !== 200 ||
-            !/^(text\/html|application\/xhtml\+xml|text\/plain)(;|$)/i.test(
-              response.headers['content-type'] ?? '',
-            ) ||
+            !contentType.test(response.headers['content-type'] ?? '') ||
             (response.headers['content-encoding'] &&
               response.headers['content-encoding'] !== 'identity')
           ) {

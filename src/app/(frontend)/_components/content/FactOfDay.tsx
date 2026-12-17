@@ -25,7 +25,10 @@ export function FactOfDay({
       <p className="mt-2 text-xl">{fact}</p>
       {speciesName &&
         (speciesHref ? (
-          <Link href={speciesHref} className="mt-2 inline-block text-sm text-primary underline">
+          <Link
+            href={speciesHref}
+            className="mt-2 inline-flex min-h-6 items-center text-sm text-primary underline"
+          >
             {speciesName}
           </Link>
         ) : (

@@ -53,6 +53,57 @@ export async function createPackDraft(req: PayloadRequest, doc: AgentProposal) {
     draft: true as const,
   }
   // Never update a pre-existing slug. Both locale writes and the proposal transition are atomic.
+  if ('questions' in entry) {
+    const localized = (locale: 'en' | 'ru') => ({
+      title: entry.title[locale],
+      description: entry.description[locale],
+      provenance: {
+        aiAssisted: true,
+        aiTranslated: locale === 'ru',
+        aiChecked: true,
+        humanReviewed: false,
+        sourceVerified: false,
+      },
+      _status: 'draft' as const,
+    })
+    const questions = entry.questions.map((q) => ({
+      card: 'cue' in q ? q.cue : ('myth' as const),
+      question: q.question.en,
+      explanation: q.explanation.en,
+      sourceUrl: q.source.url,
+      options: q.options.map((o) => ({ text: o.text.en, isCorrect: o.isCorrect })),
+    }))
+    const draft = await req.payload.create({
+      ...common,
+      collection: 'quizzes',
+      locale: 'en',
+      data: { slug: entry.slug, questions, ...localized('en') },
+    })
+    // The arrays are shared across locales. Keep both levels of row IDs on translation.
+    const translated = entry.questions.map((q, i) => {
+      const row = draft.questions?.[i]
+      if (!row?.id) throw new ReviewError('missing_question_id', 409)
+      return {
+        ...questions[i],
+        id: row.id,
+        question: q.question.ru,
+        explanation: q.explanation.ru,
+        options: q.options.map((o, j) => {
+          const id = row.options?.[j]?.id
+          if (!id) throw new ReviewError('missing_option_id', 409)
+          return { id, text: o.text.ru, isCorrect: o.isCorrect }
+        }),
+      }
+    })
+    await req.payload.update({
+      ...common,
+      collection: 'quizzes',
+      id: draft.id,
+      locale: 'ru',
+      data: { ...localized('ru'), questions: translated },
+    })
+    return draft.id
+  }
   if ('paragraphs' in entry) {
     const localized = (locale: 'en' | 'ru') => ({
       title: entry.title[locale],

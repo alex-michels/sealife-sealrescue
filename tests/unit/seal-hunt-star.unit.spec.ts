@@ -21,6 +21,7 @@ type PreyModule = {
   resetSpawnState: () => void
   scheduleStar: (world: { w: number; h: number }) => void
   starTick: (elapsedMs: number) => void
+  rotateRound: (oldWorld: { w:number; h:number },seal:Record<string,number>|null)=>void
   updatePrey: (
     dt: number,
     seal: { x: number; y: number; r: number; buffT?: number },
@@ -145,6 +146,45 @@ describe('расписание: сид-дисциплина и редкость'
     expect(star.x).toBeLessThanOrEqual(WORLD.w - bal.STAR.inset)
     expect(star.y).toBeGreaterThanOrEqual(bal.STAR.inset)
     expect(star.y).toBeLessThanOrEqual(WORLD.h - bal.STAR.inset)
+  })
+
+  it('QA-32 · поворот сохраняет план бонуса, позицию и скорость без повторного броска', () => {
+    prey.resetSpawnState()
+    prey.PREY.length=0
+    const original=Math.random
+    const rolls=[0,0.5,0.9,0.25]
+    let used=0
+    const portrait={w:WORLD.h,h:WORLD.w}
+    const seal={x:850,y:235,vx:50,vy:-20,px:850,py:235,angle:0}
+    try {
+      Math.random=()=>rolls[used++]
+      prey.scheduleStar(WORLD)
+      prey.rotateRound(WORLD,seal)
+      expect(seal).toMatchObject({x:305,y:850,px:305,py:850,vx:20,vy:50,angle:Math.PI/2})
+      prey.starTick(bal.STAR.windowMs[0])
+      expect(prey.PREY).toHaveLength(0)
+      prey.starTick(60_000)
+      expect(prey.PREY).toHaveLength(1)
+      const star=prey.PREY[0]
+      const inset=bal.STAR.inset
+      const x=inset+0.9*(WORLD.w-2*inset)
+      const y=inset+0.25*(WORLD.h-2*inset)
+      expect(star).toMatchObject({x:WORLD.h-y,y:x})
+      expect(star.y).toBeLessThanOrEqual(portrait.h-inset)
+      expect(star.x).toBeLessThanOrEqual(portrait.w-inset)
+      prey.rotateRound(portrait,seal)
+      expect(seal).toMatchObject({x:850,y:235,vx:50,vy:-20,angle:0})
+      expect(star).toMatchObject({x,y})
+      prey.PREY.length=0
+      prey.rotateRound(WORLD,null)
+      prey.starTick(60_000)
+      expect(prey.PREY).toHaveLength(0)
+      expect(used).toBe(4)
+    }finally{
+      Math.random=original
+      prey.resetSpawnState()
+      prey.PREY.length=0
+    }
   })
 
   it('до назначенного момента звезды нет (starTick до atMs — no-op)', () => {
