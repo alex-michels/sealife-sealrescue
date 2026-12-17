@@ -1,0 +1,33 @@
+[Unit]
+Description=SeaLife PostgreSQL backup and isolated restore (%i)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=sealife_backup
+Group=sealife_backup
+UMask=0077
+EnvironmentFile=/etc/sealife-backup/storage.conf
+LoadCredential=password:/etc/sealife-backup/password
+LoadCredential=access-id:/etc/sealife-backup/access-id
+LoadCredential=secret-key:/etc/sealife-backup/secret-key
+RuntimeDirectory=sealife-backup
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/flock -n /run/sealife-backup/job.lock /usr/bin/python3 -I -B /usr/local/lib/sealife/postgres_backup.py %i
+TimeoutStartSec=90min
+LimitCORE=0
+NoNewPrivileges=true
+CapabilityBoundingSet=
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+# Rootless Docker uses /run/user, which ProtectHome=true would hide.
+InaccessiblePaths=-/home -/root
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true

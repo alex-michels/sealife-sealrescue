@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly SeaLife PostgreSQL backup and restore drill (UTC)
+
+[Timer]
+OnCalendar=*-*-* 02:45:00 UTC
+AccuracySec=1min
+Persistent=true
+Unit=sealife-pg-backup@run.service
+
+[Install]
+WantedBy=timers.target
