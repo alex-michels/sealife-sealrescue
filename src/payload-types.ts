@@ -736,7 +736,7 @@ export interface Game {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Анонимные результаты мини-игр (лидерборд). PII не хранится.
+ * Внутренние строки недельной таблицы результатов.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "game-scores".
