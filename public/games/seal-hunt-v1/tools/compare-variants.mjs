@@ -159,7 +159,6 @@ PROFILES.forEach((p, pi) => {
 console.log('─'.repeat(60));
 
 console.log('\nFAIRNESS (cross-profile spread; lower = fairer) + difficulty (grand mean catch):');
-const tag = { main: '', hybrid: '', varied: '' };
 const spreads = {};
 for (const v of VARIANTS) {
   const s = spreadPct(perVariantMeans[v.key]);

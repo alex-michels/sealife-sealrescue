@@ -1051,9 +1051,11 @@ players (auth: true)
   `eslint-config-next` → `fast-glob` → `micromatch` (lint, dev): паттерны — наши собственные, внешнего
   ввода нет. Алерт закрыт как tolerable risk с этим обоснованием; вернуться, когда выйдет патч.
 
-* [x] **SEC-10** Обновление зависимостей и проверка совместимости 2026-12-15. *[M]*
-  Payload 3.96.0, Next.js 16.5.1, React 19.3.1, Node 24 от 24.22.3. Проверка peer-зависимостей
-  снова включена. Корневой `npm audit` после обновления lockfile — 0 предупреждений.
+* [x] **SEC-10** Обновление зависимостей и проверка совместимости 2026-12-17. *[M]*
+  [Payload 3.97.0](https://github.com/payloadcms/payload/releases/tag/v3.97.0) и
+  [Next.js 16.5.2](https://github.com/vercel/next.js/releases/tag/v16.5.2) включают
+  исправления безопасности. LangChain Core 1.5.6, React 19.3.1, Node 24 от 24.22.3.
+  Проверка peer-зависимостей включена. Корневой `npm audit` после обновления lockfile — 0 предупреждений.
   До обновления зависимостей в `@esbuild-kit/core-utils`, `@lexical/headless` и `monaco-editor`
   действуют точечные overrides для esbuild, happy-dom и DOMPurify. При следующем обновлении
   проверять возможность их удаления. Подготовка VPS — `DEPLOYMENT.md` §1.
