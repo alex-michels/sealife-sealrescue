@@ -1,12 +1,32 @@
 import type { Locale } from '@/i18n/config'
-import { answerParam, quizReference, type QuizQuestion } from '@/content/quiz'
+import { QuizSilhouette } from './QuizSilhouette'
+import { isSilhouette, answerParam, quizReference, type QuizQuestion } from '@/content/quiz'
 
 const copy = {
-  en: { myth: 'Myth or fact?', answer: 'See the explanation', source: 'Source' },
-  ru: { myth: 'Миф или правда?', answer: 'Посмотреть объяснение', source: 'Источник' },
+  en: {
+    myth: 'Myth or fact?',
+    species: 'Which seal is it?',
+    answer: 'See the explanation',
+    source: 'Source',
+  },
+  ru: {
+    myth: 'Миф или правда?',
+    species: 'Угадай вид',
+    answer: 'Посмотреть объяснение',
+    source: 'Источник',
+  },
 }
 
 type Props = { locale: Locale; question: QuizQuestion }
+
+export function QuizPicture({ question }: { question: QuizQuestion }) {
+  if (!isSilhouette(question.card)) return null
+  return (
+    <div className="mb-4 rounded-card bg-surface-info p-2">
+      <QuizSilhouette cue={question.card} />
+    </div>
+  )
+}
 
 export function QuizExplanation({ locale, question }: Props) {
   const reference = quizReference(question.sourceUrl)
@@ -34,12 +54,20 @@ export function QuizCard({ locale, question, index }: Props & { index: number })
   return (
     <fieldset className="group min-w-0 rounded-card border border-border bg-surface p-4 sm:p-6">
       <legend className="px-2 font-mono text-sm text-heading">
-        {String(index + 1).padStart(2, '0')} · {labels.myth}
+        {String(index + 1).padStart(2, '0')} ·{' '}
+        {isSilhouette(question.card) ? labels.species : labels.myth}
       </legend>
+      <QuizPicture question={question} />
       <p id={`claim-${index}`} className="text-xl font-medium text-heading">
         {question.question}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div
+        className={
+          isSilhouette(question.card)
+            ? 'mt-4 grid gap-2 sm:grid-cols-2'
+            : 'mt-4 flex flex-wrap gap-2'
+        }
+      >
         {question.options?.map((option, i) => (
           <label
             key={i}

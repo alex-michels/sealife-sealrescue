@@ -1,9 +1,21 @@
 import { ValidationError, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload'
 import type { Quiz } from '../payload-types'
-import { answerableQuestions, quizReference } from '../content/quiz'
+import {
+  answerableQuestions,
+  quizReference,
+  silhouetteCues,
+  type SilhouetteCue,
+} from '../content/quiz'
 import { readPublishedOrStaff, canCreateContent, canUpdateContent, isEditor } from '../access/roles'
 import { forceAgentDrafts } from '../hooks/contentHooks'
 import { provenanceField } from '../fields/provenance'
+
+const cueLabels: Record<SilhouetteCue, string> = {
+  elephant: 'Северный морской слон',
+  bearded: 'Морской заяц',
+  hooded: 'Хохлач',
+  ribbon: 'Полосатый тюлень',
+}
 
 // Editors may save a work in progress. Only complete cards can go live.
 const validatePublishedCards: CollectionBeforeChangeHook<Quiz> = ({ data, originalDoc }) => {
@@ -17,7 +29,7 @@ const validatePublishedCards: CollectionBeforeChangeHook<Quiz> = ({ data, origin
           {
             path: 'questions.' + index + '.card',
             message:
-              'Заполните вопрос, два разных варианта, один верный ответ, объяснение и HTTPS-ссылку на источник.',
+              'Заполните вопрос, варианты без повторов, один верный ответ, объяснение и HTTPS-ссылку на источник.',
           },
         ],
       })
@@ -55,10 +67,11 @@ export const Quizzes: CollectionConfig = {
           options: [
             { label: 'Обычный вопрос', value: 'standard' },
             { label: 'Миф или правда?', value: 'myth' },
+            ...silhouetteCues.map((value) => ({ label: 'Силуэт · ' + cueLabels[value], value })),
           ],
           admin: {
             description:
-              'Для мифа нужны два варианта, один верный ответ, объяснение и ссылка на источник.',
+              'У мифа два варианта, у силуэта от двух до шести. Добавьте текстовую подсказку к силуэту, один верный ответ, объяснение и ссылку на источник.',
           },
         },
         {

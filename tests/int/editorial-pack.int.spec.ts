@@ -5,6 +5,7 @@ import config from '@/payload.config'
 import { reviewProposal } from '@/agents/reviewService'
 import { packProposal, entrySchema, citations } from '@/agents/editorialPack'
 import type { AgentProposal } from '@/payload-types'
+import species from '../../docs/editorial/quizzes/guess-the-seal.json'
 import myths from '../../docs/editorial/quizzes/seal-myths.json'
 import centers from '../../docs/rescue-centers/candidates.json'
 import article from '../../docs/editorial/drafts/antarctic-fur-seal-family-calls.json'
@@ -27,7 +28,7 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
     })
   }
   try {
-    for (const raw of [article, centers[0], myths]) {
+    for (const raw of [article, centers[0], myths, species]) {
       const entry = entrySchema.parse(raw)
       const ids: number[] = []
       for (const { url } of citations(entry)) {
@@ -119,7 +120,7 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
               sourceVerified: false,
             },
             questions: entry.questions.map((q) => ({
-              card: entry.format,
+              card: 'cue' in q ? q.cue : 'myth',
               question: q.question[locale],
               explanation: q.explanation[locale],
               sourceUrl: q.source.url,

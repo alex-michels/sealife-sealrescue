@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
+import { silhouetteCues } from '../content/quiz'
 import { topicSlugs } from '../content/topics'
 import type { AgentProposal } from '../payload-types'
 import manifest from './editorialManifest.json'
@@ -71,6 +72,14 @@ const question = z.strictObject({
     .array(z.strictObject({ text: bilingual, isCorrect: z.boolean() }))
     .min(2)
     .max(6)
+    .refine(
+      (values) =>
+        (['en', 'ru'] as const).every(
+          (locale) =>
+            new Set(values.map((o) => o.text[locale].toLowerCase())).size === values.length,
+        ),
+      'Duplicate option',
+    )
     .refine((values) => values.filter((option) => option.isCorrect).length === 1),
   explanation: bilingual,
   source: z.strictObject({
@@ -100,7 +109,17 @@ const quiz = z
       ),
     'Use the same myth and fact options in both languages',
   )
-export const entrySchema = z.union([article, center, quiz])
+const speciesQuiz = z.strictObject({
+  slug,
+  format: z.literal('species'),
+  title: bilingual,
+  description: bilingual,
+  questions: z
+    .array(question.extend({ cue: z.enum(silhouetteCues) }))
+    .min(1)
+    .max(20),
+})
+export const entrySchema = z.union([article, center, quiz, speciesQuiz])
 export type Entry = z.infer<typeof entrySchema>
 export function citations(entry: Entry) {
   if ('questions' in entry) {
