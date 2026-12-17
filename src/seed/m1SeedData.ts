@@ -244,8 +244,9 @@ export const gamesSeed: GameSeed[] = [
       ru: 'Лови рыбу тюленем за 60 секунд.',
       en: 'Hunt fish as a seal in 60 seconds.',    },
     how: {
-      ru: 'Управление: тяни/веди указателем или стрелками — тюлень плывёт за курсором. Цель: поймать как можно больше рыбы за 60 секунд. Кнопки «Старт», «Пауза» и звук — на панели игры.',
-      en: 'Controls: drag/point or use arrow keys — the seal follows the cursor. Goal: catch as many fish as you can in 60 seconds. Start, Pause and sound buttons are in the game toolbar.',    },
+      en: 'Beat your weekly best in 60 seconds. Hold and drag to swim, or use WASD or the arrow keys. Release to glide. Press P or Esc to pause.\nEach catch earns 1 point. A lightning star earns 5 and doubles your speed for 3 seconds. Catch again within 2 seconds to keep your streak going.\nEarn up to three medals in one round. The daily hunt changes at midnight UTC. Medals and streaks don’t change your score. Share your result to challenge a friend.',
+      ru: 'Побей свой рекорд недели за 60 секунд. Веди тюленя пальцем или мышью с зажатой кнопкой, стрелками или WASD. Отпусти, чтобы скользить по инерции. P или Esc — пауза.\nКаждая добыча приносит 1 очко. Звезда-молния даёт 5 очков и удваивает скорость на 3 секунды. Поймай следующую добычу за 2 секунды, чтобы продолжить серию.\nЗаработай до трёх медалей за раунд. Охота дня меняется в полночь по UTC. Медали и серии не влияют на счёт. Поделись результатом и брось вызов другу.',
+    },
     embed: '/games/seal-hunt-v1/index.html',
     showCover: false,
     order: 0,

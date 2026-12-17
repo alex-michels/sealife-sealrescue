@@ -192,14 +192,14 @@ test('QA-33 · two releases refresh online, survive offline and preserve other c
         '/en/privacy',
         '/api/leaderboard/start?game=seal-the-hunter',
         './index.html?lang=ru',
-        './assets/cover_mobile.webp',
+        './assets/hunt.webp',
       ]) {
         if (!(await fetch(path)).ok) throw new Error('fixture request failed')
       }
     })
     const urls = () =>
       page.evaluate(async (key) => (await (await caches.open(key)).keys()).map((r) => r.url), next)
-    await expect.poll(urls).toContain(origin + scope + 'assets/cover_mobile.webp')
+    await expect.poll(urls).toContain(origin + scope + 'assets/hunt.webp')
     for (const url of await urls()) {
       expect(url.startsWith(origin + scope)).toBe(true)
       expect(new URL(url).search).toBe('')

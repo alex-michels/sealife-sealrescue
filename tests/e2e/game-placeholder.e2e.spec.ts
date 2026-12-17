@@ -52,7 +52,7 @@ test.describe('Seal The Hunter — standalone-заглушка', () => {
 
     await expect(page.locator('#overlay')).toBeVisible()
     await expect(page.locator('#comingSoon')).toBeHidden()
-    await expect(page.locator('#btnStart')).toBeVisible()
+    await expect(page.locator('#btnAgain')).toBeVisible()
   })
 
   test('во фрейме флаг игнорируется — заглушки нет даже при off', async ({ page }) => {

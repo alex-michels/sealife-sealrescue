@@ -280,3 +280,42 @@ for (const locale of ['ru', 'en', 'de'] as const) {
  legalDocs.privacy[locale].sections.push({ heading: 'Seal Run', paragraphs: sealRunStorage[locale] })
  legalDocs.privacy[locale].updated = '2026-09-10'
 }
+
+// SH-15. Both launch modes use the same leaderboard and static file cache.
+const sealHunterStorage: Record<LegalLang, LegalSection> = {
+  ru: {
+    heading: 'Тюль-Охотник',
+    paragraphs: [
+      'Играть можно без аккаунта и адреса электронной почты. По окончании онлайн-раунда игра автоматически отправляет результат на сервер. В открытом рейтинге видны ваш игровой псевдоним, место и лучший счёт за неделю. Офлайн-результаты остаются в памяти вкладки и позже не отправляются.',
+      'При запуске онлайн-раунда сервер устанавливает cookie seal_hunt_player со случайным подписанным идентификатором. Он связывает повторные попытки с вашим рекордом до понедельника, 00:00 UTC. Cookie действует для /api/leaderboard (HttpOnly, SameSite=Lax). Если удалить его в браузере, новая попытка не будет связана с прежней записью. Просмотр рейтинга сам по себе cookie не создаёт.',
+      'Сервер хранит псевдоним, недельный ключ игрока, лучший счёт и длительность раунда. После смены недели прежняя доска сохраняется минимум 30 минут для завершения начатых раундов. Затем сервер удаляет старые записи при последующих отправках. Для ограничения частоты запросов сервер временно обрабатывает IP-адрес в памяти и не записывает его в таблицу результатов.',
+      'Только при явном выборе языка или изменении звука игра записывает seal_hunt_lang или seal_hunt_sound в localStorage. При открытии игры браузер может сохранить файлы игры для работы без сети. В этот кэш не попадают результаты, ответы API и параметры ссылок. Очистка данных сайта удаляет настройки и кэш.',
+      'Если вы делитесь вызовом, ссылка содержит язык игры и счёт за этот раунд. Получатель увидит этот счёт.',
+    ],
+  },
+  en: {
+    heading: 'Seal The Hunter',
+    paragraphs: [
+      'You can play without an account or email address. When an online round ends, the game automatically sends your result to the server. The public leaderboard shows your game alias, rank and best score for the week. Offline results stay in this tab’s memory and are never uploaded later.',
+      'Starting an online round sets the seal_hunt_player cookie. Its random signed identifier links repeat attempts to your weekly best until Monday at 00:00 UTC. The cookie is limited to /api/leaderboard (HttpOnly, SameSite=Lax). If you delete it in your browser, new attempts will no longer link to the previous entry. Viewing the leaderboard alone does not set this cookie.',
+      'The server stores your game alias, weekly player key, best score and round duration. After the weekly reset, the previous board stays available for at least 30 minutes to let players finish rounds already in progress. Later score submissions trigger removal of old records. The server temporarily processes your IP address in memory to limit requests and does not store it in the scores table.',
+      'Only choosing a language or changing the sound setting writes seal_hunt_lang or seal_hunt_sound to localStorage. When you open the game, your browser may cache game files for offline play. This cache excludes results, API responses and link parameters. Clearing site data removes these settings and the cache.',
+      'When you share a challenge, the link includes the game language and your score for that round. The recipient can see that score.',
+    ],
+  },
+  de: {
+    heading: 'Seal The Hunter',
+    paragraphs: [
+      'Sie können ohne Konto und ohne E-Mail-Adresse spielen. Am Ende einer Online-Runde übermittelt das Spiel Ihr Ergebnis automatisch an den Server. Die öffentliche Rangliste zeigt Ihr Pseudonym, Ihren Rang und Ihre höchste Punktzahl der Woche. Offline-Ergebnisse bleiben im Arbeitsspeicher dieses Tabs und werden auch später nicht übermittelt.',
+      'Beim Start einer Online-Runde setzt der Server das Cookie seal_hunt_player. Die zufällige, signierte Kennung ordnet weitere Versuche bis Montag um 00:00 Uhr UTC Ihrem Wochenrekord zu. Das Cookie gilt nur für /api/leaderboard (HttpOnly, SameSite=Lax). Wenn Sie es im Browser löschen, werden neue Versuche dem bisherigen Eintrag nicht mehr zugeordnet. Beim bloßen Aufruf der Rangliste wird dieses Cookie nicht gesetzt.',
+      'Der Server speichert Ihr Pseudonym, einen wöchentlichen Spielerschlüssel, Ihre höchste Punktzahl und die Rundendauer. Nach dem Wochenwechsel bleibt die bisherige Rangliste mindestens 30 Minuten erhalten, damit laufende Runden noch gewertet werden können. Weitere Ergebnisübermittlungen lösen anschließend die Löschung alter Einträge aus. Zur Begrenzung der Anfragen verarbeitet der Server Ihre IP-Adresse vorübergehend im Arbeitsspeicher. Sie wird nicht in der Ergebnistabelle gespeichert.',
+      'Erst wenn Sie die Sprache wählen oder die Toneinstellung ändern, speichert das Spiel seal_hunt_lang oder seal_hunt_sound im localStorage. Beim Öffnen des Spiels kann Ihr Browser Spieldateien für den Offline-Betrieb zwischenspeichern. Ergebnisse, API-Antworten und URL-Parameter gelangen nicht in diesen Cache. Beim Löschen der Websitedaten werden auch diese Einstellungen und der Cache entfernt.',
+      'Wenn Sie eine Herausforderung teilen, enthält der Link die Spielsprache und Ihre Punktzahl für diese Runde. Wer den Link erhält, kann diese Punktzahl sehen.',
+    ],
+  },
+}
+
+for (const locale of ['ru', 'en', 'de'] as const) {
+  legalDocs.privacy[locale].sections.push(sealHunterStorage[locale])
+  legalDocs.privacy[locale].updated = '2026-12-16'
+}

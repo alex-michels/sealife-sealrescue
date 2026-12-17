@@ -2,7 +2,40 @@
 
 > **Cross-session handoff.** Read this + [`game-seal-hunter.md`](game-seal-hunter.md) (technical
 > reference) to get full context with no re-explanation. Game code: `public/games/seal-hunt-v1/`.
-> Last updated: **2026-07-26.**
+> Last updated **2026-12-17.**
+
+## SH-18 · 2026-12-17
+
+The nine fish now have individual profiles, fins and tail shapes. The squid has
+independently moving arms. Rounded, spotted sea stars are distinct from the glowing
+lightning pickup. The rendering module caches the rigid parts once per species.
+On tall phones the new sloop rides the swell beside the target, with the replay
+pace indicator below the target. See [rendering and checks](game-seal-hunter.md).
+
+## SH-16 and SH-17 · 2026-12-17
+
+The seal has five claws on each foreflipper and a short central tail between the spread
+hind feet. Preserve these features on the cover and in the renderer. The underwater
+scene now uses cached reef and surface details. The weekly board supplies the next
+opponent across page boundaries. Players can pick another score with the flag control.
+Six titles reflect the confirmed weekly best. Daily medals, a six-split finish chart and
+a pace comparison use only in-memory round data. The game and fairness harness both
+start with a fresh edge bag and use integer timestamps for all 3600 simulation ticks.
+See [rules and test commands](game-seal-hunter.md).
+
+## SH-15 · 2026-12-16
+
+The standalone game and embedded player now share instant retries, daily medals,
+a weekly board and score challenges. The dorsal seal uses lateral lumbar motion and
+paired near-vertical hind feet. See [the current game guide](game-seal-hunter.md) for
+research references, scoring rules and verification commands. The earlier entries below
+describe the versions tested at the time.
+
+In the local Chromium check, both modes completed real rounds against disposable Postgres.
+A target of 42 produced a win at 44 and a one-point gap at 42. The final serial browser
+suite passed all 29 checks, with 598,563 bytes in the runtime and a median of 39 FPS on
+this machine at 960 × 540. Device performance will vary. The delayed-response test covers
+replay while a receipt is pending and play with storage disabled.
 
 > **2026-07-12 — публичная альфа игры decommissioned.** Владелец завершил альфа-тест:
 > сервисы `sealife`+`caddy` на VPS остановлены и выключены (workflow **Shutdown alpha (VPS)** →
