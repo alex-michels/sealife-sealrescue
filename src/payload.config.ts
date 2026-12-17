@@ -98,6 +98,7 @@ export default buildConfig({
   plugins: [
     staffView('seoAudit', 'seo-audit', 'SeoAudit'),
     staffView('moderation', 'moderation', 'Moderation'),
+    staffView('translations', 'translations', 'Translations'),
   ],
   // CR-04: без явной передачи sharp Payload пишет предупреждение в лог и МОЛЧА игнорирует
   // imageSizes / resizeOptions / formatOptions — производные не генерируются, а оригинал

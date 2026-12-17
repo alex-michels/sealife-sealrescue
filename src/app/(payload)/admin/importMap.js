@@ -24,9 +24,11 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { ProposalReviewLink as ProposalReviewLink_4492abeaea4b0cdc6fe9e677f69f44ee } from '../../../app/(payload)/admin/components/ProposalReviewLink'
 import { SeoAuditLink as SeoAuditLink_e80253519d37a8ca7cc44de607baffcd } from '../../../app/(payload)/admin/components/SeoAuditLink'
 import { ModerationLink as ModerationLink_45e06ba281d577fc2787c113af6922f7 } from '../../../app/(payload)/admin/components/ModerationLink'
+import { TranslationsLink as TranslationsLink_19a931d6d4e1300bf11309aaa5782abb } from '../../../app/(payload)/admin/components/TranslationsLink'
 import { ProposalReviewView as ProposalReviewView_47b921afe2b062c73236ef8ceb8cdedc } from '../../../app/(payload)/admin/components/ProposalReviewView'
 import { SeoAuditView as SeoAuditView_f3db04559e7241450b29b746e43ee86b } from '../../../app/(payload)/admin/components/SeoAuditView'
 import { ModerationView as ModerationView_16119ae3080292b6f6f3d52e3ea45c5b } from '../../../app/(payload)/admin/components/ModerationView'
+import { TranslationsView as TranslationsView_353b7c0aab729fb3d890898c4d65708e } from '../../../app/(payload)/admin/components/TranslationsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -57,8 +59,10 @@ export const importMap = {
   "/app/(payload)/admin/components/ProposalReviewLink#ProposalReviewLink": ProposalReviewLink_4492abeaea4b0cdc6fe9e677f69f44ee,
   "/app/(payload)/admin/components/SeoAuditLink#SeoAuditLink": SeoAuditLink_e80253519d37a8ca7cc44de607baffcd,
   "/app/(payload)/admin/components/ModerationLink#ModerationLink": ModerationLink_45e06ba281d577fc2787c113af6922f7,
+  "/app/(payload)/admin/components/TranslationsLink#TranslationsLink": TranslationsLink_19a931d6d4e1300bf11309aaa5782abb,
   "/app/(payload)/admin/components/ProposalReviewView#ProposalReviewView": ProposalReviewView_47b921afe2b062c73236ef8ceb8cdedc,
   "/app/(payload)/admin/components/SeoAuditView#SeoAuditView": SeoAuditView_f3db04559e7241450b29b746e43ee86b,
   "/app/(payload)/admin/components/ModerationView#ModerationView": ModerationView_16119ae3080292b6f6f3d52e3ea45c5b,
+  "/app/(payload)/admin/components/TranslationsView#TranslationsView": TranslationsView_353b7c0aab729fb3d890898c4d65708e,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
