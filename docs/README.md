@@ -55,6 +55,8 @@
 | [Roadmap.md](Roadmap.md) | Задачи по ID (M0/M1/M2…), статусы `[ ]`/`[x]`/`[~]`/`[!]`; сквозные треки SEC/EU/**BIO**/DESIGN/QA. Последняя сверка с реализацией и тестами — 2026-12-15 |
 | [seal-run-review-2026-09-10.md](seal-run-review-2026-09-10.md) | SR-аудит: причина CI failure, исправления UI/графики/валидации, проверка задач и границы rollout |
 | [DESIGN_BRIEF.md](DESIGN_BRIEF.md) | Дизайн-направление (Foggy Coastal Utility), токены, типографика, компоненты |
+| [Карта данных](data-inventory.md) | Сбор, доступ, хранение и внешние сервисы (EU-01) |
+| [Запросы на доступ и удаление](data-requests.md) | Порядок действий оператора (EU-02) |
 | [COMPLIANCE_EU_DE.md](COMPLIANCE_EU_DE.md) | EU/DE-комплаенс: Impressum, GDPR/TDDDG, DSA, AI Act |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Хостинг (Contabo VPS), CI-деплой из `main` (Next standalone → Caddy + systemd), окружения (Neon dev / self-hosted prod), публичный alpha игры. Инфра-конфиги — [`deploy/`](../deploy/) |
 | [INFRA.md](INFRA.md) | IaC-стратегия: day‑0 vs day‑2, слои (Terraform / cloud-init / Ansible / Actions / justfile), Postgres без reinstall, media на object storage, хостинг AI-агентов (OpenClaw), секреты, дорожная карта |

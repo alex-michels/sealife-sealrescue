@@ -135,7 +135,7 @@ src/
 | Черновик виден только сотруднику | draft-режим включает `/api/preview` после проверки сессии Payload (роли staff); детальные роуты читают `draft: true` только в этом режиме, списки/лента/sitemap — всегда published-only (CR-08) |
 | Непереведённый документ не отдаётся под чужой локалью | `localization.fallback: false` + гейт `translatedWhere()` (`i18n/translated.ts`) во всех публичных чтениях; деталь → 404, hreflang и sitemap считают доступность `localesWithContent()` |
 | Email с публичных пользователей не собираем | схема коллекций (нет email-полей в UGC; только `contactHandle`) |
-| Лидерборд анонимный (без PII) | `game-scores`: хэш `playerKey`, без IP/email/аккаунтов |
+| Недельная доска | Публичная проекция через `/api/leaderboard`. Прямое чтение `game-scores` только у editor/admin |
 | Неизвестная локаль / несуществующий slug / контент под `/de` → 404 | `proxy.ts` + `[locale]` route guard |
 | Бренд и соцкарточка различаются по сайту | `site/social.ts`: `metadataBase`, полный `openGraph`/`twitter` и иконки берутся из `sites[site]`; ассеты — `public/brand/<site>/` (CR-10). Корневой `favicon.ico` не подошёл бы: он один на приложение |
 | Контент одного сайта не резолвится на домене другого | списочные роуты — через `getSection()`; канонический `/[locale]/[slug]` — гейт по `contentSite` (`content` принадлежит sealife), тем же фактом живёт и sitemap (CR-02) |

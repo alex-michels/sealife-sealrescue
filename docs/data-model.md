@@ -244,12 +244,12 @@ URL-источники для агентов и проверки rescue-данн
 ## Игры
 
 ### `game-scores` — анонимный лидерборд
-EU-чистая модель: **нет PII** (ни email, ни IP, ни аккаунтов, ни сырого seed). `playerKey` —
-недельный односторонний `sha256(seed:game:season)` (только для дедупа строки за неделю, ротируется и
-удаляется при сбросе). Имя локализуемо: `nameParts` + `baseAlias` (EN) + `suffix`; `alias` — EN display
+В таблице нет email, IP, аккаунтов или исходного игрового идентификатора. Недельный ключ
+`playerKey` используется для дедупликации. Доска переключается сразу, а очистка старых строк
+выполняется при отправке результатов. См. [условия очистки](data-inventory.md). Имя локализуемо: `nameParts` + `baseAlias` (EN) + `suffix`; `alias` — EN display
 для админки. `season` (ISO-неделя). Доска **единая** — поле `board` (desktop/mobile) удалено 2026-07-03
 (консистентность с Seal Run, см. [game-seal-hunter.md](game-seal-hunter.md) § Fairness).
-**Доступ:** read публичный (нет PII); create/update/**delete** `isEditor` — публичная запись идёт ТОЛЬКО через
+**Доступ.** Прямое чтение и запись доступны только `isEditor`. Публичный рейтинг и отправка очков идут через
 валидирующий server-authoritative endpoint (local API, overrideAccess). См. [api.md](api.md) и
 [game-seal-hunter.md](game-seal-hunter.md).
 
@@ -321,7 +321,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `sources` | logged-in | +agent | translator/+agent | editor |
 | `moderation-events` | editor | только внутренний хук | — | — |
 | `user-submissions` | editor | editor³ | editor | editor |
-| `game-scores` | public | editor¹ | editor¹ | editor |
+| `game-scores` | editor | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
 | `agent-runs` | logged-in, SEO только editor/admin | +agent | translator/+agent с ограничениями SEO | editor |
 | `reactions` | public | editor | editor | editor |

@@ -57,7 +57,7 @@ const MATRIX: Record<string, { create: Actor[]; update: Actor[]; delete: Actor[]
 const READ: Record<string, Actor[]> = {
   'rescue-centers': EVERYONE,
   glossary: EVERYONE,
-  'game-scores': EVERYONE,
+  'game-scores': EDITORS,
   reactions: EVERYONE,
   media: EVERYONE,
   sources: ROLES, // isLoggedIn

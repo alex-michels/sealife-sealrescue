@@ -8,7 +8,7 @@ import { gameSigningKey, weeklyIdentity } from '../games/weeklyIdentity'
 /**
  * Server-authoritative лидерборд (SH-06/07). Публичный клиент НЕ пишет в БД напрямую —
  * только через эти endpoints: валидация (Zod), анти-чит (плаузибилити-капы),
- * transient rate-limit (IP в БД НЕ хранится). PII не хранится.
+ * ограничение частоты по краткоживущим счётчикам без записи IP.
  *
  * Имя игрока локализуемо и варьируется по шаблонам (Adj/Mod/Pref-/-Suf + Noun), что
  * расширяет пространство имён до ~40k без чисел. Идентичность собирается из (seed, game)
@@ -267,7 +267,9 @@ async function pruneOldSeasons(req: PayloadRequest): Promise<void> {
   }
 }
 
-// — Transient rate-limit (в памяти, без сохранения IP).
+// Store only keyed digests and timestamps in this process. Keep the sliding window across
+// minute boundaries, and discard the key when the last active bucket expires.
+let bucketKey = randomBytes(32)
 const HITS = new Map<string, number[]>()
 let lastSweep = 0
 function rateLimited(ip: string, limit = 30, windowMs = 60_000): boolean {
@@ -279,14 +281,16 @@ function rateLimited(ip: string, limit = 30, windowMs = 60_000): boolean {
       if (timestamps[timestamps.length - 1] <= now - windowMs) HITS.delete(key)
     }
   }
-  const arr = (HITS.get(ip) ?? []).filter((t) => now - t < windowMs)
+  if (!HITS.size) bucketKey = randomBytes(32)
+  const bucket = createHmac('sha256', bucketKey).update(ip).digest('hex')
+  const arr = (HITS.get(bucket) ?? []).filter((t) => now - t < windowMs)
   arr.push(now)
-  HITS.set(ip, arr)
+  HITS.set(bucket, arr)
   return arr.length > limit
 }
 function clientIp(req: PayloadRequest): string {
   const xff = req.headers.get('x-forwarded-for')
-  return (xff ? xff.split(',')[0]?.trim() : '') || req.headers.get('x-real-ip') || 'local'
+  return (xff ? xff.split(',').at(-1)?.trim() : '') || req.headers.get('x-real-ip') || 'local'
 }
 
 // — Play-token (анти-чит, SH-08): подписанный HMAC-токен выдаётся на СТАРТЕ игры; на submit

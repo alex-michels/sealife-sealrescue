@@ -174,6 +174,13 @@ describe('happy path', () => {
     const board = await readBoard(`game=${GAME}`)
     expect(board.total).toBe(1)
     expect(board.top[0]).toMatchObject({ rank: 1, score: 55 })
+    const visibleFields = ['alias', 'parts', 'rank', 'score', 'suffix']
+    expect(Object.keys(board.top[0]).sort()).toEqual(visibleFields)
+    expect(json.top).toEqual(board.top)
+    expect(json).not.toHaveProperty('playerKey')
+    await expect(
+      payload.find({ collection: 'game-scores', overrideAccess: false }),
+    ).rejects.toMatchObject({ status: 403 })
   })
 
   it('lazy prune: строка прошлого сезона удалена после первого submit', async () => {
@@ -310,6 +317,18 @@ describe('валидация и анти-чит', () => {
     const { status, json } = await playRound({ game: GHOST })
     expect(status).toBe(404)
     expect(json.error).toBe('unknown_game')
+  })
+
+  it('EU-01 · the proxy address defines one sliding window across a minute boundary', async () => {
+    const startTime = Math.floor(Date.now() / 60_000) * 60_000 + 59_000
+    vi.setSystemTime(startTime)
+    const send = (i: number) => post({ nonsense: true }, '192.0.2.' + i + ', 203.0.113.1')
+    for (let i = 1; i <= 30; i++) expect((await send(i)).status).toBe(400)
+    vi.setSystemTime(startTime + 2_000)
+    expect((await send(31)).status).toBe(429)
+    expect((await post({ nonsense: true }, '203.0.113.2')).status).toBe(400)
+    vi.setSystemTime(startTime + 62_000)
+    expect((await send(32)).status).toBe(400)
   })
 
   it('rate-limit: 31-й запрос с одного IP за минуту → 429', async () => {
