@@ -18,6 +18,10 @@ const copy = {
     field: 'Field',
     changes: 'Proposed changes',
     evidence: 'Sources and evidence',
+    news: 'English news draft. Read the original report and check the event date before approval.',
+    approvedNews:
+      'Check the source again before creating a draft. If the evidence has expired or changed, reject this proposal and request a fresh one.',
+    subject: 'Open rescue centre',
     approve: 'Approve',
     reject: 'Reject',
     edit: 'Edit proposed values (JSON)',
@@ -54,6 +58,10 @@ const copy = {
     field: 'Поле',
     changes: 'Предлагаемые изменения',
     evidence: 'Источники и доказательства',
+    news: 'Черновик новости на английском. Прочитайте оригинал и проверьте дату события перед одобрением.',
+    approvedNews:
+      'Снова сверьте источник перед созданием черновика. Если данные изменились или срок проверки истёк, отклоните это предложение и запросите новое.',
+    subject: 'Открыть карточку центра',
     approve: 'Одобрить',
     reject: 'Отклонить',
     edit: 'Изменить значения (JSON)',
@@ -217,6 +225,7 @@ function ProposalCard({
   }))
   const evidence = record(doc.evidence)
   const pack = doc.proposalType === 'other' && evidence.format === 'editorial-v1'
+  const news = doc.proposalType === 'news_draft'
   const sources = Array.isArray(evidence.sources) ? evidence.sources.map(record) : []
   const claims = Array.isArray(evidence.claims) ? evidence.claims.map(record) : []
   const [values, setValues] = useState(
@@ -267,6 +276,15 @@ function ProposalCard({
   return (
     <article style={{ marginBlock: '2rem' }} aria-label={doc.summary}>
       <h2>{doc.summary}</h2>
+      {news && (
+        <p>
+          {doc.status === 'pending' && t.news}
+          {doc.status === 'approved' && !targetId && t.approvedNews}{' '}
+          {typeof evidence.centerId === 'number' && Number.isSafeInteger(evidence.centerId) && (
+            <a href={`/admin/collections/rescue-centers/${evidence.centerId}`}>{t.subject}</a>
+          )}
+        </p>
+      )}
       <p>
         {t.confidence}:{' '}
         {typeof doc.confidence === 'number' ? `${Math.round(doc.confidence * 100)}%` : t.unknown} ·{' '}
@@ -398,7 +416,7 @@ function ProposalCard({
               onChange={(event) => setNotes(event.target.value)}
             />
           </label>
-          {!pack && (
+          {!pack && !news && (
             <details>
               <summary>{t.edit}</summary>
               <textarea
@@ -413,18 +431,18 @@ function ProposalCard({
             </details>
           )}
           {doc.status === 'pending' && (
-            <>
-              <button className={buttonClass} onClick={() => void act('approve')}>
-                {t.approve}
-              </button>{' '}
-              <button className={buttonClass} onClick={() => void act('reject')}>
-                {t.reject}
-              </button>
-            </>
-          )}
+            <button className={buttonClass} onClick={() => void act('approve')}>
+              {t.approve}
+            </button>
+          )}{' '}
           {doc.status === 'approved' && (
             <button className={buttonClass} onClick={() => void act('apply')}>
               {t.apply}
+            </button>
+          )}{' '}
+          {(doc.status === 'pending' || (news && doc.status === 'approved')) && (
+            <button className={buttonClass} onClick={() => void act('reject')}>
+              {t.reject}
             </button>
           )}
         </fieldset>

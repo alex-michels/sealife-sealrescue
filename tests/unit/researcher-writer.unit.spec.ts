@@ -35,6 +35,30 @@ const now = () => new Date('2026-09-10T00:00:00Z')
 const research = async () => ({ output: example, snapshots: [snapshot] })
 
 describe('Researcher authenticated writer', () => {
+  it('loads the selected sources even beyond the first thousand records', async () => {
+    const { client, transport } = setup()
+    transport
+      .mockResolvedValueOnce(Response.json({ id: 11 }))
+      .mockResolvedValueOnce(Response.json({ id: 1012 }))
+    await expect(client.selectedSources([11, 1012])).resolves.toEqual([{ id: 11 }, { id: 1012 }])
+    expect(transport.mock.calls.map(([url]) => url)).toEqual([
+      'https://cms.example/api/sources/11?depth=0',
+      'https://cms.example/api/sources/1012?depth=0',
+    ])
+    transport.mockResolvedValueOnce(Response.json({ id: 17 }))
+    await expect(client.selectedSources([11])).rejects.toThrow('unexpected_source')
+    transport.mockResolvedValueOnce(new Response(null, { status: 404 }))
+    await expect(client.selectedSources([11])).rejects.toThrow('cms_http_404')
+  })
+
+  it('rejects invalid source selections before making any request', async () => {
+    const { client, transport } = setup()
+    for (const ids of [[], [0], [1, 1], [1, 2, 3, 4], [1.1]]) {
+      await expect(client.selectedSources(ids)).rejects.toThrow()
+    }
+    expect(transport).not.toHaveBeenCalled()
+  })
+
   it('authenticates, validates, queues pending, and records linked audit metadata', async () => {
     const { client, calls } = setup()
     await expect(runResearcher(client, research, now)).resolves.toEqual({
