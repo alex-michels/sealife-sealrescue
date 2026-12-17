@@ -9,7 +9,7 @@ seal-hunt-v1/
 ├─ index.html                # разметка: HUD, canvas, overlay, board
 ├─ style.css
 ├─ game.js                   # игровой цикл, состояние, ввод-вывод
-├─ i18n.js                   # словарь ru/en/de; язык из ?lang=, window.SealI18n
+├─ i18n.js                   # словарь ru/en; язык из ?lang=, window.SealI18n
 ├─ manifest.webmanifest      # PWA-манифест
 ├─ sw.js                     # service worker (network-first, версия CACHE бампается на каждый релиз)
 ├─ favicon.svg
@@ -30,6 +30,6 @@ seal-hunt-v1/
                                #   encode-image, make-placeholder-backdrop
 ```
 
-Правки ассетов/рендера → **бампнуть `CACHE`** в `sw.js` (иначе игроки залипают на старой версии через
-service worker). Актуальные тонкости (честность, анти-чит, имена игроков, standalone-режим и т.д.) —
-только в `docs/game-seal-hunter.md`, этот файл не дублирует их, чтобы не расходиться.
+После изменения файлов игры увеличьте номер `CACHE` в `sw.js`. При добавлении модуля обновите
+`SHELL`. Запустите `npm run test:e2e -- game-offline` для проверки двух релизов и офлайн-запуска.
+Подробнее о кешировании и игровом цикле в `docs/game-seal-hunter.md`.
