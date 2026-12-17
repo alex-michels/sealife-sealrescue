@@ -11,6 +11,7 @@ export function staticPages(siteId: SiteId): { path: string; locales: readonly R
     ...sectionsForSite(siteId)
       .filter((section) => !section.mockBacked)
       .map((section) => ({ path: `/${section.slug}`, locales })),
+    ...(siteId === 'sealife' ? [{ path: '/daily', locales }] : []),
     // У юридических документов общий slug, и только они доступны ещё и на немецком.
     ...legalNav.en.map((doc) => ({ path: `/${doc.slug}`, locales: routeLocales })),
   ]

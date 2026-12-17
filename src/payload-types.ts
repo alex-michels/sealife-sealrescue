@@ -72,6 +72,7 @@ export interface Config {
     content: Content;
     species: Species;
     quizzes: Quiz;
+    'daily-streaks': DailyStreak;
     games: Game;
     'game-scores': GameScore;
     'quiz-scores': QuizScore;
@@ -96,6 +97,7 @@ export interface Config {
     content: ContentSelect<false> | ContentSelect<true>;
     species: SpeciesSelect<false> | SpeciesSelect<true>;
     quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
+    'daily-streaks': DailyStreaksSelect<false> | DailyStreaksSelect<true>;
     games: GamesSelect<false> | GamesSelect<true>;
     'game-scores': GameScoresSelect<false> | GameScoresSelect<true>;
     'quiz-scores': QuizScoresSelect<false> | QuizScoresSelect<true>;
@@ -688,6 +690,18 @@ export interface Quiz {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-streaks".
+ */
+export interface DailyStreak {
+  id: number;
+  visitor: string;
+  lastDay: number;
+  days: number;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Мини-игры (sealife.info).
@@ -1363,6 +1377,17 @@ export interface QuizzesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-streaks_select".
+ */
+export interface DailyStreaksSelect<T extends boolean = true> {
+  visitor?: T;
+  lastDay?: T;
+  days?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
