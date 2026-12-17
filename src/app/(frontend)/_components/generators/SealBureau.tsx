@@ -15,6 +15,7 @@ import { SealMascot } from '../ui/SealMascot'
 const labels = {
   en: {
     tools: 'Seal generators',
+    offline: 'Turn on JavaScript to change your picks, translate a phrase or share a result.',
     title: 'Seal translator',
     phrase: 'Your phrase',
     sample: 'Hello, friend! Time for lunch?',
@@ -30,6 +31,7 @@ const labels = {
   },
   ru: {
     tools: 'Тюленьи генераторы',
+    offline: 'Включи JavaScript, чтобы менять варианты, переводить фразы и делиться результатом.',
     title: 'Тюлений переводчик',
     phrase: 'Твоя фраза',
     sample: 'Привет, друг! Пойдём обедать?',
@@ -245,6 +247,9 @@ export function SealBureau({ locale, day }: DailyProps) {
         <DailyCard locale={locale} day={day} station="stars" />
       </div>
       <Translator locale={locale} />
+      {!interactive && (
+        <p className="mt-4 rounded-card bg-surface-info p-4">{labels[locale].offline}</p>
+      )}
     </fieldset>
   )
 }

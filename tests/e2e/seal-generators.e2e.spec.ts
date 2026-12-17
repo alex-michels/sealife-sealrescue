@@ -38,6 +38,8 @@ test.describe('M1-T23 · Seal Bureau', () => {
       )
       const selects = main.getByRole('combobox')
       await expect(selects).toHaveCount(2)
+      await expect(selects.first()).toBeEnabled()
+      await expect(main.getByText(/Turn on JavaScript|Включи JavaScript/)).toHaveCount(0)
       for (const [index, selector] of ['seal', 'stars'].entries()) {
         const result = main.locator(`section[aria-labelledby="${selector}"] p[aria-live]`)
         const select = selects.nth(index)
@@ -117,11 +119,21 @@ test.describe('M1-T23 · Seal Bureau', () => {
   test('works as a read-only page without JavaScript', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false })
     try {
-      await page.goto(base + '/en/generators')
-      const main = page.getByRole('main')
-      await expect(main.getByRole('textbox')).toBeDisabled()
-      await expect(main.locator('form')).toHaveCount(0)
-      await expect(main.getByText('Turn on JavaScript', { exact: false })).toBeVisible()
+      for (const [locale, tip] of [
+        ['en', 'Turn on JavaScript'],
+        ['ru', 'Включи JavaScript'],
+      ]) {
+        await page.goto(base + '/' + locale + '/generators')
+        const main = page.getByRole('main')
+        await expect(main.getByRole('textbox')).toBeDisabled()
+        await expect(main.locator('form')).toHaveCount(0)
+        await expect(main.getByText(tip, { exact: false })).toBeVisible()
+        for (const card of ['seal', 'stars']) {
+          const reading = main.locator('section[aria-labelledby="' + card + '"] p[aria-live]')
+          await expect(reading).toBeVisible()
+          await expect(reading).toContainText('·')
+        }
+      }
     } finally {
       await page.close()
     }

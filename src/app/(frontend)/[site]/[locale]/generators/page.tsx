@@ -15,14 +15,12 @@ const copy = {
     title: 'Seal Bureau',
     description: 'Meet your seal for the day, read a silly horoscope or say it in Seal.',
     templates: 'The jokes are written in advance. The translator swaps words on your device.',
-    offline: 'Turn on JavaScript to change your picks, translate a phrase or share a result.',
   },
   ru: {
     title: 'Тюль-бюро',
     description:
       'Узнай, какой ты сегодня тюлень, загляни в шуточный гороскоп или переведи фразу на тюлений язык.',
     templates: 'Шутки написаны заранее. Переводчик заменяет слова на твоём устройстве.',
-    offline: 'Включи JavaScript, чтобы менять варианты, переводить фразы и делиться результатом.',
   },
 }
 
@@ -51,9 +49,6 @@ export default async function GeneratorsPage({ params }: Props) {
   return (
     <div className="wrap-anywhere">
       <PageShell locale={locale} title={labels.title} intro={labels.description}>
-        <noscript>
-          <p className="mt-4 rounded-card bg-surface-info p-4">{labels.offline}</p>
-        </noscript>
         <SealBureau locale={locale} day={dayNumberUTC()} />
         <p className="mt-6 text-sm">{labels.templates}</p>
         <AiBadge locale={locale} provenance={{ aiAssisted: true, aiTranslated: locale === 'ru' }} />
