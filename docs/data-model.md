@@ -50,6 +50,24 @@ Drafts + `forceAgentDrafts`. **Доступ:** как у `content`. ⚠️ **`tr
 исходный текст вместе с разметкой `isCorrect`. Прохождение — GET-форма, состояние в URL, в БД
 ничего не пишется (`src/content/quiz.ts`).
 
+**M1-T21.** В строках вопросов `card` и `sourceUrl` общие для EN и RU. Значение
+`standard` или пустое поле сохраняет обычный формат. Для `myth` нужны два разных варианта,
+один правильный ответ, объяснение и ссылка HTTPS без реквизитов доступа. Редактор может
+сохранить неполную карточку в черновике. Перед публикацией проверяются все поля
+карточки. Вопросы с неполным переводом вариантов пропускаются целиком. При применении предложения
+в обеих локалях сохраняются идентификаторы вопросов и вариантов.
+
+Перед выпуском проверить [миграцию базы](migrations/M1-T21-quiz-cards.sql)
+на копии рабочей БД. Она расширяет основную и версионную таблицы без изменения
+существующих вопросов. [Процедура ревью](editorial/review.md#квизы).
+
+**M1-T22.** Для силуэта поле `card` хранит ключ `elephant`, `bearded`, `hooded` или
+`ribbon`. Имена ключей совпадают с `cue` в редакционном JSON. Компонент выбирает
+встроенный рисунок по ключу. Текст вопроса на каждом языке передаёт отличительные
+признаки. У карточки от двух до шести разных вариантов, один верный ответ,
+объяснение и источник. После M1-T21 проверить и применить
+[расширение обоих перечислений](migrations/M1-T22-quiz-silhouettes.sql).
+
 ### `media`
 
 `alt` (локализован, обязателен — WCAG/EAA + SEO) + файл. **CR-04:** `staticDir` абсолютный и вне каталога релиза (`MEDIA_DIR`, см. `src/media/storage.ts` и `DEPLOYMENT.md` §7a); оригинал пережимается в webp (снимает EXIF/GPS), производные `thumbnail`/`card`/`hero`; `focalPoint`+`crop`; только `image/*`. `sharp` передан в `buildConfig` — без этого вся обработка молча игнорируется.
@@ -85,7 +103,25 @@ Payload **global** (не коллекция): массив `overrides` — `sect
 нет). Закреплено тестами: `tests/unit/section-content.unit.spec.ts` +
 `tests/int/section-content.int.spec.ts`.
 
+### `rescue-guidance` — инструкции Seal Rescue и квест (M2-T01, M2-T15)
+
+[Глобал](../src/globals/RescueGuidance.ts) хранит локализованные строки EN и RU для
+главной страницы, инструкции и пяти сценариев квеста. Каждое поле вмещает до 1000 символов.
+Заголовки и вводные абзацы разделов остаются в `section-content`. Порядок шагов, сценариев
+и назначение ответов заданы в коде. Читать глобал могут все, изменять только editor/admin.
+Изменения видны сразу после сохранения.
+
+При [чтении](../src/rescue/readGuidance.ts) отключён переход на другую локаль. Для пустого
+поля инструкции или при недоступности CMS используется встроенный текст текущей локали.
+В каждом сценарии нужны вопрос, два разных ответа и два пояснения. Незаполненное поле или
+совпадающие без учёта регистра ответы возвращают весь сценарий к встроенной версии. В форме редактора
+незаконченный сценарий сохраняет введённые значения. Чтение формы не меняет БД.
+См. [инструкции для редакторов и источники](rescue-guidance.md).
+
 ## Rescue
+
+В глоссарии есть структурная оценка статуса охраны (BIO-13). Для существующей базы см.
+[источники, миграцию и правила обновления полей](migrations/BIO-13-glossary-conservation.md).
 
 ### `rescue-centers` — справочник центров
 
@@ -106,21 +142,58 @@ staff читает drafts. `status` описывает состояние цен
 [выбор миграции и rollout](agents/proposal-review.md#database-rollout),
 [результат проверки](migrations/M2-T16-verification.md). Baseline-цепочка миграций остаётся M0-T02.
 
-Публичный справочник. `name` (**не** локализуется — имя центра не переводим, правило глоссария),
-`slug` (unique), `country`*/`region`, `website`, `email`/`phone`, `address`, `location` (point
-`[lng,lat]`, для карты), `socialLinks[]` (`platform` select + `url`), `operatingLanguages`
-(hasMany `ru`/`en`/`de`/`other` — **языки работы центра**, справочные данные, с локалями сайта не
-связаны), `description` (localized richText), `status` (select:
-`active`/`unconfirmed`/`link_broken`/`needs_check` — код использует `unconfirmed`, а не `unverified`
-из CLAUDE.md §7; терминология не 1:1, свериться при следующей правке схемы), `verificationScore`
-(0–1), `lastCheckedAt`/`verifiedByAgentAt`/`verifiedByHumanAt` (даты, рендерятся в «штампе проверки»),
-`sources[]` (→`sources`). **Доступ:** read `readPublishedOrStaff` (публично — published,
-staff — drafts); create/update/**delete** — `isEditor` (агент НЕ
-пишет напрямую; предлагает через `agent-proposals`). Инвариант: не перетирать verified-контакты слабым
-источником без ревью.
-> ⚠️ **Фронтенд пока не читает эту коллекцию.** `rescue-centers/page.tsx` и `[slug]/page.tsx`
-> сейчас на 100% на dev-моках (`@/mock/sample`), не на Payload — реальное подключение входит в
-> **M2-T02** (Roadmap).
+**BIO-15.** Для существующей базы после приведения схемы к состоянию M2-T16 предусмотрена
+[миграция центров и глобала инструкций](migrations/BIO-15-rescue-guidance.sql).
+Она расширяет схему, сохраняя контакты и историю версий. Поля существующих центров
+не получают автоматического подтверждения, тексты инструкций в CMS остаются незаполненными.
+
+В [схеме центра](../src/collections/RescueCenters.ts) обязательны `name`, уникальный `slug`,
+`country` и `status`. Название, адреса, номера и URL общие для обеих локалей.
+
+| Данные | Поля и правила |
+| --- | --- |
+| География | `region`, `address`, `location` (точка `[lng,lat]`). При `dispatchOnly=true` карточка показывает предупреждение о выезде специалистов и скрывает маршрут независимо от наличия координат. |
+| Контакты | `email`, `phone`, выделенная линия `emergencyPhone`, `website`, `socialLinks[]` с `platform` и `url`. Фильтр `phone=1` учитывает оба телефона, `emergency=1` только выделенный. |
+| Тип организации | `operatorType` принимает `government`, `ngo`, `other` или `unknown` по умолчанию. |
+| Языки работы | `operatingLanguages` допускает несколько значений из `ru`, `en`, `de`, `other`. Они описывают работу центра и не меняют локали сайта. |
+| Локализованные поля | Описание `description` (richText), часы работы `operatingHours` и зона обслуживания `serviceArea` (textarea). Без перевода пропускается конкретное поле, контакты остаются доступны. |
+| Состояние | `status` принимает `active`, `unconfirmed`, `needs_check` или прежнее `link_broken`. Доступность сайта хранится отдельно в `websiteStatus` (`unknown`, `working`, `broken`). `broken` и прежнее `link_broken` скрывают ссылку. |
+
+Для общего статуса `active` в публичном каталоге нужны `status=active`, `verificationScore` от
+0,8, `verifiedByHumanAt` за последние 90 дней и хотя бы один официальный HTTPS-источник
+из `sources[]` с `trustLevel` от 0,8 и `lastFetchedAt` за те же 90 дней.
+Иначе запись с `status=active` показывается как `needs_check`. Даты `lastCheckedAt`
+и `verifiedByAgentAt` не заменяют проверку человеком.
+
+**Проверки полей.** Массив `fieldChecks[]` вмещает до 13 строк. Для `operatingHours` и
+`serviceArea` задают `scope=en` или `scope=ru` в текущей локали. У `phone`, `emergencyPhone`,
+`website`, `address`, `location`, `dispatchOnly`, `operatorType`, `email` и `socialLinks`
+область проверки общая (`scope=shared`). Каждая строка содержит `field`, `scope`,
+`source` (связь с `sources`), `checkedAt`, `confidence` (0–1) и вычисляемый `fingerprint`.
+Чтение самого массива в API разрешено только editor/admin. Сервер каталога отдельно
+запрашивает проверки опубликованных записей и сопоставляет их по ID центра и `updatedAt`.
+При расхождении версий все поля считаются неподтверждёнными. Карточка получает список
+`verifiedFields` без служебных строк проверок.
+
+Сервер включает поле в `verifiedFields` только у подтверждённого центра, если для данной
+пары `field` и `scope` есть ровно одна проверка с `confidence` от 0,8. Её источник должен
+входить в `sources[]` центра и иметь `type=official`, допустимый HTTPS-адрес и `trustLevel`
+от 0,8. Даты `checkedAt` и `lastFetchedAt` должны попадать в последние 90 дней,
+будущие даты исключены. Для сайта дополнительно нужна доступная к показу ссылка.
+При замене `website` хук сбрасывает `websiteStatus` в `unknown`, если в поступивших данных
+не указано `broken`.
+
+Хук [bindFieldChecks](../src/rescue/verification.ts) связывает проверку с конкретным
+значением, идентификационными данными центра, полем, областью проверки, временем,
+оценкой уверенности, ID и полным URL источника через SHA-256. Для `socialLinks` учитывается
+последовательность пар `platform` и `url`. При неизменном времени проверки хук сохраняет
+прежний отпечаток. Если он не совпадает с текущим, отметка подтверждения снимается.
+См. [пример для редактора и условия показа](rescue-centers/directory.md).
+
+**Доступ.** `readPublishedOrStaff` разрешает публике читать опубликованные версии,
+сотрудникам также доступны черновики. Создавать, изменять и удалять центры могут только
+editor/admin (`isEditor`). Агент предлагает изменения через `agent-proposals`.
+Контакты из более слабого источника требуют проверки человеком до замены подтверждённых данных.
 
 ## Сообщество (UGC) и реакции — `src/collections/Community.ts`
 
@@ -130,15 +203,25 @@ UGC всегда на премодерации. Минимум данных: **e
 `relatedId`, `contactHandle`, `status` (`pending`/`approved`/`rejected`; **field-access
 `isEditorField` на create/update** — иначе аноним мог прислать `status: approved` в публичный
 create и самоодобриться; закрыто в QA-25, контракт — `tests/int/user-submissions.int.spec.ts`).
-**Доступ:** read `isEditor` (не публичны до модерации), **create публичный** (прислать может любой
-без аккаунта), update/delete `isEditor`. ⚠️ Публичный `create` пока БЕЗ rate-limit/CAPTCHA
-(в отличие от лидерборда) — см. **SEC-05**.
+Прямые операции CRUD доступны только editor/admin. [Публичный обработчик](reporting.md)
+`POST /api/user-submissions/submit` проверяет данные и лимиты, в production требует
+Turnstile и отправляет заявку на премодерацию со статусом `pending`. При изменении
+содержимого прошлое решение сбрасывается, включая правки через штатный CRUD.
+
+### `moderation-events` — журнал модерации
+
+События `submitted`, `edited`, `approved`, `rejected`, `reopened` и `deleted` привязаны к
+номеру обращения. В журнале только `submissionId`, `actorId` сотрудника при наличии, `action`,
+`previousStatus`, `nextStatus` и системные поля записи. Обращение и сотрудник не подгружаются.
+[Доступ и миграция](reporting.md) описаны в инструкции по модерации.
 
 ### `reactions` — анонимные реакции
-Анонимные реакции на контент (без PII, без аккаунтов): `key` (`collection:id`), `emoji`, `count`.
-Source of truth — БД, не localStorage. **Доступ:** read публичный; create/update/delete `isEditor` —
-⚠️ атомарный публичный инкремент-эндпоинт (упомянут в комментарии `Community.ts`) пока **не реализован**
-(см. **M1-T12**), поэтому анонимный пользователь сегодня не может оставить реакцию через API вообще.
+Для пары `key` (`content:id`) и `emoji` хранится единственный обязательный целый
+счётчик `count` от нуля до `Number.MAX_SAFE_INTEGER`. Чтение публичное.
+Прямое создание, изменение и удаление доступны только editor/admin.
+Публичный [POST /api/reactions/increment](reactions.md) прибавляет единицу в PostgreSQL,
+если материал опубликован и доступен в запрошенной локали. У RU и EN общий счётчик.
+Персональные данные в коллекцию не записываются.
 
 ## Локализация / источники
 
@@ -150,6 +233,10 @@ Source of truth — БД, не localStorage. **Доступ:** read публич
 Агент читает, но пишет только через `agent-proposals`.
 
 ### `sources` — источники для фактчекинга
+Указание даты загрузки влияет на публичные отметки. При создании источника агентом
+или переводчиком дата сбрасывается, доверие равно нулю. Только редактор или администратор
+может изменять URL, тип, доверие и дату загрузки существующего источника.
+
 URL-источники для агентов и проверки rescue-данных. `url`*, `type`, `trustLevel` (приоритет офиц. источников),
 `lastFetchedAt`, `notes`. **Доступ:** read `isLoggedIn` (внутреннее), create/update `canCreateContent`/
 `canUpdateContent`, delete `isEditor`.
@@ -185,12 +272,24 @@ Run score ≤494500 (API cap 500000); сортировка по score и created
 коллекционный `isEditor`** (не `canUpdateContent`!) — т.е. агент не может редактировать предложение
 вообще после создания, не только поле `status`; field-access `isEditorField` на `status` — доп.
 защитный слой, а не единственное ограничение.
-Переход `approved` → `applied` реализован для Researcher v1 / rescue-centers: серверная транзакция пишет только draft и проверяет прежние значения. Хук запрещает прямое выставление applied, applied-запись неизменяема. См. [review workflow](agents/proposal-review.md).
+Применение после одобрения создаёт или меняет только черновик. Проверяются прежние значения
+и доказательства Researcher. У [новостного сигнала](agents/researcher-news.md) сохраняются цитата,
+дата, связь с центром и хэши. Новость создаётся отдельно от центра. Прямое выставление applied
+запрещено, применённая запись неизменяема. См. [процесс ревью](agents/proposal-review.md).
 
 ### `agent-runs` — audit log прогонов
 Аудит + бюджет-контроль. `agentName` (researcher/content_admin/translator/sysadmin/seo), `status`,
 `startedAt`/`finishedAt`, `proposalsCreated`, `cost` (USD), `logs` (json). Audit-логи без public-user PII;
 секреты/тела запросов редактируются.
+При запуске Researcher с провайдерами стоимость рассчитывается по фактическим счётчикам и тарифам
+воркера. Если ответ потерян, стоимость остаётся пустой. [Бюджет](agents/researcher-budget.md)
+контролируют отдельные таблицы PostgreSQL в схеме `researcher_budget`. Изменение аудита в Payload
+не возвращает средства и не снимает защиту от повторного запуска.
+
+Для [SEO](agents/seo.md) действуют отдельные ограничения. Пока прогон выполняется, `logs` хранит
+ID служебной учётной записи. При завершении его заменяет отчёт, проверенный по `seoReportSchema`,
+или пустое значение при сбое. Результаты доступны только admin и editor. Агент завершает только
+свой активный прогон. Нельзя сменить тип прогона с SEO на другой или обратно.
 
 ## Пользователи
 
@@ -220,16 +319,17 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `media` | public | editor | editor | editor |
 | `glossary` | public | staff | staff | editor |
 | `sources` | logged-in | +agent | translator/+agent | editor |
-| `user-submissions` | editor | **public**³ | editor | editor |
+| `moderation-events` | editor | только внутренний хук | — | — |
+| `user-submissions` | editor | editor³ | editor | editor |
 | `game-scores` | public | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
-| `agent-runs` | logged-in | +agent | translator/+agent | editor |
+| `agent-runs` | logged-in, SEO только editor/admin | +agent | translator/+agent с ограничениями SEO | editor |
 | `reactions` | public | editor | editor | editor |
 | `users` | self only (admin: все) | admin | admin | admin⁴ |
 
 ¹ публичная запись — только через endpoint лидерборда (валидация + local API). · ² коллекционный `isEditor`
 (агент не редактирует предложение вообще после создания, не только `status`) — доп. field-access
-`isEditorField` на `status`. · ³ без rate-limit/CAPTCHA (см. **SEC-05**).
+`isEditorField` на `status`. · ³ Публичные обращения принимаются только [через форму и её API](reporting.md).
 **Инвариант: `delete` НИКОГДА не у роли `agent`.** «+agent» и «translator» в `update` идут через
 `canUpdateContent`, который включает admin/editor/translator/agent одновременно — таблица не разбивает
 их построчно, но обе роли реально есть везде, где стоит `canUpdateContent`.

@@ -1,0 +1,50 @@
+{
+  "slug": "saimaa-snowdrifts",
+  "topics": ["conservation", "science"],
+  "title": {
+    "en": "Why do volunteers pile up snow for Saimaa seals?",
+    "ru": "Зачем на озере Сайма насыпают сугробы для нерп?"
+  },
+  "summary": {
+    "en": "In Finland, people supply the snowdrift and a lake seal does the digging. How do we know whether the work helps?",
+    "ru": "В Финляндии люди насыпают сугробы, а озёрные нерпы роют в них логовища. Как узнать, пригодился ли сугроб?"
+  },
+  "paragraphs": [
+    {
+      "en": "In February or March a Saimaa ringed seal may give birth in a hollow in the snow on a frozen Finnish lake. Some lairs have several chambers. A whole complex can stretch for more than ten metres.",
+      "ru": "В феврале или марте на замёрзшем финском озере Сайма у нерпы в снежном укрытии может родиться детёныш. В некоторых логовищах несколько камер. Длина такого комплекса порой превышает десять метров.",
+      "sourceIds": ["lake", "life"]
+    },
+    {
+      "en": "In mild winters a suitable drift may never form. Finland’s Metsähallitus selects sites and coordinates volunteers to pile up snow. The seals take it from there, digging into the drift above a breathing hole in the ice.",
+      "ru": "Мягкой зимой подходящий сугроб может так и не появиться. Финское ведомство Metsähallitus выбирает участки и координирует работу волонтёров, которые сгребают снег в кучи. Дальше за дело берутся сами нерпы. Они роют в сугробе логово над продушиной во льду.",
+      "sourceIds": ["life"]
+    },
+    {
+      "en": "The Our Saimaa Seal LIFE project counted 1,130 human-made drifts. Half contained a lair. That figure includes places where adults rested as well as places where females had pups.",
+      "ru": "В проекте Our Saimaa Seal LIFE насчитали 1130 искусственных сугробов. В половине из них нашли логовища. Сюда вошли и места отдыха взрослых нерп, и укрытия, где самки приносили потомство.",
+      "sourceIds": ["life"]
+    },
+    {
+      "en": "For the nursery count you need another line in the report. Over five years 171 pups were born in these drifts. That tells us how many births took place there. How many of those same pups would have survived elsewhere is a different question.",
+      "ru": "А сколько родилось малышей? Для этого в отчёте есть отдельная цифра. За пять лет в таких сугробах появился на свет 171 детёныш. Сколько из них выжило бы в других условиях, по числу рождений определить нельзя.",
+      "sourceIds": ["life"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "lake",
+      "title": "Metsähallitus · Saimaa ringed seal",
+      "url": "https://www.metsa.fi/en/protection-and-management/species/saimaa-ringed-seal/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "life",
+      "title": "Metsähallitus · Our Saimaa Seal LIFE, project results, pp. 10–11",
+      "url": "https://julkaisut.metsa.fi/wp-content/uploads/sites/2/2025/12/our_saimaa_seal_life_laymans.pdf#page=6",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

@@ -56,6 +56,32 @@ afterAll(async () => {
 const ours = <T extends { slug?: string | null }>(docs: T[]) =>
   docs.filter((d) => d.slug?.startsWith(RUN))
 
+it('M1-T21 allows unfinished drafts but blocks publishing an incomplete card', async () => {
+  const draft = await payload.create({
+    collection: 'quizzes',
+    locale: defaultLocale,
+    draft: true,
+    data: {
+      slug: RUN + '-unfinished',
+      title: 'Unfinished',
+      _status: 'draft',
+      questions: [{ ...QUESTIONS[0], card: 'myth', explanation: 'Missing source' }],
+    },
+  })
+  expect(draft._status).toBe('draft')
+  await expect(
+    payload.update({
+      collection: 'quizzes',
+      locale: defaultLocale,
+      id: draft.id,
+      data: { _status: 'published' },
+    }),
+  ).rejects.toMatchObject({
+    data: { errors: [expect.objectContaining({ path: 'questions.0.card' })] },
+  })
+  expect(await findQuizBySlug(defaultLocale, draft.slug)).toBeNull()
+})
+
 describe('findAllQuizzes', () => {
   it('отдаёт опубликованное и НЕ отдаёт черновик', async () => {
     // Публикация — человеческое действие (инвариант №1). Фильтр обязан стоять в `where`:

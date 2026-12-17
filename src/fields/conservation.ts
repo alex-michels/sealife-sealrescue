@@ -16,7 +16,7 @@ import type { Field } from 'payload'
  * `code` остаётся отдельным полем коллекции (не ломаем существующие данные и сортировку);
  * здесь — только контекст оценки.
  */
-export function conservationAssessmentField(): Field {
+export function conservationAssessmentField({ defaultIucn = true } = {}): Field {
   return {
     name: 'conservationAssessment',
     type: 'group',
@@ -69,7 +69,8 @@ export function conservationAssessmentField(): Field {
       {
         name: 'listingSystem',
         type: 'select',
-        defaultValue: 'iucn',
+        // У большинства общих терминов глоссария вообще нет природоохранной оценки.
+        ...(defaultIucn ? { defaultValue: 'iucn' } : {}),
         options: [
           { label: 'IUCN Red List', value: 'iucn' },
           { label: 'HELCOM', value: 'helcom' },
@@ -78,8 +79,7 @@ export function conservationAssessmentField(): Field {
         ],
         admin: {
           description:
-            'Какой это реестр. Разные системы путают: «Threatened» у морского зайца — это US ESA, ' +
-            'а не код IUCN (в IUCN он LC).',
+            'Выберите реестр оценки. Категории US ESA и глобальной Красной книги IUCN различаются.',
         },
       },
     ],

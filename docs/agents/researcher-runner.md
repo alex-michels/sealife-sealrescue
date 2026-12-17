@@ -2,9 +2,10 @@
 
 `runResearcher()` in `src/agents/researcherWriter.ts` is the executable boundary between
 research and the CMS queue. It authenticates a **role=agent** account through REST, creates
-an `agent-runs` record, validates the result with `prepareResearcherProposal()`, and creates
-only a `pending` proposal linked to that run. Cited snapshots are retained in proposal evidence
-for human review; audit logs contain only event codes and record IDs. `null` records a successful
+an `agent-runs` record, validates the result with `prepareResearcherProposal()` or [the news adapter](researcher-news.md), and creates
+only a `pending` proposal linked to that run. For centre updates, cited snapshots are retained in proposal evidence
+for human review. Live run logs contain event codes, record IDs, accounting metadata and counters.
+News proposals retain a short excerpt and hashes. `null` records a successful
 abstention with zero proposals. Neither this runner nor its client applies or publishes content.
 
 ## Manual operation
@@ -40,7 +41,8 @@ A rejected output creates no proposal and records a failed run. A network error 
 may mean the server committed before the response was lost. There are **no automatic POST retries**.
 Check the run and proposals linked by `agentRun` before rerunning. If finishing the audit fails,
 the runner reports the run ID for reconciliation; a recorded proposal ID is retained. This is a
-manual, single-run worker, not the idempotent cron/budget scheduler planned in M2-T10.
+single run. For live jobs, the [worker ledger](researcher-budget.md) enforces one attempt per
+job per UTC day. The offline JSON importer does not call either paid provider.
 
 The generic Payload REST queue retains its existing RBAC and required-sources checks; it does
 not independently verify externally supplied snapshot text. The worker is the trusted validator

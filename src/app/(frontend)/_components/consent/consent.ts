@@ -9,13 +9,35 @@ export const CONSENT_COOKIE = 'sl-consent'
 export const CONSENT_VERSION = 1
 export const CONSENT_EVENT = 'sl-consent-change'
 const MAX_AGE = 60 * 60 * 24 * 180 // ~6 месяцев
+export const REACTION_CONSENT_COOKIE = 'sl-reaction-consent'
+export const REACTION_MAX_AGE = 30 * 24 * 60 * 60 // seconds
 
 export type ConsentValue = 'granted' | 'denied'
 
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))
-  return match ? decodeURIComponent(match[1] ?? '') : null
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`))
+    return match ? decodeURIComponent(match[1] ?? '') : null
+  } catch {
+    return null
+  }
+}
+
+/** Separate strictly necessary preference. No analytics choice grants reaction storage. */
+export function hasReactionConsent() {
+  return readCookie(REACTION_CONSENT_COOKIE) === 'granted.v1'
+}
+
+export function writeReactionConsent(enabled: boolean): boolean {
+  const choice = enabled ? 'granted.v1' : 'denied.v1'
+  try {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${REACTION_CONSENT_COOKIE}=${choice}; Path=/; Max-Age=${REACTION_MAX_AGE}; SameSite=Lax${secure}`
+    return readCookie(REACTION_CONSENT_COOKIE) === choice
+  } catch {
+    return false
+  }
 }
 
 /** Текущий выбор или null, если пользователь ещё не решал (или версия устарела). */
@@ -30,6 +52,11 @@ export function getConsent(): ConsentValue | null {
 /** Сохранить выбор (consent-cookie) и оповестить компоненты (баннер, аналитика). */
 export function setConsent(value: ConsentValue): void {
   if (typeof document === 'undefined') return
-  document.cookie = `${CONSENT_COOKIE}=${value}.v${CONSENT_VERSION}; path=/; max-age=${MAX_AGE}; samesite=lax`
+  try {
+    document.cookie = `${CONSENT_COOKIE}=${value}.v${CONSENT_VERSION}; path=/; max-age=${MAX_AGE}; samesite=lax`
+  } catch {
+    // A blocked cookie cannot enable analytics or prevent opting out of other storage.
+    return
+  }
   window.dispatchEvent(new Event(CONSENT_EVENT))
 }

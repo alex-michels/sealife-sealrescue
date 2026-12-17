@@ -132,20 +132,18 @@ Payload генерирует REST и GraphQL из коллекций (catch-all 
 ## 3. sitemap.xml (кастомный Next route, не Payload endpoint)
 
 `GET /sitemap.xml` (`src/app/sitemap.xml/route.ts`) — не Payload-endpoint и не авто-REST; отдельный Next
-route handler, который сам делает неаутентифицированные `payload.find()` по `content`/`species`
-(только `published`, только для `site.id === 'sealife'`) и строит URL по **контент-локалям** (`ru`/`en`)
-с hreflang и `x-default` по хосту запроса (`resolveSiteId`).
+route handler со списком страниц для текущего домена. Главная, доступные разделы и юридические
+страницы берутся из `src/site/staticPages.ts`. На SeaLife карта включает опубликованные детали
+`content`, `species`, `games` и `quizzes` для доступных переводов. У ссылок есть `hreflang`
+и `x-default`. Только юридические страницы доступны также на `/de`.
 
-**Состав после CR-09:** главная + разделы сайта (из `sections.ts`) + legal-страницы + детали
-`content`/`species`/`games` для sealife. Legal — единственные, что подаются ещё и на `/de`
-(немецкие Impressum/Datenschutz реально отдаются), у остальных hreflang остаётся `ru`/`en`.
-Оба сайта теперь покрыты: у sealrescue в карте `/what-to-do`, `/report`, `/rescue-quest` и legal.
-
-⚠️ **Разделы на выдуманных данных не подаются вовсе** (`mockBacked` в `sections.ts`:
-`rescue-centers`; `quizzes` уехали на Payload в M1-T10) и вдобавок помечены `noindex, nofollow`. Исключить их только из
-карты недостаточно: списочная страница ссылается на свои детали, и краулер дошёл бы туда в один
-шаг. Для каталога центров это инвариант №7 — карточки несут выдуманные телефоны и «штамп проверки».
-Флаг снимается вместе с переездом раздела на Payload (M2-T02, M1-T10).
+Каталог и опубликованные детали центров входят в обе контентные локали Seal Rescue.
+См. [проверку и фильтрацию контактов](rescue-centers/directory.md). Доступ к коллекции источников
+остаётся закрыт. [Публичный POST формы](reporting.md) принимает сообщения через проверку
+Turnstile и отправляет их на премодерацию. Прямая анонимная запись в коллекцию закрыта.
+Редакторы и администраторы [принимают решения](reporting.md) через
+`POST /api/user-submissions/{id}/moderate`. Тело запроса ограничено 1 КиБ JSON.
+История доступна этим же ролям через `GET /api/moderation-events`.
 
 **OG/иконки/JSON-LD (CR-10).** `metadataBase` и полный `openGraph`/`twitter` собирает
 `src/site/social.ts`; иконки и OG-картинки лежат в `public/brand/<site>/` и различаются по сайту.

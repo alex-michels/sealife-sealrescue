@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import type { Locale } from '@/i18n/config'
+import type { SiteId } from '@/site/config'
 import { buttonClasses } from '../ui/Button'
 import { CONSENT_EVENT, getConsent, setConsent, type ConsentValue } from './consent'
+import { ReactionMemorySetting, setReactionMemoryEnabled } from './reactionMemory'
 
 /**
  * Управление согласием на странице cookies (M0-T11): просмотр и отзыв в любой момент
@@ -11,7 +13,7 @@ import { CONSENT_EVENT, getConsent, setConsent, type ConsentValue } from './cons
  */
 const LABELS: Record<
   Locale,
-  Record<'status' | 'granted' | 'denied' | 'none' | 'enable' | 'disable', string>
+  Record<'status' | 'granted' | 'denied' | 'none' | 'enable' | 'disable' | 'rejectAll', string>
 > = {
   ru: {
     status: 'Текущий выбор:',
@@ -20,6 +22,7 @@ const LABELS: Record<
     none: 'не задан',
     enable: 'Включить аналитику',
     disable: 'Отключить аналитику',
+    rejectAll: 'Отклонить всё',
   },
   en: {
     status: 'Current choice:',
@@ -28,10 +31,11 @@ const LABELS: Record<
     none: 'not set',
     enable: 'Enable analytics',
     disable: 'Disable analytics',
+    rejectAll: 'Reject all',
   },
 }
 
-export function CookieControls({ lang }: { lang: Locale }) {
+export function CookieControls({ lang, site }: { lang: Locale; site: SiteId }) {
   const [value, setValue] = useState<ConsentValue | null>(null)
   const L = LABELS[lang]
 
@@ -56,6 +60,11 @@ export function CookieControls({ lang }: { lang: Locale }) {
       <p className="text-sm">
         {L.status} <strong>{statusLabel}</strong>
       </p>
+      {site === 'sealife' && (
+        <div className="mt-4">
+          <ReactionMemorySetting locale={lang} />
+        </div>
+      )}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <button
           type="button"
@@ -73,6 +82,18 @@ export function CookieControls({ lang }: { lang: Locale }) {
         >
           {L.disable}
         </button>
+        {site === 'sealife' && (
+          <button
+            type="button"
+            className={buttonClasses('primary', 'md')}
+            onClick={() => {
+              setReactionMemoryEnabled(false)
+              choose('denied')
+            }}
+          >
+            {L.rejectAll}
+          </button>
+        )}
       </div>
     </div>
   )

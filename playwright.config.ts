@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 /**
  * Read environment variables from file.
@@ -10,6 +12,9 @@ import 'dotenv/config'
  * See https://playwright.dev/docs/test-configuration.
  */
 const standaloneDir = process.env.PLAYWRIGHT_STANDALONE_DIR
+// Mock the external provider only in the Playwright server process. No test bypass in the app.
+const turnstileMock = pathToFileURL(resolve('tests/helpers/turnstile.mjs')).href
+const productionTest = Boolean(standaloneDir || process.env.CI)
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -44,12 +49,28 @@ export default defineConfig({
   ],
   webServer: {
     // CI проверяет тот же артефакт, который уходит на VPS. Локально доступен и next start.
-    command: standaloneDir ? 'node server.js' : process.env.CI ? 'npm run start' : 'npm run dev',
+    command: standaloneDir
+      ? 'node server.js'
+      : process.env.CI
+        ? 'node node_modules/next/dist/bin/next start'
+        : 'npm run dev',
+    env: {
+      PLAYWRIGHT_STYLEGUIDE: '1',
+      // QA-29. Limit waits only in the dedicated test server, never in the app config.
+      ...(productionTest &&
+        process.env.DATABASE_URI_TEST &&
+        process.env.DATABASE_URI_TEST === process.env.DATABASE_URI && {
+          PGOPTIONS: '-c lock_timeout=8000',
+        }),
+      TURNSTILE_SITE_KEY: productionTest ? 'playwright-site' : '',
+      TURNSTILE_SECRET_KEY: productionTest ? 'playwright-secret' : '',
+      ...(productionTest && { NODE_OPTIONS: `--no-deprecation --import=${turnstileMock}` }),
+      ...(standaloneDir && { HOSTNAME: '::', PORT: '3000' }),
+    },
     ...(standaloneDir && {
       cwd: standaloneDir,
       // Ubuntu's localhost resolves to both ::1 and 127.0.0.1. Match next start's dual-stack listener.
       // The test runner's tsx loader is a dev dependency outside the release.
-      env: { HOSTNAME: '::', PORT: '3000', NODE_OPTIONS: '--no-deprecation' },
       stdout: 'pipe',
       stderr: 'pipe',
     }),

@@ -89,6 +89,7 @@ test.describe('CR-08: предпросмотр черновика', () => {
     await page.goto(`${BASE}/api/preview?path=/${defaultLocale}/${SLUG}`)
     await expect(page).toHaveURL(`${BASE}/${defaultLocale}/${SLUG}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${RUN} черновик`)
+    await expect(page.getByRole('group', { name: /^(Reactions|Реакции)$/ })).toHaveCount(0)
 
     // Плашка обязательна: draft-режим внешне неотличим от обычного сайта.
     const banner = page.getByRole('status').filter({ hasText: /Draft preview|Предпросмотр/ })

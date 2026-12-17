@@ -1,0 +1,50 @@
+{
+  "slug": "grey-or-harbour-seal",
+  "topics": ["biology"],
+  "title": {
+    "en": "Grey seal or harbour seal? Start with the nose",
+    "ru": "Серый или обыкновенный тюлень? Смотрим на нос"
+  },
+  "summary": {
+    "en": "Two British seals can both look grey and spotty. Try reading a portrait from two angles.",
+    "ru": "Оба тюленя у берегов Британии бывают серыми в пятнышко. Попробуем узнать их по фотографиям анфас и в профиль."
+  },
+  "paragraphs": [
+    {
+      "en": "Picture a seal bobbing off the British coast. Grey coat, dark spots. A grey seal, surely? A harbour seal, also called a common seal, can wear exactly those colours. Some are almost black, others quite pale.",
+      "ru": "У берегов Британии из воды выглянула голова. Шёрстка серая, в тёмных пятнах. Уж точно серый тюлень? У обыкновенного тюленя тоже бывает такая расцветка. А его сородичи могут быть и совсем светлыми, и почти чёрными.",
+      "sourceIds": ["grey", "common"]
+    },
+    {
+      "en": "Start with a side view. Follow the line from forehead to nose. On a grey seal the muzzle is long and the profile slopes down. A harbour seal has a shorter head and a little dip in that line.",
+      "ru": "Начнём с профиля. Проведите взглядом линию от лба до носа. У серого тюленя морда вытянутая, линия плавно спускается к носу. У обыкновенного голова короче, а между лбом и носом заметна впадинка.",
+      "sourceIds": ["grey", "common"]
+    },
+    {
+      "en": "Now try a face-on photograph. Imagine drawing a short line along each nostril. Do the lines form a V? That points to a harbour seal. Two nearly parallel strokes favour a grey seal.",
+      "ru": "Теперь возьмём снимок анфас. Мысленно проведите чёрточку вдоль каждой ноздри. Получилась буква V? Похоже на обыкновенного тюленя. Два почти параллельных штриха указывают на серого.",
+      "sourceIds": ["grey", "common"]
+    },
+    {
+      "en": "If all you have is a distant silhouette, give yourself permission to write “seal”. Keep your distance. Save the nose test for a sharper photograph, and see if both angles tell the same story.",
+      "ru": "Если вдали виден только силуэт, в дневнике наблюдений вполне можно записать «тюлень». Оставайтесь на расстоянии. А когда попадутся чёткие снимки, проверьте, совпадает ли отгадка по двум ракурсам.",
+      "sourceIds": ["grey", "common"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "grey",
+      "title": "The Wildlife Trusts · Grey seal",
+      "url": "https://www.wildlifetrusts.org/wildlife-explorer/marine/marine-mammals-and-sea-turtles/grey-seal",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    },
+    {
+      "id": "common",
+      "title": "The Wildlife Trusts · Common seal",
+      "url": "https://www.wildlifetrusts.org/wildlife-explorer/marine/marine-mammals-and-sea-turtles/common-seal",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    }
+  ]
+}

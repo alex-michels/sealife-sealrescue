@@ -1,0 +1,72 @@
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import { isLocale, type Locale } from '@/i18n/config'
+import { isSite, sites, type SiteId } from '@/site/config'
+import { buildAlternates } from '@/i18n/alternates'
+import { getSection, type SectionDef } from '@/site/sections'
+import { resolvedSection } from '@/site/sectionContent'
+import { socialMetadata } from '@/site/social'
+
+export type RouteParams = Promise<{ site: string; locale: string }>
+export type SlugParams = Promise<{ site: string; locale: string; slug: string }>
+export type SearchParams = Promise<Record<string, string | string[] | undefined>>
+
+/**
+ * Guard раздела (M0-T19): валидирует site+locale и принадлежность раздела сайту.
+ * sealife-раздел на sealrescue (и наоборот) ⇒ getSection вернёт undefined ⇒ 404.
+ */
+export async function requireSection(
+  params: RouteParams,
+  slug: string,
+): Promise<{ site: SiteId; locale: Locale; section: SectionDef }> {
+  const { site, locale } = await params
+  if (!isSite(site) || !isLocale(locale)) notFound()
+  const section = getSection(site, slug)
+  if (!section) notFound()
+  // Admin-overrides контента раздела (M1-T27): title/intro из global `section-content`,
+  // структура — из кода. Callers читают section.title[locale] как раньше.
+  return { site, locale, section: await resolvedSection(section, locale) }
+}
+
+/** Метаданные раздела (title + canonical/hreflang). На чужом сайте → пусто (route отдаст 404). */
+export async function sectionMetadata(params: RouteParams, slug: string): Promise<Metadata> {
+  const { site, locale } = await params
+  if (!isSite(site) || !isLocale(locale)) return {}
+  const section = getSection(site, slug)
+  if (!section) return {}
+  const resolved = await resolvedSection(section, locale)
+  return {
+    title: resolved.title[locale],
+    description: resolved.intro[locale],
+    alternates: buildAlternates(`/${slug}`, locale, sites[site]),
+    ...socialMetadata({
+      site,
+      locale,
+      title: resolved.title[locale],
+      description: resolved.intro[locale],
+      path: `/${slug}`,
+    }),
+    ...noindexIfMock(section),
+  }
+}
+
+/**
+ * CR-09: раздел на выдуманных данных не должен попадать в индекс.
+ *
+ */
+function noindexIfMock(section: SectionDef): Pick<Metadata, 'robots'> {
+  return section.mockBacked ? { robots: { index: false, follow: false } } : {}
+}
+
+/** Guard детальной /[slug] страницы: те же проверки сайта/раздела + возвращает slug. */
+export async function requireDetail(
+  params: SlugParams,
+  sectionSlug: string,
+): Promise<{ site: SiteId; locale: Locale; slug: string; section: SectionDef }> {
+  const { site, locale, slug } = await params
+  if (!isSite(site) || !isLocale(locale)) notFound()
+  const section = getSection(site, sectionSlug)
+  if (!section) notFound()
+  // Overrides и здесь: back-ссылки деталей используют section.title[locale].
+  return { site, locale, slug, section: await resolvedSection(section, locale) }
+}

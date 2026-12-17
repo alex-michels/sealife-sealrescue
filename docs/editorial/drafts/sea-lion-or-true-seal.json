@@ -1,0 +1,50 @@
+{
+  "slug": "sea-lion-or-true-seal",
+  "topics": ["biology", "behavior"],
+  "title": {
+    "en": "Is that a sea lion? Watch the back flippers",
+    "ru": "Как отличить морского льва от настоящего тюленя по ластам"
+  },
+  "summary": {
+    "en": "A short video can tell you which family a pinniped belongs to. Fur seals add a twist.",
+    "ru": "На коротком видео можно разглядеть семейные черты ластоногих. Есть подсказка и для тех, кому попался морской котик."
+  },
+  "paragraphs": [
+    {
+      "en": "Pause a beach video just as the animal starts to move. A sea lion can swing its hind flippers forward underneath its body. With its weight supported on all four flippers it can take a surprisingly convincing walk.",
+      "ru": "Остановите видео с пляжа в тот момент, когда зверь тронется с места. Морской лев может развернуть задние ласты вперёд и подставить под туловище. А дальше он и впрямь зашагает на всех четырёх ластах.",
+      "sourceIds": ["noaa", "centre"]
+    },
+    {
+      "en": "A true seal, such as a harbour seal, keeps its hind flippers trailing behind. It travels on its belly. Watch those same flippers underwater and you’ll see where they come into their own. Sweeping from side to side, they drive the seal forward.",
+      "ru": "У настоящего тюленя, например обыкновенного, задние ласты остаются вытянутыми назад. По суше он передвигается на брюхе. А теперь посмотрите под воду. Вот где эти ласты показывают себя во всей красе! Взмахи из стороны в сторону толкают тюленя вперёд.",
+      "sourceIds": ["noaa", "centre"]
+    },
+    {
+      "en": "Sea lions get much of their swimming power from their large front flippers. Fur seals do too. Both belong to the same family, the eared seals, or Otariidae.",
+      "ru": "Морские львы при плавании гребут в основном крупными передними ластами. Морские котики поступают так же. И те и другие входят в семейство ушастых тюленей, Otariidae.",
+      "sourceIds": ["centre"]
+    },
+    {
+      "en": "Only got a portrait? Look for a little ear flap on each side of the head. That’s another clue for the eared family. True seals have ear openings without the flaps.",
+      "ru": "Есть только портрет? Поищите по бокам головы маленькие ушные раковины. Вот ещё одна примета ушастых. У настоящих тюленей снаружи видны лишь отверстия слуховых проходов.",
+      "sourceIds": ["noaa", "centre"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "noaa",
+      "title": "NOAA Ocean Service · Seals and sea lions",
+      "url": "https://oceanservice.noaa.gov/facts/seal-sealion.html",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "centre",
+      "title": "The Marine Mammal Center · Pinnipeds",
+      "url": "https://www.marinemammalcenter.org/animal-care/learn-about-marine-mammals/pinnipeds",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

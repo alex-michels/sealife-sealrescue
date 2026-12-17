@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload'
+import { guardSubmission, recordSubmission, recordSubmissionDeletion } from '../hooks/moderation'
+import { moderateSubmission } from '../endpoints/moderation'
 import { isEditor, isEditorField } from '../access/roles'
+import { canCreateSubmission, submitReport } from '../endpoints/report'
+import { incrementReaction } from '../endpoints/reactions'
 
 /**
  * UGC: премодерация всегда. Минимум персональных данных (GDPR / data minimization).
@@ -13,10 +17,17 @@ export const UserSubmissions: CollectionConfig = {
     description: 'Присланное пользователями: мем-подписи, правки, новые центры, жалобы.',
   },
   access: {
-    read: isEditor,      // не публичны до модерации
-    create: () => true,  // прислать может любой, без аккаунта
+    read: isEditor,
+    create: canCreateSubmission, // Прямой CRUD только для editor/admin. Публичный путь — /submit.
     update: isEditor,
     delete: isEditor,
+  },
+  endpoints: [submitReport, moderateSubmission],
+  forceSelect: { status: true },
+  hooks: {
+    beforeChange: [guardSubmission],
+    afterChange: [recordSubmission],
+    beforeDelete: [recordSubmissionDeletion],
   },
   fields: [
     { name: 'summary', type: 'text' },
@@ -54,14 +65,13 @@ export const UserSubmissions: CollectionConfig = {
 }
 
 /**
- * Реакции БЕЗ авторизации и без аккаунтов — просто счётчики.
- * Прямую запись держим за staff: инкремент идёт через отдельный rate-limited
- * эндпоинт (Payload custom endpoint или Next route handler), который делает
- * атомарный +1. Защита от накрутки — на фронте (localStorage) + rate-limit.
- * Так анонимный пользователь не сможет выставить произвольный count через API.
+ * M1-T12. Публичный POST /increment добавляет единицу к счётчику в PostgreSQL.
+ * Прямое изменение счётчиков доступно только редактору и администратору.
  */
 export const Reactions: CollectionConfig = {
   slug: 'reactions',
+  endpoints: [incrementReaction],
+  indexes: [{ fields: ['key', 'emoji'], unique: true }],
   admin: { useAsTitle: 'key', defaultColumns: ['key', 'emoji', 'count'] },
   access: {
     read: () => true,
@@ -72,6 +82,16 @@ export const Reactions: CollectionConfig = {
   fields: [
     { name: 'key', type: 'text', required: true, admin: { description: 'collection:id, напр. content:123' } },
     { name: 'emoji', type: 'text', required: true },
-    { name: 'count', type: 'number', defaultValue: 0 },
+    {
+      name: 'count',
+      type: 'number',
+      required: true,
+      defaultValue: 0,
+      min: 0,
+      max: Number.MAX_SAFE_INTEGER,
+      validate: (value: unknown) =>
+        (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) ||
+        'Use a non-negative whole number.',
+    },
   ],
 }

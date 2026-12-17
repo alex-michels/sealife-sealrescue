@@ -70,6 +70,9 @@ jobs:
           npm run generate:types
           git diff --exit-code -- src/payload-types.ts
 
+      - name: Validate bilingual editorial pack
+        run: npm run review:check
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -153,6 +156,7 @@ jobs:
 
       - name: E2E tests
         env:
+          DATABASE_URI_TEST: ${{ env.DATABASE_URI }}
           PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
         run: npm run test:e2e
 

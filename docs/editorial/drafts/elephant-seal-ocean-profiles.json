@@ -1,0 +1,57 @@
+{
+  "slug": "elephant-seal-ocean-profiles",
+  "topics": ["science"],
+  "title": {
+    "en": "How does an elephant seal measure the Southern Ocean?",
+    "ru": "Как морской слон помогает исследовать Южный океан?"
+  },
+  "summary": {
+    "en": "Follow a temperature reading from under Antarctic sea ice to a satellite message just twelve points long.",
+    "ru": "Проследим путь данных из-под антарктического льда до спутникового сообщения длиной всего в двенадцать точек."
+  },
+  "paragraphs": [
+    {
+      "en": "Imagine drawing the ocean in vertical slices. For every depth you want to know how cold and salty the water is. In winter, observations beneath Antarctic sea ice are scarce. Southern elephant seals already travel through some of those hard-to-reach waters.",
+      "ru": "Представьте океан в разрезе. На каждой глубине хочется узнать температуру и солёность воды. Зимой наблюдений под антарктическим морским льдом мало. А южные морские слоны как раз плавают в некоторых из этих труднодоступных мест.",
+      "sourceIds": ["data", "study"]
+    },
+    {
+      "en": "In one study, instruments carried by the seals sampled the water every four seconds on the way up. They measured temperature and electrical conductivity at different depths. Together those measurements let scientists work out salinity.",
+      "ru": "В одном исследовании приборы на тюленях снимали показания каждые четыре секунды во время подъёма. На разной глубине они измеряли температуру и электропроводность воды. По этим данным учёные могли рассчитать солёность.",
+      "sourceIds": ["study", "archive"]
+    },
+    {
+      "en": "At the surface the instrument could send a message through the Argos satellite system. Space was tight. A program picked out twelve points that captured the most important bends in each profile, like a sketch made with a few well-placed dots.",
+      "ru": "Когда тюлень всплывал, прибор мог отправить сообщение через спутниковую систему Argos. Объём посылки был ограничен. Программа выбирала двенадцать точек, которые передавали самые важные изгибы каждого профиля. Почти как набросок несколькими точными штрихами.",
+      "sourceIds": ["study"]
+    },
+    {
+      "en": "One seal contributed 200 profiles over 50 days on the Antarctic continental shelf. The team combined profiles from seals with observations from ships and drifting instruments to trace boundaries between water masses across much more of the Southern Ocean.",
+      "ru": "Всего один тюлень помог собрать 200 профилей за 50 дней на антарктическом шельфе. Учёные объединили данные тюленей с измерениями с судов и дрейфующих приборов. Так удалось проследить границы между водными массами на гораздо большей части Южного океана.",
+      "sourceIds": ["study", "data"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "data",
+      "title": "MEOP · Ocean profiles from marine mammals",
+      "url": "https://meop.net/database/meop-databases/meop-ctd-database.html",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "study",
+      "title": "Charrassin et al. · Southern Ocean observations from elephant seals, PNAS (2008), fig. 3 and methods",
+      "url": "https://www.meop.net/publications/ewExternalFiles/charrassin08pnas.pdf",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "archive",
+      "title": "NOAA Ocean Exploration · Conductivity, temperature and depth measurements",
+      "url": "https://oceanexplorer.noaa.gov/ocean-fact/ctd/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

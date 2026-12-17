@@ -6,6 +6,8 @@ import { isLocale } from '@/i18n/config'
 import { isSite, sites } from '@/site/config'
 import { buildAlternates } from '@/i18n/alternates'
 import { getSection } from '@/site/sections'
+import { socialMetadata } from '@/site/social'
+import { publicCard } from '@/site/shareCardPath'
 import { findGameBySlug, gameLocales } from '@/app/(frontend)/_components/content/getGames'
 import { Cover } from '@/app/(frontend)/_components/content/Cover'
 import { friendScore } from '../../../../../../../public/games/seal-hunt-v1/core/hunt.js'
@@ -22,6 +24,14 @@ export async function generateMetadata({ params }: { params: SlugParams }): Prom
   return {
     title: game.title,
     description: game.excerpt || undefined,
+    ...socialMetadata({
+      site,
+      locale,
+      title: game.title,
+      description: game.excerpt,
+      path: `/${SLUG}/${slug}`,
+      card: publicCard(locale, 'games', game),
+    }),
     alternates: buildAlternates(`/${SLUG}/${slug}`, locale, sites[site], await gameLocales(slug)),
   }
 }
@@ -83,7 +93,10 @@ export default async function GameDetail({
 
   return (
     <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'} px-5 py-10`}>
-      <Link href={`/${locale}/${SLUG}`} className="font-mono text-xs text-muted hover:text-link">
+      <Link
+        href={`/${locale}/${SLUG}`}
+        className="inline-flex min-h-6 items-center font-mono text-xs text-muted hover:text-link"
+      >
         ← {getSection(site, SLUG)!.title[locale]}
       </Link>
       <article>

@@ -18,6 +18,10 @@ const copy = {
     field: 'Field',
     changes: 'Proposed changes',
     evidence: 'Sources and evidence',
+    news: 'English news draft. Read the original report and check the event date before approval.',
+    approvedNews:
+      'Check the source again before creating a draft. If the evidence has expired or changed, reject this proposal and request a fresh one.',
+    subject: 'Open rescue centre',
     approve: 'Approve',
     reject: 'Reject',
     edit: 'Edit proposed values (JSON)',
@@ -32,10 +36,9 @@ const copy = {
     failed: 'Action failed. Reload the queue and review the current values before retrying.',
     conflict:
       'The proposal or centre changed. Reload and review the current values; nothing was overwritten.',
-    invalid:
-      'These changes do not match the supported Researcher contract. Check values and evidence.',
+    invalid: 'This proposal could not be validated. Check the values and sources.',
     done: 'Saved.',
-    draft: 'Open centre draft',
+    draft: 'Open draft',
     previous: 'Previous page',
     next: 'Next page',
     filter: 'Queue status',
@@ -55,6 +58,10 @@ const copy = {
     field: 'Поле',
     changes: 'Предлагаемые изменения',
     evidence: 'Источники и доказательства',
+    news: 'Черновик новости на английском. Прочитайте оригинал и проверьте дату события перед одобрением.',
+    approvedNews:
+      'Снова сверьте источник перед созданием черновика. Если данные изменились или срок проверки истёк, отклоните это предложение и запросите новое.',
+    subject: 'Открыть карточку центра',
     approve: 'Одобрить',
     reject: 'Отклонить',
     edit: 'Изменить значения (JSON)',
@@ -70,10 +77,9 @@ const copy = {
       'Не удалось выполнить действие. Обновите очередь и проверьте текущие значения перед повтором.',
     conflict:
       'Предложение или центр изменились. Обновите данные и проверьте текущие значения; ничего не перезаписано.',
-    invalid:
-      'Изменения не соответствуют контракту Researcher. Проверьте значения и доказательства.',
+    invalid: 'Не удалось подтвердить предложение. Проверьте значения и источники.',
     done: 'Сохранено.',
-    draft: 'Открыть черновик центра',
+    draft: 'Открыть черновик',
     previous: 'Предыдущая страница',
     next: 'Следующая страница',
     filter: 'Статус очереди',
@@ -211,12 +217,15 @@ function ProposalCard({
   reload: () => void
 }) {
   const t = copy[language]
+  const translation = doc.proposalType === 'stale_translation'
   const changes = Object.entries(record(doc.diff)).map(([field, value]) => ({
     field,
     from: record(value).from,
     to: record(value).to,
   }))
   const evidence = record(doc.evidence)
+  const pack = doc.proposalType === 'other' && evidence.format === 'editorial-v1'
+  const news = doc.proposalType === 'news_draft'
   const sources = Array.isArray(evidence.sources) ? evidence.sources.map(record) : []
   const claims = Array.isArray(evidence.claims) ? evidence.claims.map(record) : []
   const [values, setValues] = useState(
@@ -267,19 +276,69 @@ function ProposalCard({
   return (
     <article style={{ marginBlock: '2rem' }} aria-label={doc.summary}>
       <h2>{doc.summary}</h2>
+      {news && evidence.kind === 'content-admin-v1' && (
+        <fieldset>
+          <legend>{language === 'ru' ? 'Тексты для соцсетей' : 'Social copy'}</legend>
+          <p>
+            {language === 'ru'
+              ? 'Сначала опубликуйте новость вручную и проверьте ссылку. Отправка в соцсети выполняется отдельно.'
+              : 'Publish the article manually and verify the link before sharing. Posting is a separate step.'}
+          </p>
+          {(['vk', 'telegram'] as const).map((key) => {
+            const value = record(record(doc.diff)[key]).to
+            return typeof value === 'string' ? (
+              <label key={key} style={{ display: 'block' }}>
+                {key === 'vk' ? 'VK' : 'Telegram'}
+                <textarea
+                  style={{ width: '100%' }}
+                  readOnly
+                  rows={6}
+                  value={value}
+                  aria-label={key === 'vk' ? 'VK' : 'Telegram'}
+                />
+              </label>
+            ) : null
+          })}
+        </fieldset>
+      )}
+      {news && (
+        <p>
+          {doc.status === 'pending' && t.news}
+          {doc.status === 'approved' && !targetId && t.approvedNews}{' '}
+          {typeof evidence.centerId === 'number' && Number.isSafeInteger(evidence.centerId) && (
+            <a href={`/admin/collections/rescue-centers/${evidence.centerId}`}>{t.subject}</a>
+          )}
+        </p>
+      )}
       <p>
         {t.confidence}:{' '}
         {typeof doc.confidence === 'number' ? `${Math.round(doc.confidence * 100)}%` : t.unknown} ·{' '}
         <a href={`/admin/collections/agent-proposals/${doc.id}`}>{t.raw}</a>
       </p>
+      {translation && (
+        <p>
+          {language === 'ru'
+            ? 'Слева оригинал EN, справа предложение RU. Проверьте цитаты и варианты терминов. Уверенность отражает доверие к источникам.'
+            : 'EN source on the left, RU proposal on the right. Check quotes and glossary choices. Confidence reflects source trust.'}{' '}
+          <a
+            href={
+              '/admin/translations?collection=content&id=' + encodeURIComponent(doc.targetId ?? '')
+            }
+          >
+            {language === 'ru'
+              ? 'Сравнить с текущим переводом'
+              : 'Compare with the current translation'}
+          </a>
+        </p>
+      )}
       <div style={{ overflowX: 'auto' }}>
         <table>
           <caption>{t.changes}</caption>
           <thead>
             <tr>
               <th scope="col">{t.field}</th>
-              <th scope="col">{t.before}</th>
-              <th scope="col">{t.after}</th>
+              <th scope="col">{translation ? 'EN' : t.before}</th>
+              <th scope="col">{translation ? 'RU' : t.after}</th>
             </tr>
           </thead>
           <tbody>
@@ -297,6 +356,32 @@ function ProposalCard({
           </tbody>
         </table>
       </div>
+      {translation && Array.isArray(evidence.hints) && evidence.hints.length > 0 && (
+        <details>
+          <summary>
+            {language === 'ru' ? 'Глоссарий и варианты' : 'Glossary and alternatives'}
+          </summary>
+          {evidence.hints.map(record).map((entry, index) => (
+            <div key={index}>
+              <strong>{String(entry.id)}</strong>
+              {Array.isArray(entry.hints) &&
+                entry.hints.map(record).map((hint, i) => (
+                  <ul key={i}>
+                    {Array.isArray(hint.options) &&
+                      hint.options.map(record).map((option, j) => (
+                        <li key={j}>
+                          <span lang="en">{String(hint.english)}</span> →{' '}
+                          <span lang="ru">{String(option.russian)}</span>{' '}
+                          {Array.isArray(option.variants) && option.variants.join(', ')}{' '}
+                          {String(option.note ?? '')}
+                        </li>
+                      ))}
+                  </ul>
+                ))}
+            </div>
+          ))}
+        </details>
+      )}
       <h3>{t.evidence}</h3>
       <ul>
         {sources.map((source, index) => (
@@ -325,7 +410,7 @@ function ProposalCard({
         <summary>{t.raw}</summary>
         <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{json(doc.evidence)}</pre>
       </details>
-      {!targetId && doc.status !== 'applied' && (
+      {translation && !targetId && (doc.status === 'pending' || doc.status === 'approved') && (
         <fieldset disabled={busy}>
           <label>
             {t.notes}
@@ -335,31 +420,54 @@ function ProposalCard({
               onChange={(event) => setNotes(event.target.value)}
             />
           </label>
-          <details>
-            <summary>{t.edit}</summary>
+          <button
+            className={buttonClass}
+            onClick={() => void act(doc.status === 'pending' ? 'approve' : 'apply')}
+          >
+            {doc.status === 'pending' ? t.approve : t.apply}
+          </button>{' '}
+          <button className={buttonClass} onClick={() => void act('reject')}>
+            {t.reject}
+          </button>
+        </fieldset>
+      )}
+      {!translation && !targetId && doc.status !== 'applied' && (
+        <fieldset disabled={busy}>
+          <label>
+            {t.notes}
             <textarea
-              aria-label={t.edit}
-              value={values}
-              rows={8}
-              onChange={(event) => setValues(event.target.value)}
+              value={notes}
+              maxLength={2000}
+              onChange={(event) => setNotes(event.target.value)}
             />
-            <button className={buttonClass} onClick={() => void act('edit')}>
-              {t.save}
-            </button>
-          </details>
-          {doc.status === 'pending' && (
-            <>
-              <button className={buttonClass} onClick={() => void act('approve')}>
-                {t.approve}
-              </button>{' '}
-              <button className={buttonClass} onClick={() => void act('reject')}>
-                {t.reject}
+          </label>
+          {!pack && !news && (
+            <details>
+              <summary>{t.edit}</summary>
+              <textarea
+                aria-label={t.edit}
+                value={values}
+                rows={8}
+                onChange={(event) => setValues(event.target.value)}
+              />
+              <button className={buttonClass} onClick={() => void act('edit')}>
+                {t.save}
               </button>
-            </>
+            </details>
           )}
+          {doc.status === 'pending' && (
+            <button className={buttonClass} onClick={() => void act('approve')}>
+              {t.approve}
+            </button>
+          )}{' '}
           {doc.status === 'approved' && (
             <button className={buttonClass} onClick={() => void act('apply')}>
               {t.apply}
+            </button>
+          )}{' '}
+          {(doc.status === 'pending' || (news && doc.status === 'approved')) && (
+            <button className={buttonClass} onClick={() => void act('reject')}>
+              {t.reject}
             </button>
           )}
         </fieldset>
@@ -367,7 +475,9 @@ function ProposalCard({
       {message && <p role="status">{message}</p>}
       {targetId && (
         <p>
-          <a href={`/admin/collections/rescue-centers/${encodeURIComponent(String(targetId))}`}>
+          <a
+            href={`/admin/collections/${doc.targetCollection === 'content' || doc.targetCollection === 'quizzes' ? doc.targetCollection : 'rescue-centers'}/${encodeURIComponent(String(targetId))}${translation ? '?locale=ru' : ''}`}
+          >
             {t.draft}
           </a>
         </p>

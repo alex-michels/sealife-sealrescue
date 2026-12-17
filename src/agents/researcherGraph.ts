@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph'
 import { z } from 'zod'
-import { AgentCMSClient, AgentError } from './cmsClient'
+import { AgentCMSClient, AgentError, researchSourceIds } from './cmsClient'
 import { allowedSources, type ResearchSource } from './sourcePolicy'
 import {
   researcherFields,
@@ -8,14 +8,19 @@ import {
   type SourceSnapshot,
 } from './researcherContract'
 import { runResearcher } from './researcherWriter'
+import { researcherJobKey, type ResearcherBilling } from './researcherBilling'
+import { verifyResearcherFacts } from './researcherVerification'
 import type { ModelInput } from './researcherProviders'
 
-export const researchJobSchema = z.strictObject({
-  query: z.string().min(1).max(500),
-  targetId: z.number().int().positive().nullable(),
-  sourceIds: z.array(z.number().int().positive()).min(1).max(3),
-})
-type ResearchJob = z.infer<typeof researchJobSchema>
+export const researchJobSchema = z
+  .strictObject({
+    mode: z.enum(['center', 'news']).optional(),
+    query: z.string().trim().min(1).max(500),
+    targetId: z.number().int().positive().nullable(),
+    sourceIds: researchSourceIds,
+  })
+  .refine((job) => job.mode !== 'news' || job.targetId !== null)
+export type ResearchJob = z.infer<typeof researchJobSchema>
 
 export interface ResearchDependencies {
   sources: () => Promise<unknown>
@@ -46,6 +51,8 @@ export function buildResearcherGraph(deps: ResearchDependencies) {
         throw new AgentError('source_not_allowlisted')
       }
       const doc = job.targetId === null ? null : await deps.target(job.targetId)
+      if (job.targetId !== null && doc?.id !== job.targetId)
+        throw new AgentError('unexpected_target')
       // Do not send descriptions, staff/account data or unrelated CMS fields to providers.
       const target = doc
         ? Object.fromEntries(['id', ...researcherFields].map((key) => [key, doc[key] ?? null]))
@@ -65,18 +72,25 @@ export function buildResearcherGraph(deps: ResearchDependencies) {
     })
     .addNode('fetch', async ({ sources }) => {
       const snapshots: SourceSnapshot[] = []
-      for (const source of sources) snapshots.push(await deps.fetch(source))
+      for (const source of sources) {
+        const snapshot = await deps.fetch(source)
+        if (snapshot.sourceId !== source.id || snapshot.url !== source.url)
+          throw new AgentError('source_snapshot_mismatch')
+        snapshots.push(snapshot)
+      }
       return { snapshots }
     })
     .addNode('model', async ({ job, target, snapshots }) => ({
       output: await deps.model({ query: job.query, target, snapshots }),
     }))
-    .addNode('validate', ({ job, output, snapshots }) => {
+    .addNode('validate', ({ job, output, snapshots, sources, target }) => {
+      // The writer validates news against this graph's exact target and snapshots.
+      if (job.mode === 'news') return { output }
       const proposal = validateResearcherProposal(output, snapshots)
       if (proposal && proposal.targetId !== (job.targetId === null ? null : String(job.targetId))) {
         throw new AgentError('unexpected_proposal_target')
       }
-      return { output: proposal }
+      return { output: verifyResearcherFacts(proposal, { target, sources, snapshots }) }
     })
     .addEdge(START, 'allowlist')
     .addEdge('allowlist', 'search')
@@ -91,6 +105,7 @@ export async function runLiveResearcher(
   client: AgentCMSClient,
   job: unknown,
   deps: ResearchDependencies,
+  billing: ResearcherBilling,
 ) {
   const parsed = researchJobSchema.parse(job)
   // Never opt in to framework telemetry; credentials and source contents stay out of traces.
@@ -104,11 +119,22 @@ export async function runLiveResearcher(
   ) {
     throw new AgentError('external_tracing_forbidden')
   }
-  return runResearcher(client, async () => {
-    const result = await buildResearcherGraph(deps).invoke(
-      { job: parsed },
-      { recursionLimit: 8, callbacks: [] },
-    )
-    return { output: result.output, snapshots: result.snapshots }
-  })
+  return runResearcher(
+    client,
+    async () => {
+      const result = await buildResearcherGraph(deps).invoke(
+        { job: parsed },
+        { recursionLimit: 8, callbacks: [] },
+      )
+      return {
+        output: result.output,
+        snapshots: result.snapshots,
+        ...(parsed.mode === 'news'
+          ? { news: { sources: result.sources, target: result.target } }
+          : {}),
+      }
+    },
+    undefined,
+    { billing, key: researcherJobKey(parsed) },
+  )
 }

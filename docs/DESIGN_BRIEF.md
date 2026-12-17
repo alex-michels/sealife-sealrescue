@@ -68,7 +68,7 @@
   --color-accent:        var(--buoy);          /* warm decor only */
   --color-border:        rgba(21, 48, 58, .16);
   --color-border-cool:   rgba(46, 106, 143, .28);
-  --color-muted:         rgba(21, 48, 58, .66);
+  --color-muted:         rgba(21, 48, 58, .72);
 }
 ```
 
@@ -87,6 +87,18 @@ body {
 Допустимы очень слабые radial highlights и dapple-паттерн поверх фона, если они не мешают чтению и не создают визуальный шум.
 
 ### 2e. Контраст
+
+В QA-26 сверили пары по относительной яркости sRGB после наложения полупрозрачного
+цвета на фон. Ориентиры WCAG 2.2 AA — [4.5:1 для обычного текста](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+и [3:1 для индикаторов состояния](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
+| Текст или индикатор | Фон | Контраст после правки |
+| --- | --- | --- |
+| `muted` при непрозрачности 0.72 | `bg` / `surface` / `surface-info` / `surface-warm` | 5.32 / 5.45 / 5.13 / 4.79 |
+| Ссылка вида в «Факте дня», `primary` с подчёркиванием | `surface-warm` | 5.58 |
+| Контур клавиатурного фокуса, `critical` | `bg` / `surface-info` / `surface-warm` | 4.71 / 4.40 / 3.84 |
+
+На тёплом фоне `link` даёт 4.23:1. Для мелких ссылок здесь используем `primary`.
 
 Проверять контраст-чекером. Ориентиры на `--fog`:
 
@@ -360,60 +372,19 @@ Footer каждой публичной страницы должен содер�
 
 ---
 
-## 11. Design mock mode / sample pages
+## 11. Проверка публичного интерфейса
 
-Перед наполнением реальным контентом нужен кликабельный дизайн-мок со sample data. Цель — проверить визуальную систему, навигацию, состояния, responsive, legal/footer и UX-сценарии без ожидания настоящих статей и центров.
+Публичные разделы читают данные из Payload. Пустая выдача предлагает следующее действие.
+Контакты берутся только из [опубликованного каталога](rescue-centers/directory.md).
+География и фильтры доступны без карты. Экстренная линия и обычный телефон показываются отдельно.
+У каждой линии своя отметка проверки. Для выездных служб маршрут не показывается.
+[Инструкции и квест](rescue-guidance.md) используют текст текущей локали даже при сбое CMS.
+Для обложки без изображения используется локальный декоративный `ui/PlaceholderMedia`.
 
-Правила mock mode:
-- Только sample texts / fake records / placeholder media.
-- Sample content явно не выдаётся за реальные данные.
-- Все ссылки и разделы кликабельны.
-- Все route guards работают: контент- и legal-роуты есть на `/ru` и `/en`, под `/de` — только legal-роуты; неизвестные локали/slug и любой контент под `/de` → 404.
-- Footer legal links и cookie settings видны на всех публичных страницах.
-- RU/EN переключатель работает на sample pages.
-- Используются те же компоненты, что пойдут в production.
-- Никаких provider URLs и внешних картинок в mock; использовать локальные/placeholder ассеты.
-- Mock должен покрывать empty, loading, error, populated states.
-
-Минимальный охват mock pages:
-
-sealife:
-```text
-/ru, /en
-/ru/articles, /en/articles
-/ru/articles/sample-article
-/ru/news, /ru/news/sample-news
-/ru/memes
-/ru/rescue-centers, /ru/rescue-centers/<slug>
-/ru/games, /ru/games/sample-game
-/ru/species, /ru/species/sample-species
-```
-
-sealrescue:
-```text
-/ru, /en на домене sealrescue
-/ru/what-to-do
-/ru/rescue-centers
-/ru/rescue-centers/sample-center
-/ru/rescue-news
-/ru/report
-/ru/rescue-quest
-```
-
-legal-shell:
-```text
-/ru/legal-notice, /ru/privacy, /ru/cookies, /ru/terms
-/en/legal-notice
-/en/privacy
-/en/cookies
-/en/terms
-/de/legal-notice   (заголовок: Impressum; chrome — по-английски)
-/de/privacy        (заголовок: Datenschutz)
-/de/cookies
-/de/terms
-```
-
----
+Тестируйте обе локали на обоих сайтах. Детали статей и новостей живут по адресу
+`/[locale]/[slug]`. Состояния выдачи проверяются на изолированной тестовой базе.
+Витрина `/[locale]/styleguide` доступна только в разработке и локальном прогоне Playwright.
+Примеры не должны попадать в публичную выдачу или sitemap.
 
 ## 12. Dashboard агентов = control room
 

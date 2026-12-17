@@ -1,0 +1,57 @@
+{
+  "slug": "grey-seal-vowel-imitation",
+  "topics": ["science", "behavior"],
+  "title": {
+    "en": "Can a grey seal copy a vowel?",
+    "ru": "Может ли серый тюлень повторить гласный звук?"
+  },
+  "summary": {
+    "en": "A tiny voice experiment you can try at home helps explain what three young seals learned in Scotland.",
+    "ru": "Короткий опыт с собственным голосом поможет понять, чему научились три молодых тюленя в Шотландии."
+  },
+  "paragraphs": [
+    {
+      "en": "Hold a single comfortable note. Now sing “ee”, then “oo” on that same note. Feel your lips move? Changing the shape of the vocal tract boosts different bands of sound. The peaks, called formants, help us tell vowels apart.",
+      "ru": "Возьмите одну удобную ноту. Пропойте на ней сначала «и», потом «у». Чувствуете, как двигаются губы? Когда меняется форма голосового тракта, звук усиливается на разных частотах. По таким пикам, формантам, мы различаем гласные.",
+      "sourceIds": ["acoustics", "research"]
+    },
+    {
+      "en": "At the University of St Andrews, researchers followed three grey seals from birth. First they recorded the range of calls the youngsters made on their own. Then came the challenge of copying unfamiliar sounds played to them.",
+      "ru": "В Сент-Эндрюсском университете учёные наблюдали за тремя серыми тюленями с рождения. Сначала записали, какие звуки малыши издают сами по себе. Потом предложили им повторять незнакомые звуки, которые включали в записи.",
+      "sourceIds": ["andrews", "research"]
+    },
+    {
+      "en": "One seal, Zola, copied sequences of up to ten notes. The other two learned combinations of human vowels. The team measured how the seals shifted formants in their calls, sometimes beyond the range of the original recordings.",
+      "ru": "Тюлениха Зола повторяла последовательности длиной до десяти нот. Два других тюленя освоили сочетания человеческих гласных. Учёные измерили, как животные сдвигали форманты в своих криках. Иногда они выходили за пределы диапазона, записанного в начале работы.",
+      "sourceIds": ["andrews", "research"]
+    },
+    {
+      "en": "The revealing part is the change between those two sets of recordings. It shows what practice and listening can do to a seal’s voice. Whether a seal understands a word is a separate question that copying a vowel can’t answer.",
+      "ru": "Самое интересное здесь в разнице между записями до и после обучения. Слышно, как прослушивание образцов и тренировки меняют голос тюленя. А понимает ли он какое-нибудь слово, по умению повторить гласную судить нельзя.",
+      "sourceIds": ["research", "andrews"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "acoustics",
+      "title": "Columbia University · Acoustic phonetics and signals, vowel formants, p. 17",
+      "url": "https://www.cs.columbia.edu/speech/CS6998-24/Textbook/25-Phonetics.pdf#page=17",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "research",
+      "title": "Stansbury & Janik · Formant learning in grey seals, Current Biology (2019)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31231051/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "andrews",
+      "title": "University of St Andrews · Vocal learning experiments with three seals",
+      "url": "https://news.st-andrews.ac.uk/archive/grey-seals-copy-human-speech-and-music/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

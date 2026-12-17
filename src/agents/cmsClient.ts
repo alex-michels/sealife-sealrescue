@@ -1,6 +1,11 @@
 import { z } from 'zod'
 
 const documentID = z.object({ id: z.number().int().positive() })
+export const researchSourceIds = z
+  .array(documentID.shape.id)
+  .min(1)
+  .max(3)
+  .refine((ids) => new Set(ids).size === ids.length)
 
 /** Deliberately carries no upstream body, URL, credential, or exception cause. */
 export class AgentError extends Error {
@@ -39,7 +44,7 @@ export class AgentCMSClient {
 
   async request(path: string, method = 'GET', data?: unknown): Promise<unknown> {
     // Relative, fixed API paths only; never send a service key to a model-supplied URL.
-    if (!/^\/api\/[a-z0-9/?=&%._-]+$/i.test(path)) throw new AgentError('invalid_api_path')
+    if (!/^\/api\/[a-z0-9/?=&%._+*-]+$/i.test(path)) throw new AgentError('invalid_api_path')
     try {
       const response = await this.transport(`${this.origin}${path}`, {
         method,
@@ -62,6 +67,17 @@ export class AgentCMSClient {
       .safeParse(await this.request('/api/users/me'))
     if (!result.success) throw new AgentError('agent_account_required')
     return result.data.user.id
+  }
+
+  async selectedSources(ids: readonly number[]): Promise<unknown[]> {
+    const selected = researchSourceIds.parse(ids)
+    return Promise.all(
+      selected.map(async (id) => {
+        const source = await this.request(`/api/sources/${id}?depth=0`)
+        if (documentID.safeParse(source).data?.id !== id) throw new AgentError('unexpected_source')
+        return source
+      }),
+    )
   }
 
   async create(collection: 'agent-proposals' | 'agent-runs', data: unknown): Promise<number> {

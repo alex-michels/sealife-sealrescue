@@ -1,0 +1,50 @@
+{
+  "slug": "weddell-seal-ice-teeth",
+  "topics": ["biology", "behavior"],
+  "title": {
+    "en": "Why do Weddell seals scrape ice with their teeth?",
+    "ru": "Зачем тюлени Уэдделла скребут лёд зубами?"
+  },
+  "summary": {
+    "en": "An unexpected visitor at an Antarctic dive site helps explain the upkeep of a breathing hole.",
+    "ru": "Неожиданный гость у проруби полярников помогает понять, каких трудов стоит сохранить доступ к воздуху."
+  },
+  "paragraphs": [
+    {
+      "en": "At Casey station in Antarctica, divers cleared snow from a hole in the sea ice. Up popped a Weddell seal carrying a fish. The seal lingered for a minute, slipped back under the surface and left a few scales floating in the hole.",
+      "ru": "На антарктической станции Кейси водолазы расчистили от снега прорубь в морском льду. Из воды тут же высунулся тюлень Уэдделла с рыбой в зубах. Помедлил с минуту, снова скрылся под водой и оставил полярникам на память несколько плавающих чешуек.",
+      "sourceIds": ["casey"]
+    },
+    {
+      "en": "A ready-made opening saves a seal some work. Weddell seals spend time under ice attached to the coast. They need a route back to air. In summer there are plenty of cracks. In winter the openings start to seal over.",
+      "ru": "Готовая прорубь экономит тюленю силы. Тюлени Уэдделла проводят время под припаем, льдом, закреплённым у берега. Им нужен путь обратно к воздуху. Летом во льду много трещин. Зимой отверстия затягивает льдом.",
+      "sourceIds": ["species", "casey"]
+    },
+    {
+      "en": "A seal returning to a breathing hole uses its incisors and canines like a rasp on the fresh layer. The distinction matters. Picture an animal keeping an existing passage clear each time a new film of ice forms.",
+      "ru": "Вернувшись к продушине, тюлень соскребает свежий слой льда резцами и клыками. Представьте, сколько раз приходится чистить один и тот же проход, когда поверхность снова и снова схватывается ледяной корочкой.",
+      "sourceIds": ["species"]
+    },
+    {
+      "en": "All that scraping wears down the teeth. Severe wear can eventually make both feeding and keeping a hole open difficult. The divers at Casey got a glimpse of a shortcut, complete with lunch.",
+      "ru": "От постоянного скрежета о лёд зубы стачиваются. При сильном износе тюленю может стать трудно и кормиться, и расчищать продушину. А гостю водолазов в тот день достались и готовая прорубь, и обед.",
+      "sourceIds": ["species", "casey"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "species",
+      "title": "Australian Antarctic Program · Weddell seal",
+      "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "casey",
+      "title": "Australian Antarctic Program · Casey dive hole field observation, December 2014",
+      "url": "https://www.antarctica.gov.au/news/2014/seal-of-approval-for-dive-project/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

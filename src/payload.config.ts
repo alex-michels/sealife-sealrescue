@@ -17,12 +17,17 @@ import { Sources } from './collections/Sources'
 import { Glossary } from './collections/Glossary'
 import { AgentProposals, AgentRuns } from './collections/Agents'
 import { UserSubmissions, Reactions } from './collections/Community'
+import { RescueGuidance } from './globals/RescueGuidance'
 import { SectionContent } from './globals/SectionContent'
 import { isEditor } from './access/roles'
 import { mediaDirWarning, mediaStaticDir } from './media/storage'
 import { leaderboardSubmit, leaderboardRead, leaderboardStart } from './endpoints/leaderboard'
+import { withContentAdminAudit } from './hooks/contentAdminRun'
+import { contentAdminEndpoint } from './endpoints/contentAdmin'
 import { gameConfigRead } from './endpoints/gameConfig'
 import { locales, defaultLocale, localeLabels } from './i18n/config'
+import { ModerationEvents } from './collections/ModerationEvents'
+import { staffView } from './admin/staffView'
 import { en } from '@payloadcms/translations/languages/en'
 import { ru } from '@payloadcms/translations/languages/ru'
 
@@ -92,6 +97,11 @@ const Media: CollectionConfig = {
 
 export default buildConfig({
   serverURL: process.env.SERVER_URL,
+  plugins: [
+    staffView('seoAudit', 'seo-audit', 'SeoAudit'),
+    staffView('moderation', 'moderation', 'Moderation'),
+    staffView('translations', 'translations', 'Translations'),
+  ],
   // CR-04: без явной передачи sharp Payload пишет предупреждение в лог и МОЛЧА игнорирует
   // imageSizes / resizeOptions / formatOptions — производные не генерируются, а оригинал
   // сохраняется как есть, вместе с EXIF. Пакет в зависимостях был; не хватало этой строки.
@@ -101,7 +111,12 @@ export default buildConfig({
     importMap: { baseDir: dirname },
     components: {
       afterNavLinks: ['/app/(payload)/admin/components/ProposalReviewLink#ProposalReviewLink'],
-      views: { agentReview: { Component: '/app/(payload)/admin/components/ProposalReviewView#ProposalReviewView', path: '/agent-review' } },
+      views: {
+        agentReview: {
+          Component: '/app/(payload)/admin/components/ProposalReviewView#ProposalReviewView',
+          path: '/agent-review',
+        },
+      },
     },
   },
   editor: lexicalEditor(),
@@ -116,13 +131,20 @@ export default buildConfig({
     Sources,
     Glossary,
     AgentProposals,
-    AgentRuns,
+    withContentAdminAudit(AgentRuns),
     UserSubmissions,
+    ModerationEvents,
     Reactions,
     Media,
   ],
-  globals: [SectionContent],
-  endpoints: [leaderboardStart, leaderboardSubmit, leaderboardRead, gameConfigRead],
+  globals: [SectionContent, RescueGuidance],
+  endpoints: [
+    leaderboardStart,
+    leaderboardSubmit,
+    leaderboardRead,
+    gameConfigRead,
+    contentAdminEndpoint,
+  ],
   localization: {
     // Контент-локали берутся из единого источника (src/i18n/config.ts): ru/en.
     locales: locales.map((code) => ({ code, label: localeLabels[code] })),

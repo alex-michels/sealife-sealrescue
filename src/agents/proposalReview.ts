@@ -106,15 +106,44 @@ export function centerDraftData(proposal: ResearcherProposal, target: RescueCent
     }
   }
   const changes = Object.fromEntries(proposal.diff.map(({ field, to }) => [field, to]))
+  // V1 represents a broken URL as a status. Preserve that warning when
+  // editing an unrelated field on a legacy center, without inferring closure.
+  if (changes.status === 'link_broken') {
+    // A status-only V1 diff has no website.from guard. The editor may have
+    // replaced the URL after the fetch, while leaving the status unchanged.
+    const website = target?.website
+    const cited = proposal.evidence.some(
+      (claim) =>
+        claim.field === 'status' &&
+        proposal.sources.some((s) => s.sourceId === claim.sourceId && s.url === website),
+    )
+    if (!website || 'website' in changes || !cited) throw new ReviewError('target_changed')
+  }
+  const brokenWebsite =
+    changes.status === 'link_broken' ||
+    (target?.status === 'link_broken' && !Object.hasOwn(changes, 'website'))
   const previousSources =
     target?.sources?.map((source) => (typeof source === 'number' ? source : source.id)) ?? []
   return {
     ...changes,
     _status: 'draft' as const,
     // Approval to draft is not a factual verification. Never carry old verification stamps to changed facts.
-    status: (changes.status === 'link_broken' || changes.status === 'unconfirmed'
-      ? changes.status
+    status: (changes.status === 'unconfirmed'
+      ? 'unconfirmed'
       : 'needs_check') as RescueCenter['status'],
+    ...(brokenWebsite
+      ? { websiteStatus: 'broken' as const }
+      : 'website' in changes
+        ? { websiteStatus: 'unknown' as const }
+        : {}),
+    ...(target?.fieldChecks?.length
+      ? {
+          fieldChecks: target.fieldChecks.filter(
+            (check) =>
+              !Object.hasOwn(changes, check.field) && !(check.field === 'website' && brokenWebsite),
+          ),
+        }
+      : {}),
     verificationScore: null,
     lastCheckedAt: null,
     verifiedByAgentAt: null,

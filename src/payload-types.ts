@@ -79,6 +79,7 @@ export interface Config {
     'agent-proposals': AgentProposal;
     'agent-runs': AgentRun;
     'user-submissions': UserSubmission;
+    'moderation-events': ModerationEvent;
     reactions: Reaction;
     media: Media;
     'payload-kv': PayloadKv;
@@ -100,6 +101,7 @@ export interface Config {
     'agent-proposals': AgentProposalsSelect<false> | AgentProposalsSelect<true>;
     'agent-runs': AgentRunsSelect<false> | AgentRunsSelect<true>;
     'user-submissions': UserSubmissionsSelect<false> | UserSubmissionsSelect<true>;
+    'moderation-events': ModerationEventsSelect<false> | ModerationEventsSelect<true>;
     reactions: ReactionsSelect<false> | ReactionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -113,9 +115,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
   globals: {
     'section-content': SectionContent;
+    'rescue-guidance': RescueGuidance;
   };
   globalsSelect: {
     'section-content': SectionContentSelect<false> | SectionContentSelect<true>;
+    'rescue-guidance': RescueGuidanceSelect<false> | RescueGuidanceSelect<true>;
   };
   locale: 'ru' | 'en';
   widgets: {
@@ -193,6 +197,24 @@ export interface RescueCenter {
   country: string;
   region?: string | null;
   website?: string | null;
+  /**
+   * Доступность сайта. Не определяет статус работы центра.
+   */
+  websiteStatus?: ('unknown' | 'working' | 'broken') | null;
+  /**
+   * Только выделенный экстренный номер. Не дублируйте общий телефон без подтверждения.
+   */
+  emergencyPhone?: string | null;
+  /**
+   * Укажите местное время, часовой пояс и к какой линии относятся часы.
+   */
+  operatingHours?: string | null;
+  serviceArea?: string | null;
+  /**
+   * Только выезд. Не предлагать маршрут к станции.
+   */
+  dispatchOnly?: boolean | null;
+  operatorType?: ('unknown' | 'government' | 'ngo' | 'other') | null;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
@@ -239,6 +261,31 @@ export interface RescueCenter {
    */
   verifiedByHumanAt?: string | null;
   sources?: (number | Source)[] | null;
+  /**
+   * Одна проверка на поле и язык. Для часов и зоны выберите текущую локаль, для остальных полей shared. Укажите официальный источник из списка выше. При повторной проверке обновите дату и время.
+   */
+  fieldChecks?:
+    | {
+        field:
+          | 'phone'
+          | 'emergencyPhone'
+          | 'website'
+          | 'address'
+          | 'location'
+          | 'operatingHours'
+          | 'serviceArea'
+          | 'dispatchOnly'
+          | 'operatorType'
+          | 'email'
+          | 'socialLinks';
+        scope: 'shared' | 'en' | 'ru';
+        source: number | Source;
+        checkedAt: string;
+        confidence: number;
+        fingerprint?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -470,7 +517,7 @@ export interface Species {
      */
     sourceUrl?: string | null;
     /**
-     * Какой это реестр. Разные системы путают: «Threatened» у морского зайца — это US ESA, а не код IUCN (в IUCN он LC).
+     * Выберите реестр оценки. Категории US ESA и глобальной Красной книги IUCN различаются.
      */
     listingSystem?: ('iucn' | 'helcom' | 'national' | 'esa') | null;
   };
@@ -573,6 +620,11 @@ export interface Quiz {
   questions?:
     | {
         question: string;
+        /**
+         * У мифа два варианта, у силуэта от двух до шести. Добавьте текстовую подсказку к силуэту, один верный ответ, объяснение и ссылку на источник.
+         */
+        card?: ('standard' | 'myth' | 'elephant' | 'bearded' | 'hooded' | 'ribbon') | null;
+        sourceUrl?: string | null;
         options?:
           | {
               text: string;
@@ -773,7 +825,36 @@ export interface Glossary {
    */
   doNotTranslate?: boolean | null;
   /**
-   * Источник термина/статуса. Охранные статусы в заметках непроверяемы — при переносе в структурные поля указывайте ссылку (BIO-10/BIO-13).
+   * Код охранного статуса. Для терминов без подтверждённой оценки оставьте поле пустым.
+   */
+  conservationStatus?: ('LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'DD') | null;
+  /**
+   * Контекст охранного статуса. Без него «VU» невозможно отличить от «VU у подвида» — и невозможно перепроверить.
+   */
+  conservationAssessment?: {
+    /**
+     * ЧТО именно оценено. Обязателен по смыслу: глобальный статус вида и статус подвида/субпопуляции часто различаются на несколько ступеней.
+     */
+    scope?: ('species' | 'subspecies' | 'subpopulation' | 'regional') | null;
+    /**
+     * Что стоит в оценке, если это не сам вид: напр. «Pusa hispida botnica» (балтийский подвид). Латынь не локализуется.
+     */
+    assessedEntity?: string | null;
+    /**
+     * Год оценки. Статусы пересматриваются — без года они непроверяемы.
+     */
+    assessmentYear?: number | null;
+    /**
+     * Ссылка на первоисточник оценки (страница IUCN Red List). По ней агент сверяет статус при перепроверке.
+     */
+    sourceUrl?: string | null;
+    /**
+     * Выберите реестр оценки. Категории US ESA и глобальной Красной книги IUCN различаются.
+     */
+    listingSystem?: ('iucn' | 'helcom' | 'national' | 'esa') | null;
+  };
+  /**
+   * Дополнительные источники термина. Ссылку на оценку указывайте в её контексте.
    */
   sources?: (number | Source)[] | null;
   updatedAt: string;
@@ -883,6 +964,20 @@ export interface UserSubmission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moderation-events".
+ */
+export interface ModerationEvent {
+  id: number;
+  submissionId: number;
+  actorId?: number | null;
+  action: 'submitted' | 'approved' | 'rejected' | 'reopened' | 'edited' | 'deleted';
+  previousStatus?: ('pending' | 'approved' | 'rejected') | null;
+  nextStatus?: ('pending' | 'approved' | 'rejected') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reactions".
  */
 export interface Reaction {
@@ -892,7 +987,7 @@ export interface Reaction {
    */
   key: string;
   emoji: string;
-  count?: number | null;
+  count: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1057,6 +1152,12 @@ export interface RescueCentersSelect<T extends boolean = true> {
   country?: T;
   region?: T;
   website?: T;
+  websiteStatus?: T;
+  emergencyPhone?: T;
+  operatingHours?: T;
+  serviceArea?: T;
+  dispatchOnly?: T;
+  operatorType?: T;
   email?: T;
   phone?: T;
   address?: T;
@@ -1076,6 +1177,17 @@ export interface RescueCentersSelect<T extends boolean = true> {
   verifiedByAgentAt?: T;
   verifiedByHumanAt?: T;
   sources?: T;
+  fieldChecks?:
+    | T
+    | {
+        field?: T;
+        scope?: T;
+        source?: T;
+        checkedAt?: T;
+        confidence?: T;
+        fingerprint?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1193,6 +1305,8 @@ export interface QuizzesSelect<T extends boolean = true> {
     | T
     | {
         question?: T;
+        card?: T;
+        sourceUrl?: T;
         options?:
           | T
           | {
@@ -1293,6 +1407,16 @@ export interface GlossarySelect<T extends boolean = true> {
       };
   note?: T;
   doNotTranslate?: T;
+  conservationStatus?: T;
+  conservationAssessment?:
+    | T
+    | {
+        scope?: T;
+        assessedEntity?: T;
+        assessmentYear?: T;
+        sourceUrl?: T;
+        listingSystem?: T;
+      };
   sources?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1343,6 +1467,19 @@ export interface UserSubmissionsSelect<T extends boolean = true> {
   relatedId?: T;
   contactHandle?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "moderation-events_select".
+ */
+export interface ModerationEventsSelect<T extends boolean = true> {
+  submissionId?: T;
+  actorId?: T;
+  action?: T;
+  previousStatus?: T;
+  nextStatus?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1492,6 +1629,71 @@ export interface SectionContent {
   createdAt?: string | null;
 }
 /**
+ * Сохранённые изменения видны сразу. Сверьте рекомендации с первоисточниками. Сначала заполните EN, затем RU. Заголовки и вводные абзацы страниц находятся в «Контенте разделов».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rescue-guidance".
+ */
+export interface RescueGuidance {
+  id: number;
+  rescueHeadline?: string | null;
+  rescueNormal?: string | null;
+  rescueDoTitle?: string | null;
+  rescueStep1?: string | null;
+  rescueStep2?: string | null;
+  rescueStep3?: string | null;
+  rescueStep4?: string | null;
+  rescueDistance?: string | null;
+  rescueNeverTitle?: string | null;
+  rescueNever1?: string | null;
+  rescueNever2?: string | null;
+  rescueNever3?: string | null;
+  rescueNever4?: string | null;
+  rescueBite?: string | null;
+  rescueSignsTitle?: string | null;
+  rescueSign1?: string | null;
+  rescueSign2?: string | null;
+  rescueSign3?: string | null;
+  rescueSign4?: string | null;
+  rescueSign5?: string | null;
+  rescueSign6?: string | null;
+  rescueSign7?: string | null;
+  rescueCta?: string | null;
+  questCta?: string | null;
+  beachQuestion?: string | null;
+  beachWrongAnswer?: string | null;
+  beachWrongFeedback?: string | null;
+  beachRightAnswer?: string | null;
+  beachRightFeedback?: string | null;
+  pupQuestion?: string | null;
+  pupWrongAnswer?: string | null;
+  pupWrongFeedback?: string | null;
+  pupRightAnswer?: string | null;
+  pupRightFeedback?: string | null;
+  restQuestion?: string | null;
+  restWrongAnswer?: string | null;
+  restWrongFeedback?: string | null;
+  restRightAnswer?: string | null;
+  restRightFeedback?: string | null;
+  injuryQuestion?: string | null;
+  injuryWrongAnswer?: string | null;
+  injuryWrongFeedback?: string | null;
+  injuryRightAnswer?: string | null;
+  injuryRightFeedback?: string | null;
+  waitingQuestion?: string | null;
+  waitingWrongAnswer?: string | null;
+  waitingWrongFeedback?: string | null;
+  waitingRightAnswer?: string | null;
+  waitingRightFeedback?: string | null;
+  questNext?: string | null;
+  questShowResult?: string | null;
+  questResult?: string | null;
+  questSummary?: string | null;
+  questRestart?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "section-content_select".
  */
@@ -1505,6 +1707,69 @@ export interface SectionContentSelect<T extends boolean = true> {
         cover?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rescue-guidance_select".
+ */
+export interface RescueGuidanceSelect<T extends boolean = true> {
+  rescueHeadline?: T;
+  rescueNormal?: T;
+  rescueDoTitle?: T;
+  rescueStep1?: T;
+  rescueStep2?: T;
+  rescueStep3?: T;
+  rescueStep4?: T;
+  rescueDistance?: T;
+  rescueNeverTitle?: T;
+  rescueNever1?: T;
+  rescueNever2?: T;
+  rescueNever3?: T;
+  rescueNever4?: T;
+  rescueBite?: T;
+  rescueSignsTitle?: T;
+  rescueSign1?: T;
+  rescueSign2?: T;
+  rescueSign3?: T;
+  rescueSign4?: T;
+  rescueSign5?: T;
+  rescueSign6?: T;
+  rescueSign7?: T;
+  rescueCta?: T;
+  questCta?: T;
+  beachQuestion?: T;
+  beachWrongAnswer?: T;
+  beachWrongFeedback?: T;
+  beachRightAnswer?: T;
+  beachRightFeedback?: T;
+  pupQuestion?: T;
+  pupWrongAnswer?: T;
+  pupWrongFeedback?: T;
+  pupRightAnswer?: T;
+  pupRightFeedback?: T;
+  restQuestion?: T;
+  restWrongAnswer?: T;
+  restWrongFeedback?: T;
+  restRightAnswer?: T;
+  restRightFeedback?: T;
+  injuryQuestion?: T;
+  injuryWrongAnswer?: T;
+  injuryWrongFeedback?: T;
+  injuryRightAnswer?: T;
+  injuryRightFeedback?: T;
+  waitingQuestion?: T;
+  waitingWrongAnswer?: T;
+  waitingWrongFeedback?: T;
+  waitingRightAnswer?: T;
+  waitingRightFeedback?: T;
+  questNext?: T;
+  questShowResult?: T;
+  questResult?: T;
+  questSummary?: T;
+  questRestart?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

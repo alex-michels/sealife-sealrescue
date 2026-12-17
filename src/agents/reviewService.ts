@@ -1,3 +1,10 @@
+import { z } from 'zod'
+import { allowedSources } from './sourcePolicy'
+import { verifyResearcherFacts } from './researcherVerification'
+import { isPack } from './editorialPack'
+import { createPackDraft, validatePack } from './editorialReview'
+import { reviewContentAdmin } from './contentAdminReview'
+import { createNewsDraft, validateNews } from './newsReview'
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from 'payload'
 import { APPLY_PROPOSAL, REVIEW_PROPOSAL } from '@/hooks/proposalLifecycle'
@@ -8,6 +15,7 @@ import {
   reviewRequestSchema,
   storedResearcherProposal,
 } from './proposalReview'
+import { reviewTranslation } from './translationReview'
 
 /** All reads and writes share the same transaction; row locks serialize concurrent applications. */
 export async function reviewProposal(req: PayloadRequest, id: number, input: unknown) {
@@ -25,8 +33,7 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
   req.locale = 'en'
   try {
     const db = payload.db.sessions?.[transactionID]?.db as
-      | Pick<PostgresAdapter['drizzle'], 'execute'>
-      | undefined
+      Pick<PostgresAdapter['drizzle'], 'execute'> | undefined
     if (!db) throw new ReviewError('transactions_required', 503)
     await db.execute(sql`SELECT id FROM agent_proposals WHERE id = ${id} FOR UPDATE`)
     const doc = await payload.findByID({
@@ -46,6 +53,11 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
     }
     if (doc.updatedAt !== action.expectedUpdatedAt) throw new ReviewError('proposal_changed')
     if (doc.status === 'applied') throw new ReviewError('already_applied')
+    if (doc.proposalType === 'stale_translation') {
+      const result = await reviewTranslation(req, doc, action)
+      await payload.db.commitTransaction(transactionID)
+      return result
+    }
     const history = Array.isArray(evidence.reviewHistory) ? evidence.reviewHistory : []
     if (history.length >= 100) throw new ReviewError('review_history_limit')
     const reviewedEvidence = {
@@ -59,14 +71,83 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
           notes: action.notes,
           // Preserve the reviewed revision's diff even if a later edit supersedes it.
           diff: doc.diff ?? null,
+          ...(doc.proposalType === 'news_draft' && action.action === 'approve'
+            ? { signalHash: evidence.signalHash }
+            : {}),
         },
       ],
     }
     const common = { req, overrideAccess: false as const, depth: 0 }
+    // A reviewer can return after the center or source has changed. Check live
+    // evidence against the current draft and the locked source rows on both actions.
+    const editorial = doc.proposalType === 'news_draft' && evidence.kind === 'content-admin-v1'
+    const liveCenter = evidence.kind === 'researcher-center'
+    const checkedCenter = async () => {
+      const proposal = storedResearcherProposal(doc)
+      let target = null
+      if (proposal.targetId !== null) {
+        const targetId = Number(proposal.targetId)
+        if (!Number.isSafeInteger(targetId) || targetId <= 0)
+          throw new ReviewError('invalid_target', 422)
+        await db.execute(sql`SELECT id FROM rescue_centers WHERE id = ${targetId} FOR UPDATE`)
+        target = await payload.findByID({
+          ...common,
+          collection: 'rescue-centers',
+          id: targetId,
+          draft: true,
+        })
+      }
+      if (liveCenter) {
+        const ids = proposal.sources.map((s) => s.sourceId).sort((a, b) => a - b)
+        if (ids.length > 3) throw new ReviewError('invalid_source_count', 422)
+        const snapshots = z
+          .array(
+            z.object({
+              sourceId: z.number(),
+              url: z.string(),
+              checkedAt: z.string(),
+              text: z.string(),
+            }),
+          )
+          .parse(evidence.snapshots)
+        for (const sourceId of ids)
+          await db.execute(sql`SELECT id FROM sources WHERE id = ${sourceId} FOR SHARE`)
+        const { docs } = await payload.find({
+          ...common,
+          collection: 'sources',
+          where: { id: { in: ids } },
+          pagination: false,
+          select: { url: true, type: true, trustLevel: true },
+        })
+        const verified = verifyResearcherFacts(proposal, {
+          target: target ? { ...target } : null,
+          sources: allowedSources(docs),
+          snapshots,
+        })
+        if (!verified || verified.confidence !== proposal.confidence)
+          throw new ReviewError('target_changed')
+      }
+      return { proposal, target }
+    }
     if (action.action !== 'apply') {
+      if (doc.proposalType === 'news_draft' && action.action === 'edit')
+        throw new ReviewError('news_edit_unsupported', 422)
       if (action.action === 'approve' || action.action === 'reject') {
-        if (doc.status !== 'pending') throw new ReviewError('pending_proposal_required')
-        if (action.action === 'approve') storedResearcherProposal(doc)
+        // A news citation can expire between approval and application. Rejecting
+        // it must remain possible without validating that stale citation again.
+        const rejectApprovedNews =
+          action.action === 'reject' &&
+          doc.proposalType === 'news_draft' &&
+          doc.status === 'approved'
+        if (doc.status !== 'pending' && !rejectApprovedNews)
+          throw new ReviewError('pending_proposal_required')
+        if (action.action === 'approve') {
+          if (isPack(doc)) await validatePack(req, doc)
+          else if (editorial) await reviewContentAdmin(req, doc, false)
+          else if (doc.proposalType === 'news_draft') await validateNews(req, doc)
+          else if (liveCenter) await checkedCenter()
+          else storedResearcherProposal(doc)
+        }
       }
       const result = await payload.update({
         ...common,
@@ -89,36 +170,32 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
       return { status: result.status, targetId: result.targetId }
     }
     if (doc.status !== 'approved') throw new ReviewError('approved_proposal_required')
-    const proposal = storedResearcherProposal(doc)
-    let target = null
-    if (proposal.targetId !== null) {
-      const targetId = Number(proposal.targetId)
-      if (!Number.isSafeInteger(targetId) || targetId <= 0)
-        throw new ReviewError('invalid_target', 422)
-      // Also blocks version inserts via the parent FK while the current draft is compared and written.
-      await db.execute(sql`SELECT id FROM rescue_centers WHERE id = ${targetId} FOR UPDATE`)
-      target = await payload.findByID({
-        ...common,
-        collection: 'rescue-centers',
-        id: targetId,
-        draft: true,
-      })
+    let draftId: number
+    if (isPack(doc)) {
+      draftId = await createPackDraft(req, doc)
+    } else if (editorial) {
+      draftId = await reviewContentAdmin(req, doc, true)
+    } else if (doc.proposalType === 'news_draft') {
+      draftId = await createNewsDraft(req, doc)
+    } else {
+      const { proposal, target } = await checkedCenter()
+      const data = centerDraftData(proposal, target)
+      const draft = target
+        ? await payload.update({
+            ...common,
+            collection: 'rescue-centers',
+            id: target.id,
+            draft: true,
+            data,
+          })
+        : await payload.create({
+            ...common,
+            collection: 'rescue-centers',
+            draft: true,
+            data: data as RequiredDataFromCollectionSlug<'rescue-centers'>,
+          })
+      draftId = draft.id
     }
-    const data = centerDraftData(proposal, target)
-    const draft = target
-      ? await payload.update({
-          ...common,
-          collection: 'rescue-centers',
-          id: target.id,
-          draft: true,
-          data,
-        })
-      : await payload.create({
-          ...common,
-          collection: 'rescue-centers',
-          draft: true,
-          data: data as RequiredDataFromCollectionSlug<'rescue-centers'>,
-        })
     await payload.update({
       ...common,
       collection: 'agent-proposals',
@@ -126,13 +203,13 @@ export async function reviewProposal(req: PayloadRequest, id: number, input: unk
       context: { ...req.context, [APPLY_PROPOSAL]: true },
       data: {
         status: 'applied',
-        targetId: String(draft.id),
+        targetId: String(draftId),
         reviewerNotes: action.notes,
-        evidence: { ...reviewedEvidence, appliedTargetId: draft.id },
+        evidence: { ...reviewedEvidence, appliedTargetId: draftId },
       },
     })
     await payload.db.commitTransaction(transactionID)
-    return { status: 'applied', targetId: draft.id }
+    return { status: 'applied', targetId: draftId }
   } catch (error) {
     await payload.db.rollbackTransaction(transactionID)
     if (error instanceof ReviewError) throw error

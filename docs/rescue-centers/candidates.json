@@ -1,0 +1,483 @@
+[
+  {
+    "name": "SEA LIFE Blankenberge",
+    "slug": "sea-life-blankenberge",
+    "country": "BE",
+    "region": "Blankenberge",
+    "website": "https://www.visitsealife.com/blankenberge/",
+    "phone": "+32 477 34 58 90",
+    "address": "Koning Albert 1 Laan 116, 8370 Blankenberge",
+    "description": {
+      "en": "The rescue team cares for sick and injured seal pups found along the Belgian coast. The seal line accepts beach reports and can receive photos or videos via WhatsApp.",
+      "ru": "Команда выхаживает больных и раненых детёнышей тюленей с побережья Бельгии. О тюлене на пляже можно сообщить по телефону, а фото или видео передать на тот же номер через WhatsApp."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.visitsealife.com/blankenberge/natuurbehoud/zeehondenopvangcentrum/",
+      "https://www.visitsealife.com/blankenberge/policies/algemene-voorwaarden/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The seal rescue page identifies the Belgian coast and a dedicated seal line. The operator lists its address in the terms."
+  },
+  {
+    "name": "Vancouver Aquarium Marine Mammal Rescue Society",
+    "slug": "vancouver-aquarium-marine-mammal-rescue-society",
+    "country": "CA",
+    "region": "Vancouver, BC",
+    "website": "https://www.vammr.org/",
+    "phone": "(604) 258 - 7325",
+    "description": {
+      "en": "The Vancouver team takes reports of sick, injured or possibly orphaned seals around the clock. It asks for an exact location to assess each case. Reports about large whales go to a different service.",
+      "ru": "В Ванкувере специалисты круглосуточно принимают сообщения о больных и раненых тюленях, а также о детёнышах, которые могли остаться без матери. Чтобы оценить ситуацию, просят указать точное место. За сообщения о крупных китах отвечает другая служба."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.vammr.org/rescue/report-an-animal-in-distress/",
+      "https://www.vammr.org/contact-us",
+      "https://www.vammr.org/rescue"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "medium",
+    "rationale": "The society lists a 24-hour rescue line, specifies its use for seal pups and gives a Vancouver mailing location. Exact dispatch boundaries are unclear. No province-wide coverage or street address is assumed."
+  },
+  {
+    "name": "Seehundstation Friedrichskoog",
+    "slug": "seehundstation-friedrichskoog",
+    "country": "DE",
+    "region": "Schleswig-Holstein",
+    "website": "https://www.seehundstation-friedrichskoog.de/",
+    "phone": "04854-1372",
+    "address": "An der Seeschleuse 4, 25718 Friedrichskoog",
+    "description": {
+      "en": "The station rehabilitates sick seals and orphaned pups in Schleswig-Holstein. It takes reports by phone. Only authorised responders may collect pups for admission.",
+      "ru": "Станция выхаживает больных тюленей и осиротевших детёнышей в Шлезвиг-Гольштейне. О находке сообщают по телефону. Доставлять детёнышей на станцию могут только уполномоченные специалисты."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.seehundstation-friedrichskoog.de/strandungsnetzwerk/",
+      "https://www.seehundstation-friedrichskoog.de/anreise-parken/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The stranding network page gives the jurisdiction, reporting number and collection rules. The directions page identifies the station."
+  },
+  {
+    "name": "Seehundstation Nationalpark-Haus Norddeich",
+    "slug": "seehundstation-norddeich",
+    "country": "DE",
+    "region": "Niedersächsisches Wattenmeer",
+    "website": "https://seehundstation-norddeich.de/website/",
+    "phone": "04931-97 33 30",
+    "address": "Dörper Weg 24, D-26506 Norden",
+    "description": {
+      "en": "The station covers the Wadden Sea in Lower Saxony and raises orphaned seal pups. It asks for emergency reports by phone and assesses each case individually.",
+      "ru": "Станция работает в акватории Ваттового моря у берегов Нижней Саксонии и выхаживает осиротевших детёнышей тюленей. О случаях, требующих срочной помощи, просят сообщать по телефону. Специалисты оценивают каждый случай отдельно."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://seehundstation-norddeich.de/website/seehundstation/der-seehund/verhalten-bei-heulerfund/",
+      "https://seehundstation-norddeich.de/website/seehundstation/seehundstation/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The station specifies its Wadden Sea remit. Its reporting instructions give the emergency number and distinguish the station address from Waloseum."
+  },
+  {
+    "name": "BDMLR Cornwall Seal Hospital",
+    "slug": "bdmlr-cornwall-seal-hospital",
+    "country": "GB",
+    "region": "Cornwall",
+    "website": "https://bdmlr.org.uk/save-our-seals-help-build-a-new-seal-pup-hospital",
+    "phone": "01825 765546",
+    "description": {
+      "en": "This hospital in Cornwall treats rescued seal pups and does not accept visitors. The number reaches the 24-hour British Divers Marine Life Rescue hotline.",
+      "ru": "В госпитале в Корнуолле лечат спасённых детёнышей тюленей. Он закрыт для посетителей. Телефон ведёт на круглосуточную линию British Divers Marine Life Rescue."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://bdmlr.org.uk/a-new-rescue-season-begins-in-cornwall",
+      "https://bdmlr.org.uk/save-our-seals-help-build-a-new-seal-pup-hospital"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The 2026 season report documents care for a pup from St Ives Bay. The hospital page confirms the shared hotline and visitor restriction. The East Sussex office address is omitted."
+  },
+  {
+    "name": "Cornish Seal Sanctuary",
+    "slug": "cornish-seal-sanctuary",
+    "country": "GB",
+    "region": "Cornwall",
+    "website": "https://sealsanctuary.sealifetrust.org/en/",
+    "phone": "01326 221 361",
+    "address": "Gweek, Cornwall, TR12 6UG",
+    "description": {
+      "en": "The sanctuary takes in grey seal pups from the Cornish coast. Its office number also provides advice about pups. Callers are asked for the exact location.",
+      "ru": "В центре выхаживают детёнышей серого тюленя с побережья Корнуолла. По общему номеру центра также консультируют тех, кто заметил детёныша. При звонке просят указать точное место."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://sealsanctuary.sealifetrust.org/en/how-to-help/what-to-do-if-you-come-across-a-seal-pup/",
+      "https://sealsanctuary.sealifetrust.org/en/visiting-us/contact-us/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The pup advice page specifies the Cornwall remit and invites calls on this number. The contact page confirms the digits and shared office use. No 24-hour service is assumed."
+  },
+  {
+    "name": "Hillswick Wildlife Sanctuary",
+    "slug": "hillswick-wildlife-sanctuary",
+    "country": "GB",
+    "region": "Shetland",
+    "website": "https://www.hillswickwildlifesanctuary.org/",
+    "phone": "01806 503 348",
+    "description": {
+      "en": "This Shetland sanctuary rehabilitates seals and otters. Its emergency advice service covers marine mammals. The sanctuary directs reports about other wildlife to the Scottish SPCA.",
+      "ru": "Приют на Шетландских островах выхаживает тюленей и выдр. По экстренному номеру консультируют по вопросам помощи морским млекопитающим. О других диких животных приют просит сообщать в Scottish SPCA."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.hillswickwildlifesanctuary.org/advice/",
+      "https://www.hillswickwildlifesanctuary.org/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The sanctuary states its Shetland role and the limits of its marine mammal service. The advice page identifies the landline as an emergency contact."
+  },
+  {
+    "name": "Seal Rescue Ireland",
+    "slug": "seal-rescue-ireland",
+    "country": "IE",
+    "region": "Co. Wexford",
+    "website": "https://www.sealrescueireland.org/",
+    "phone": "087 195 5393",
+    "address": "Courtown Harbour, Co.Wexford, Ireland, Y25PD92",
+    "description": {
+      "en": "The centre coordinates seal rescues along the coast of the Republic of Ireland. Reports of live seals go to the 24-hour rescue line. Volunteers assess whether a pup needs hospital care.",
+      "ru": "Центр координирует помощь тюленям на побережье Республики Ирландия. О живых тюленях сообщают по круглосуточной линии спасения. Волонтёры оценивают, нужно ли доставить детёныша в госпиталь."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.sealrescueireland.org/contact-us/",
+      "https://www.sealrescueireland.org/rescue-network-volunteering/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The contact page separates live seal reports from visitor calls. The volunteer guidance describes the Republic of Ireland coverage and assessment process."
+  },
+  {
+    "name": "A Seal Zeehondencentrum Stellendam",
+    "slug": "a-seal-stellendam",
+    "country": "NL",
+    "region": "Stellendam",
+    "website": "https://www.aseal.nl/",
+    "address": "Haringvlietplein 3A, 3251 LD Stellendam",
+    "description": {
+      "en": "The centre cares for weakened, sick and orphaned seals from Zeeland and South Holland. Its reporting page lists ways to contact a seal responder who can check the location and assess the need for help.",
+      "ru": "Центр принимает ослабленных, больных и осиротевших тюленей с побережья Зеландии и Южной Голландии. На сайте указано, как связаться со специалистами, которые уточнят место и оценят, нужна ли помощь."
+    },
+    "status": "needs_check",
+    "sources": ["https://www.aseal.nl/zeehond-gevonden/", "https://www.aseal.nl/"],
+    "checkedAt": "2026-12-15",
+    "confidence": "medium",
+    "rationale": "The centre states its coastal remit and address. Its reporting page gives a short national service code and a direct number with an optional trunk prefix. Confirm a dialable format before adding a phone link."
+  },
+  {
+    "name": "Ecomare",
+    "slug": "ecomare",
+    "country": "NL",
+    "region": "Texel",
+    "website": "https://www.ecomare.nl/",
+    "phone": "0222-317741",
+    "address": "Ruijslaan 92, 1796 AZ De Koog – Texel",
+    "description": {
+      "en": "On Texel, the centre takes calls about seals that may need help. Outside opening hours, urgent calls go to an animal carer available between sunrise and sunset.",
+      "ru": "На острове Тексел центр принимает звонки о тюленях, которым может понадобиться помощь. Когда центр закрыт, срочные звонки переадресуют специалисту по уходу за животными. Он доступен от восхода до заката."
+    },
+    "status": "needs_check",
+    "sources": ["https://www.ecomare.nl/bruinvis-zeehond-nood/", "https://www.ecomare.nl/contact/"],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "Both the emergency instructions for Texel and the contact page identify this number for animals in distress. The emergency instructions specify the daylight limit."
+  },
+  {
+    "name": "Stichting Zeehondencentrum Pieterburen",
+    "slug": "zeehondencentrum-pieterburen",
+    "country": "NL",
+    "region": "Lauwersoog",
+    "website": "https://www.zeehondencentrum.nl/",
+    "address": "Haven 6, 9976 VN Lauwersoog",
+    "description": {
+      "en": "The seal centre now cares for seals in Lauwersoog. Reports are assessed before a responder is sent. The Dutch and English pages give different reporting numbers.",
+      "ru": "Сейчас центр выхаживает тюленей в посёлке Лауверсог. Перед выездом специалисты оценивают сообщение. На нидерландской и английской страницах указаны разные номера для обращений."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.zeehondencentrum.nl/help-mee/meld-een-zeehond/",
+      "https://www.zeehondencentrum.nl/over-ons/contact/",
+      "https://www.zeehondencentrum.nl/en/activities-2/visitor-centre/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "medium",
+    "rationale": "The current visitor address is in Lauwersoog. The Dutch and English reporting prompts list different numbers. Confirm the direct reporting route and service boundaries before adding a phone."
+  },
+  {
+    "name": "Фонд друзей балтийской нерпы",
+    "slug": "baltic-seal-friends",
+    "country": "RU",
+    "region": "Санкт-Петербург, Ленинградская область",
+    "website": "https://www.balticseal.org/",
+    "phone": "+7 (812) 699-23-99",
+    "description": {
+      "en": "The foundation supports rehabilitation of ringed and grey seal pups from the Gulf of Finland and Lake Ladoga region. It asks anyone finding a seal on shore to report it by phone.",
+      "ru": "Фонд поддерживает реабилитацию детёнышей кольчатой нерпы и серого тюленя из района Финского залива и Ладожского озера. О встрече с тюленем на берегу фонд просит сообщить по телефону."
+    },
+    "status": "needs_check",
+    "sources": ["https://www.balticseal.org/", "https://www.balticseal.org/donation"],
+    "checkedAt": "2026-12-15",
+    "confidence": "medium",
+    "rationale": "The foundation gives the local hotline in its beach guidance and the full number in its footer. Some centre history is dated and refers to different locations. Recheck operations and omit the registered address."
+  },
+  {
+    "name": "Реабилитационный центр морских млекопитающих «Тюлень»",
+    "slug": "tyulen-primorye",
+    "country": "RU",
+    "region": "Приморский край",
+    "website": "https://largahelp.com/",
+    "phone": "+7 (914) 706-51-64",
+    "address": "Приморский край, Надеждинский район, п.Тавричанка, ул.Приморская, 2",
+    "description": {
+      "en": "The centre in Tavrichanka treats and rehabilitates spotted seal pups found on the coast of Primorye. Its spring guidance asks people who find a pup in distress to contact the hospital team.",
+      "ru": "Центр в Тавричанке лечит и выхаживает детёнышей ларги с побережья Приморья. В весенней памятке центр просит связаться с сотрудниками госпиталя, если найденному тюленёнку нужна помощь."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://largahelp.com/",
+      "https://largahelp.com/-memo",
+      "https://largahelp.com/-contacts"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The homepage labels three organisational hotline numbers. The first is also on the reporting guidance and contact pages. The guidance covers spotted seal pups in Primorye."
+  },
+  {
+    "name": "Alaska SeaLife Center",
+    "slug": "alaska-sealife-center",
+    "country": "US",
+    "region": "Alaska",
+    "website": "https://www.alaskasealife.org/",
+    "phone": "1-888-774-7325",
+    "description": {
+      "en": "The centre takes reports of stranded and injured marine mammals throughout Alaska, including harbour seal pups. Staff answer the hotline daily from 8 am to 10 pm. Outside those hours, callers can leave a message for a callback.",
+      "ru": "Центр принимает сообщения о пострадавших морских млекопитающих по всей Аляске, в том числе о детёнышах обыкновенного тюленя. На звонки отвечают ежедневно с 8 до 22 часов. В остальное время можно оставить сообщение, чтобы сотрудники перезвонили."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.alaskasealife.org/stranding_guidelines",
+      "https://www.alaskasealife.org/news_item/211"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The hotline guidelines specify hours and voicemail handling. The 2026 Cordova pup case confirms the statewide remit and reporting line."
+  },
+  {
+    "name": "California Wildlife Center",
+    "slug": "california-wildlife-center",
+    "country": "US",
+    "region": "Malibu, California",
+    "website": "https://cawildlife.org/",
+    "phone": "310-924-7256",
+    "description": {
+      "en": "The marine mammal team responds within the city of Malibu and cares for northern elephant seal pups. It accepts calls or texts about stranded animals. Other parts of Los Angeles County have a separate service.",
+      "ru": "В пределах города Малибу на сообщения реагирует команда центра, которая также выхаживает детёнышей северного морского слона. Сообщить о животном на берегу можно звонком или СМС. Остальную часть округа Лос-Анджелес обслуживает другая организация."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://cawildlife.org/cwc/stranding-season-and-second-chances/",
+      "https://cawildlife.org/marine-mammals/rescuing-stranded-marine-mammals-during-an-outbreak-of-avian-influenza/",
+      "https://www.fisheries.noaa.gov/report",
+      "https://marinemammalcare.org/report-an-animal/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The 2026 field reports describe pup care and request calls or texts. NOAA lists Malibu only, and the neighbouring responder explicitly routes Malibu to this number."
+  },
+  {
+    "name": "Channel Islands Marine & Wildlife Institute",
+    "slug": "channel-islands-marine-wildlife-institute",
+    "country": "US",
+    "region": "Santa Barbara and Ventura counties, California",
+    "website": "https://www.cimwi.org/",
+    "phone": "(805) 567-1505",
+    "description": {
+      "en": "The institute handles reports of live and dead seals and sea lions along the coasts of Santa Barbara and Ventura counties. Its team assesses whether a live animal needs rescue and rehabilitation.",
+      "ru": "Институт принимает сообщения о живых и погибших тюленях и морских львах на побережье округов Санта-Барбара и Вентура. Специалисты определяют, нуждается ли животное в спасении и реабилитации."
+    },
+    "status": "needs_check",
+    "sources": ["https://www.cimwi.org/rescue", "https://www.fisheries.noaa.gov/report"],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The institute specifies both counties, species and rescue line. The NOAA California list independently matches the coverage and number."
+  },
+  {
+    "name": "Marine Mammal Care Center Los Angeles",
+    "slug": "marine-mammal-care-center-los-angeles",
+    "country": "US",
+    "region": "Los Angeles County, California",
+    "website": "https://marinemammalcare.org/",
+    "phone": "(800) 399-4253",
+    "address": "3601 S. Gaffey, Suite #8, San Pedro, CA 90731",
+    "description": {
+      "en": "This hotline is for live seals and sea lions in distress in Los Angeles County outside Malibu. The centre lists other contacts for Malibu and for animals found dead.",
+      "ru": "По этой линии принимают сообщения о живых тюленях и морских львах в беде в округе Лос-Анджелес за исключением Малибу. Для Малибу и для сообщений о погибших животных на сайте указаны другие контакты."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://marinemammalcare.org/report-an-animal/",
+      "https://www.fisheries.noaa.gov/report"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The centre distinguishes live reports, the Malibu exception and the physical location. NOAA provides the numeric form of the centre’s hotline."
+  },
+  {
+    "name": "Marine Mammal Stranding Center",
+    "slug": "marine-mammal-stranding-center",
+    "country": "US",
+    "region": "New Jersey",
+    "website": "https://mmsc.org/",
+    "phone": "(609) 266-0538",
+    "address": "3625 Atlantic Brigantine Boulevard, Brigantine, New Jersey 08203, United States",
+    "description": {
+      "en": "The centre covers New Jersey and answers its stranding line around the clock. It treats seals at a hospital closed to visitors. Reports go by phone because online messages may go unread overnight.",
+      "ru": "Центр работает по всему штату Нью-Джерси и круглосуточно отвечает на звонки. Госпиталь, где лечат тюленей, закрыт для посетителей. О находке просят сообщать по телефону, поскольку сообщения в интернете проверяют не круглосуточно."
+    },
+    "status": "needs_check",
+    "sources": ["https://mmsc.org/faqs", "https://mmsc.org/contact-us"],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The FAQ confirms statewide coverage, seal care, live call handling and restricted hospital access. The contact page gives the public centre address and phone."
+  },
+  {
+    "name": "Marine Mammals of Maine",
+    "slug": "marine-mammals-of-maine",
+    "country": "US",
+    "region": "Maine",
+    "website": "https://www.mmome.org/",
+    "phone": "1-800-532-9551",
+    "description": {
+      "en": "The team responds from Kittery to Rockland, including the islands, and provides initial care and rehabilitation for seals. The 24-hour hotline takes reports from across Maine.",
+      "ru": "Команда выезжает на побережье от Киттери до Рокленда, включая острова, оказывает тюленям первую помощь и занимается их реабилитацией. Круглосуточная линия принимает сообщения со всего штата Мэн."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.mmome.org/strandings/",
+      "https://www.mmome.org/mission/",
+      "https://www.mmome.org/contact-us/"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The mission page distinguishes the field team’s territory from the statewide reporting line. The stranding and contact pages confirm the number."
+  },
+  {
+    "name": "National Aquarium Animal Rescue",
+    "slug": "national-aquarium-animal-rescue",
+    "country": "US",
+    "region": "Maryland",
+    "website": "https://aqua.org/support/conservation/animal-rescue",
+    "phone": "410-576-3880",
+    "description": {
+      "en": "The hotline takes reports of seals and sea turtles seen in Maryland. In Ocean City, the team assesses and stabilises animals before arranging transport to Baltimore for longer care if needed.",
+      "ru": "Линия принимает сообщения о тюленях и морских черепахах, замеченных в Мэриленде. В Оушен-Сити специалисты оценивают и стабилизируют состояние животных. Если требуется длительное лечение, организуют перевозку в Балтимор."
+    },
+    "status": "needs_check",
+    "sources": ["https://aqua.org/support/conservation/animal-rescue"],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The aquarium explicitly limits this reporting line to Maryland and describes the roles of the Ocean City and Baltimore facilities. No single drop-off address is implied."
+  },
+  {
+    "name": "New York Marine Rescue Center",
+    "slug": "new-york-marine-rescue-center",
+    "country": "US",
+    "region": "New York",
+    "website": "https://nymarinerescue.org/",
+    "phone": "(631) 369-9829",
+    "address": "467 E Main St., Riverhead, NY 11901",
+    "description": {
+      "en": "The centre responds to seal reports in New York State and rehabilitates animals in its care. The 24-hour state hotline asks callers for the location and a description of the animal.",
+      "ru": "Центр реагирует на сообщения о тюленях в штате Нью-Йорк и занимается их реабилитацией. На круглосуточной линии штата просят указать место находки и описать животное."
+    },
+    "status": "needs_check",
+    "sources": ["https://nymarinerescue.org/what-we-do/", "https://nymarinerescue.org/contact/"],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The centre states its statewide scope, the 24-hour reporting number and the seal rehabilitation process. Its contact page identifies the Riverhead location."
+  },
+  {
+    "name": "Northcoast Marine Mammal Center",
+    "slug": "northcoast-marine-mammal-center",
+    "country": "US",
+    "region": "Humboldt and Del Norte counties, California",
+    "website": "https://northcoastmmc.org/",
+    "phone": "707-951-4722",
+    "address": "424 Howe Dr., Crescent City, California",
+    "description": {
+      "en": "The centre responds on the Humboldt and Del Norte coasts. Trained volunteers assess stranded seals and monitor animals that do not need immediate intervention. The office line is not monitored for rescues.",
+      "ru": "Центр работает на побережье округов Гумбольдт и Дел-Норте. Обученные волонтёры оценивают состояние тюленей и наблюдают за животными, которым не нужна срочная помощь. По офисному телефону сообщения о спасении не принимают."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://northcoastmmc.org/rehabilitation/assessment/",
+      "https://northcoastmmc.org/about/",
+      "https://www.fisheries.noaa.gov/report"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The centre distinguishes its rescue line, office line, physical facility and mailing address. NOAA confirms the two counties and rescue number."
+  },
+  {
+    "name": "Pacific Marine Mammal Center",
+    "slug": "pacific-marine-mammal-center",
+    "country": "US",
+    "region": "Orange County, California",
+    "website": "https://www.pacificmmc.org/",
+    "phone": "949-494-3050",
+    "address": "20612 Laguna Canyon Road, Laguna Beach, CA 92651",
+    "description": {
+      "en": "The centre covers the Orange County coast between Seal Beach and San Onofre. Its 24-hour rescue team asks for the location and assesses whether to send responders.",
+      "ru": "Центр работает на побережье округа Ориндж от Сил-Бич до Сан-Онофре. Круглосуточная служба спасения уточняет место и оценивает, нужен ли выезд специалистов."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.pacificmmc.org/contact-us",
+      "https://www.pacificmmc.org/plan-your-visit",
+      "https://www.fisheries.noaa.gov/report"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "high",
+    "rationale": "The centre gives the coastline endpoints and hotline hours in its visitor FAQ. Its reporting number and NOAA’s entry for Orange County agree."
+  },
+  {
+    "name": "The Marine Mammal Center",
+    "slug": "the-marine-mammal-center",
+    "country": "US",
+    "region": "California",
+    "website": "https://www.marinemammalcenter.org/",
+    "address": "2000 Bunker Road, Fort Cronkhite, Sausalito, CA 94965-2619",
+    "description": {
+      "en": "The centre responds to stranded marine mammals from Mendocino County to San Luis Obispo County and rehabilitates harbour seal pups. Its California reporting instructions are separate from those for Hawaiʻi.",
+      "ru": "Центр помогает морским млекопитающим на побережье от округа Мендосино до округа Сан-Луис-Обиспо и выхаживает детёнышей обыкновенного тюленя. Для Калифорнии и Гавайев на сайте предусмотрены разные способы связи."
+    },
+    "status": "needs_check",
+    "sources": [
+      "https://www.marinemammalcenter.org/report-an-animal/california",
+      "https://www.marinemammalcenter.org/news/your-guide-to-seeing-harbor-seal-pups-in-california",
+      "https://www.marinemammalcenter.org/contact/",
+      "https://www.fisheries.noaa.gov/report"
+    ],
+    "checkedAt": "2026-12-15",
+    "confidence": "medium",
+    "rationale": "The centre confirms its California remit and Sausalito location. Its own reporting line and the NOAA directory differ in the last four digits. Resolve the discrepancy before adding a number."
+  }
+]

@@ -11,15 +11,22 @@ JSON editor, retaining the same supported fields and original `from` values. Edi
 proposal to pending and require fresh approval. Review events retain actor ID, time, notes and
 the reviewed diff inside proposal evidence. The original CMS record remains accessible.
 
-Only valid Researcher v1 rescue-centre proposals with retained snapshots can be approved through
-this workflow or automatically applied. Older/unstructured proposals remain readable and rejectable;
-their contracts/evidence must be upgraded before automatic application. Other agents' apply adapters
-belong to their later Roadmap tasks.
+Researcher v1 **directory** proposals require retained snapshots. A separate [editorial pack](../editorial/review.md)
+path accepts only exact matches from the release manifest. It verifies source IDs and URLs, permits
+new bilingual drafts only, and disables free-form edits in the queue. No source automatically receives
+trusted status. Other unstructured entries remain readable and rejectable.
+
+[Centre news signals](researcher-news.md) keep one short English quotation and the digest of
+the original snapshot. Open the source and verify the event before approving. The queue offers
+no JSON editor for these signals. Both approval and application validate the centre, source,
+freshness, quotation and proposed values. Applying creates an EN-only `content` news draft with
+a centre link. The centre itself stays unchanged. A stored hash cannot authenticate a client or
+replace reading the original report.
 
 ## Applying
 
-**Apply as draft** is available after approval. The server revalidates the stored proposal, locks
-its row, reads the centre's latest draft and compares every `from` value. A mismatch returns
+**Apply as draft** is available after approval. The server locks and revalidates the stored proposal.
+For directory updates it reads the centre's latest draft and compares every `from` value. A mismatch returns
 `target_changed` and changes nothing. Edits to unrelated fields are preserved. Generated social-link
 row IDs are excluded from semantic comparison; malformed before-values are never treated as empty lists.
 A stale review form returns `proposal_changed`.
@@ -36,9 +43,14 @@ anonymous reads continue to show the previously published version, and a new dra
 Publication remains a separate human action in Payload. Agent access to centre writes remains denied.
 
 Approval to draft does not certify facts. Applying clears verification score and human/agent check
-timestamps on the draft. The operational status becomes `needs_check`, except an explicit
-`unconfirmed` or `link_broken` proposal can retain that cautionary status. Existing source relationships
-are retained alongside newly cited sources. The published record's verification data remains intact.
+timestamps on the draft. The operational status becomes `needs_check` unless the proposal
+explicitly specifies `unconfirmed`. The V1 value `link_broken` maps to the separate
+`websiteStatus: broken` field. A new warning can only apply if the status evidence cites the exact current website
+and the proposal leaves that URL unchanged. Otherwise the proposal requires manual review.
+An unrelated change preserves the warning on legacy centers.
+A replacement website starts with unknown availability. Field checks on edited values are removed
+from the draft. Existing source relationships are retained alongside newly cited sources.
+The published record's verification data remains intact.
 
 ## Database rollout
 

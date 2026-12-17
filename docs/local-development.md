@@ -144,6 +144,14 @@ Remove-Item Env:PAYLOAD_MIGRATING
 после проверки повторного запуска, сохранения данных и Payload draft/published поведения. Откат —
 через проверенный backup/release, автоматического destructive down нет.
 
+## Каталог и редакционные проверки
+
+- [Проверка локального пакета и очередь для редактора](editorial/review.md) — `npm run review:check` входит в CI.
+- [Работа с каталогом](rescue-centers/directory.md), [форма и ключи](reporting.md), [обход ссылок](link-checker.md).
+- QA-28 входит в Vitest через `tests/unit/design-tokens.unit.spec.ts`. Он проверяет публичный TS/JSX,
+  CSS и шрифты. Исключения для базовой темы и таблицы образцов ограничены местом определения.
+  Динамические классы и итоговый CSS-каскад дополнительно проверяются в браузере.
+
 ## Сиды (демо-данные)
 ```bash
 npm run seed:baseline   # обязательный минимум (games) — нужен на любой свежей БД
@@ -287,7 +295,7 @@ npm run test:e2e      # затронутые спеки, если менял e2e
     в `.env`, иначе спек пропускается).
   - `seo.e2e.spec.ts` — hreflang/canonical на контентных страницах ×2 локали (`ru`/`en`) + контракт
     `sitemap.xml` (published-only, прод-домены, x-default; разделы обоих сайтов, legal с `/de`,
-    мок-разделы исключены), `robots.txt` (per-host Sitemap, QA-20/CR-09) и соцкарточка (CR-10):
+    включая опубликованные центры на RU/EN), `robots.txt` (per-host Sitemap, QA-20/CR-09) и соцкарточка (CR-10):
     OG/twitter, per-site иконки, отдача бренд-ассетов, JSON-LD `WebSite`/`Article`.
   - `legal.e2e.spec.ts` — legal-shell: 12 роутов ×200 (4 legal-страницы × `ru`/`en` + legal-only `de`),
     DE-заголовки (Impressum/…), draft-плашка, футер-ссылки на 6 типах страниц (QA-22).
@@ -304,9 +312,25 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `preview.e2e.spec.ts` — CR-08: гейт предпросмотра. Аноним получает 401 и черновика не видит;
     внешний путь отвергается как 400 (защита от открытого редиректа), валидный путь без сессии —
     401, то есть причины отказа разделены; сотрудник видит черновик с плашкой, выход возвращает 404.
-  - `report-form.e2e.spec.ts` — форма «сообщить»: нет email-полей, error/success-состояния (QA-25;
-    форма пока демо — DB-ассерты придут с M2-T04, серверный контракт премодерации —
-    `tests/int/user-submissions.int.spec.ts`).
+  - `report-form.e2e.spec.ts` проверяет [форму обращений](reporting.md) без email, обработку
+    ошибок, запрет прямого создания и запись в БД со статусом `pending`. Модерация и лимит
+    покрыты также в `tests/int/user-submissions.int.spec.ts` (QA-25).
+  - `npm run test:e2e -- responsive.e2e.spec.ts language-switcher.e2e.spec.ts rescue-advice.e2e.spec.ts`
+    проверяет адаптив обеих главных на 320, 390, 640, 820, 821 и 1280 CSS-пикселях, клавиатурную
+    навигацию, отсутствие сдвига карточек при снижении движения и фокус в квесте (M1-T20).
+    На узких экранах тест измеряет [размеры целей](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+    после загрузки шрифтов. Ссылки внутри предложений исключены, для флажков учитывается
+    кликабельная подпись. До выбора согласия баннер оставляет доступной
+    [кнопку в фокусе](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+    в нижней части страницы. При малой высоте окна он остаётся в потоке после футера.
+  - `accessibility.e2e.spec.ts` прогоняет [axe через Playwright](https://playwright.dev/docs/accessibility-testing)
+    по обоим сайтам (QA-26). Проверяются главная, список и деталь с тестовыми данными, немецкая
+    legal-страница, 404, витрина на RU/EN и форма Seal Rescue. Нарушения `serious` и `critical`
+    останавливают CI. Локальный запуск — `npm run test:e2e -- accessibility.e2e.spec.ts`.
+    Ручная проверка клавиатуры, озвучивания и других требований WCAG 2.2 AA остаётся в EU-04.
+    Витрина `/en/styleguide` или `/ru/styleguide` открывается в development.
+    Для production-сборки Playwright задаёт только своему серверу `PLAYWRIGHT_STYLEGUIDE=1`,
+    запросы обслуживаются только с loopback Host. У обычного production-сервера это 404.
 - **CI-гейт (QA-08 + QA-09 + QA-10):** `.github/workflows/test.yml`, на каждый PR и push в `main`:
   job `test` проверяет lint, актуальность `src/payload-types.ts` после `generate:types`, типы
   и `test:coverage` (unit + int с порогами). Job `e2e` сначала создаёт схему через
@@ -343,6 +367,32 @@ npm run test:e2e
 - **Новая игра** обязана с первого PR иметь: DOM-free sim-ядро, seeded golden-run,
   контрактные тесты лидерборда, e2e-смоук, fairness-пороги (QA-35; образец — Seal The Hunter:
   `core/sim.js` + `tools/fairness-sim.mjs`).
+
+<a id="qa-29"></a>
+
+### Состояния списков (QA-29)
+
+`npm run test:e2e -- list-states.e2e.spec.ts` проверяет статью EN и центр RU через
+реальные маршруты и Payload Local API. Тесты создают свои записи с уникальным slug
+и убирают только эти записи. Для пустой выдачи используются страница за пределами
+списка и фильтр по тестовому региону с требованием телефона.
+
+Полный прогон требует отдельной одноразовой PostGIS на localhost с именем
+`sealife_test` или `sealife_<имя>_test`. Укажите одинаковые `DATABASE_URI` и
+`DATABASE_URI_TEST` без параметров, подготовьте схему, соберите приложение
+и запускайте с `CI=true` или `PLAYWRIGHT_STANDALONE_DIR` в одном процессе.
+В режиме разработки сценарии задержки и сбоя пропускаются.
+
+Тест на время приостанавливает чтение одной таблицы в транзакции. При успешной
+загрузке освобождает её сразу после отрисовки скелета. Для проверки ошибки
+дожидается тайм-аута блокировки в тестовом сервере (8 с) и гарантирует откат перед
+нажатием кнопки повтора. [Next.js повторно запрашивает данные через retry](https://nextjs.org/docs/app/api-reference/file-conventions/error#retry).
+Приложение не содержит переключателя для создания искусственных сбоев.
+
+При задержке сети 150 мс в Chromium измеряем [CLS](https://web.dev/articles/cls)
+от видимого скелета до появления карточек и загрузки шрифтов. Граница 0,1
+применяется к этому переходу в лабораторном сценарии. Значение прикладывается к
+отчёту Playwright как `card-layout-shift`.
 
 ## Docker (опционально)
 - `docker compose up -d` поднимает PostgreSQL 18 с PostGIS 3.7 на `127.0.0.1:5432`.

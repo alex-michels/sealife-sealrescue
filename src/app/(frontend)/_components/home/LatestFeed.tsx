@@ -44,7 +44,7 @@ export async function LatestFeed({ locale }: { locale: Locale }) {
       {docs.map((doc) => (
         <li key={doc.id}>
           <Link href={`/${locale}/${doc.slug}`} className="block h-full">
-            <Card className="h-full transition-transform hover:-translate-y-0.5">
+            <Card className="h-full transition-transform motion-safe:hover:-translate-y-0.5">
               <span className="font-mono text-xs uppercase tracking-wide text-muted">
                 {/* CR-06: локализованная подпись, а не сырой enum — читатель видел «article». */}
                 {typeLabel(doc.type, locale)}

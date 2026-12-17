@@ -11,6 +11,7 @@ import { translatedWhere, localesWithContent } from '@/i18n/translated'
 import { isPreview } from '@/preview/state'
 import { contentSite } from '@/content/contentTypes'
 import { socialMetadata } from '@/site/social'
+import { publicCard } from '@/site/shareCardPath'
 import { articleJsonLd } from '@/site/jsonLd'
 import { JsonLd } from '@/app/(frontend)/_components/JsonLd'
 import { ContentDetail } from '@/app/(frontend)/_components/content/ContentDetail'
@@ -48,7 +49,7 @@ const getDoc = cache(async function getDoc(locale: Locale, slug: string) {
     limit: 1,
     depth: 1,
   })
-  return docs[0] ?? null
+  return { doc: docs[0] ?? null, preview }
 })
 
 /** В каких локалях документ реально существует — для честного hreflang (CR-01). */
@@ -69,7 +70,7 @@ export async function generateMetadata({
   const { site, locale, slug } = await params
   if (!isSite(site) || !isLocale(locale) || site !== contentSite) return {}
 
-  const doc = await getDoc(locale, slug)
+  const { doc } = await getDoc(locale, slug)
   if (!doc) return {}
 
   const title = doc.seo?.metaTitle || doc.title
@@ -79,7 +80,15 @@ export async function generateMetadata({
     description,
     // CR-10: у материала своя карточка в соцсетях. `article` — потому что это и есть статья;
     // соцсети показывают её иначе, чем обычную страницу.
-    ...socialMetadata({ site, locale, title, description, path: `/${slug}`, type: 'article' }),
+    ...socialMetadata({
+      site,
+      locale,
+      title,
+      description,
+      path: `/${slug}`,
+      type: 'article',
+      card: publicCard(locale, 'content', doc),
+    }),
     // hreflang перечисляет только те локали, где документ реально есть (CR-01): рекламировать
     // альтернативу, которая отдаёт 404, хуже, чем не рекламировать ничего.
     alternates: buildAlternates(`/${slug}`, locale, sites[site], await availableLocales(slug)),
@@ -97,7 +106,7 @@ export default async function ContentPage({
   // самоканонизировался на двух доменах.
   if (!isSite(site) || !isLocale(locale) || site !== contentSite) notFound()
 
-  const doc = await getDoc(locale, slug)
+  const { doc, preview } = await getDoc(locale, slug)
   if (!doc) notFound()
 
   return (
@@ -113,9 +122,10 @@ export default async function ContentPage({
           publishedAt: doc.publishedAt,
           updatedAt: doc.updatedAt,
           isNews: doc.type === 'news',
+          image: publicCard(locale, 'content', doc)?.url,
         })}
       />
-      <ContentDetail doc={doc} locale={locale} />
+      <ContentDetail doc={doc} locale={locale} preview={preview} />
     </>
   )
 }

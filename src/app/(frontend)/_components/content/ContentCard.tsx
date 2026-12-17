@@ -14,7 +14,7 @@ export interface ContentCardItem {
 
 function CardInner({ item }: { item: ContentCardItem }) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-transform hover:-translate-y-0.5">
+    <div className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-transform motion-safe:hover:-translate-y-0.5">
       <Cover image={item.coverImage} seed={item.seed ?? 0} label={item.mediaLabel} />
       <div className="flex flex-1 flex-col p-4">
         {item.meta && (

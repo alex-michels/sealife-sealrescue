@@ -1,0 +1,50 @@
+{
+  "slug": "hooded-seal-nose",
+  "topics": ["biology", "behavior"],
+  "title": {
+    "en": "How does a hooded seal inflate its nose twice?",
+    "ru": "Что за красный шар у тюленя-хохлача?"
+  },
+  "summary": {
+    "en": "The dark hood and the red balloon each have their own anatomy. The nostrils give the game away.",
+    "ru": "У самца хохлача есть тёмный капюшон и красный пузырь. Чтобы понять, как они устроены, проследим за ноздрями."
+  },
+  "paragraphs": [
+    {
+      "en": "In photographs of an adult male hooded seal you might spot a dark bulge stretching over his face. In another picture a round red balloon seems to hang from his nose. Both displays are real. Watch where each one starts.",
+      "ru": "На одной фотографии взрослого самца хохлача тёмное вздутие закрывает едва ли не всю морду. На другой из носа будто свисает круглый красный шар. Оба снимка вполне могут быть подлинными. Приглядимся, где именно возникает каждый пузырь.",
+      "sourceIds": ["noaa", "anatomy"]
+    },
+    {
+      "en": "For the dark hood the male closes both nostrils. The elastic skin covering the nose can then inflate. That surface still bears hair, just like the surrounding face.",
+      "ru": "Чтобы надуть тёмный капюшон, самец закрывает обе ноздри. Растягивается эластичная кожа поверх носа. На ней даже есть шерсть, как и на остальной морде.",
+      "sourceIds": ["anatomy"]
+    },
+    {
+      "en": "For the red balloon one nostril stays closed while a flexible part of the lining of the nasal septum pushes out through the other. The septum is the partition between the two passages. For a moment we can see tissue usually tucked inside.",
+      "ru": "А для красного шара одна ноздря остаётся закрытой, через другую выпячивается эластичная часть слизистой оболочки носовой перегородки. Эта перегородка разделяет носовые ходы. На миг мы видим ткань, обычно скрытую внутри.",
+      "sourceIds": ["anatomy", "noaa"]
+    },
+    {
+      "en": "Anatomists used CT scans and dissections to trace the two structures. Even the timing differs. Males can show the hood year round, while the red display comes out during the mating season, when rivals and potential mates are around.",
+      "ru": "Разобраться в устройстве обоих пузырей анатомам помогли компьютерная томография и вскрытия. Различается даже время показа. Капюшон самец может надувать круглый год, а красный шар демонстрирует в брачный сезон, в присутствии соперников и самок.",
+      "sourceIds": ["anatomy", "noaa"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "noaa",
+      "title": "NOAA Fisheries · Hooded seal",
+      "url": "https://www.fisheries.noaa.gov/species/hooded-seal",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "anatomy",
+      "title": "Clifford & Witmer · Hooded seal nasal anatomy, SICB meeting abstract",
+      "url": "https://sicb.org/abstracts/the-narial-anatomy-of-hooded-seals-cystophora-cristata-with-respect-to-other-carnivora/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    }
+  ]
+}

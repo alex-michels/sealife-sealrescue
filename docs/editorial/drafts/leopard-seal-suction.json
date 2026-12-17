@@ -1,0 +1,50 @@
+{
+  "slug": "leopard-seal-suction",
+  "topics": ["behavior", "science"],
+  "title": {
+    "en": "How does a leopard seal catch a small fish?",
+    "ru": "Как морской леопард ловит маленькую рыбку?"
+  },
+  "summary": {
+    "en": "Slow down an underwater feeding trial and watch where the water goes.",
+    "ru": "Посмотрим подводную съёмку кормления в замедленном темпе и проследим, куда уходит вода."
+  },
+  "paragraphs": [
+    {
+      "en": "A leopard seal can grab a penguin in open water. The same species also eats tiny krill. To see how such a long jaw handles small food, researchers put fish in an underwater box and filmed two leopard seals in human care.",
+      "ru": "Морской леопард может схватить в воде пингвина. Он же питается крошечным крилем. Как такими длинными челюстями подбирать мелкую добычу? Исследователи положили рыбок в ящик под водой и сняли на видео кормление двух морских леопардов в неволе.",
+      "sourceIds": ["program", "study"]
+    },
+    {
+      "en": "The female darted her head forward. The male often eased up and touched the fish with his lips. Both got extremely close. In these trials suction began within five centimetres of the box.",
+      "ru": "Самка резко выбрасывала голову вперёд. Самец часто подплывал неторопливо и касался рыбы губами. Оба оказывались совсем рядом с добычей. В этих опытах тюлени начинали втягивать воду с расстояния до пяти сантиметров от ящика.",
+      "sourceIds": ["study"]
+    },
+    {
+      "en": "The lips closed the sides of the mouth, leaving a small opening at the front. In went the fish with the water. Then the flow changed direction. Water poured out through the teeth at the sides while the fish stayed inside.",
+      "ru": "По бокам пасти губы смыкались, оставляя спереди небольшое отверстие. Вместе с водой внутрь устремлялась рыбка. Затем поток менял направление. Вода выходила сквозь зубы по бокам пасти, а рыбка оставалась внутри.",
+      "sourceIds": ["study"]
+    },
+    {
+      "en": "That last step took the longest in the feeding sequence. It also suggests how a seal might retain krill. One detail to remember when picturing that scene in the wild is that the two study animals were offered thawed fish.",
+      "ru": "Последний этап занимал больше всего времени. Он даёт подсказку и о том, как тюлень мог бы удерживать во рту криль. Когда представляете такую охоту в природе, помните одну деталь опыта. Обоим тюленям предлагали размороженную рыбу.",
+      "sourceIds": ["study", "program"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "program",
+      "title": "Australian Antarctic Program · Leopard seal",
+      "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/leopard-seal/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "study",
+      "title": "Hocking et al. · Suction and filtering in leopard seals, Polar Biology (2013), figs. 3–5",
+      "url": "https://users.monash.edu.au/~arevans/pdf/Hocking_et_al2013PolarBiol.pdf",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

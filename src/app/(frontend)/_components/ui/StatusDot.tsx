@@ -27,6 +27,8 @@ const meta: Record<CenterStatus, { color: string; label: Record<Locale, string> 
   },
 }
 
+export const statusLabel = (status: CenterStatus, locale: Locale) => meta[status].label[locale]
+
 export function StatusDot({
   status,
   locale = 'ru',

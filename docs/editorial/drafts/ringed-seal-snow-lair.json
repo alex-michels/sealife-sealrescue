@@ -1,0 +1,50 @@
+{
+  "slug": "ringed-seal-snow-lair",
+  "topics": ["biology", "science"],
+  "title": {
+    "en": "Where is the front door of a ringed seal’s snow den?",
+    "ru": "Где вход в снежное логово кольчатой нерпы?"
+  },
+  "summary": {
+    "en": "Follow the route from the water into a snowdrift, then see what a thermometer can miss.",
+    "ru": "Проследим путь нерпы из воды в сугроб и узнаем, какую важную деталь пропустил термометр."
+  },
+  "paragraphs": [
+    {
+      "en": "Imagine looking up from under Arctic sea ice. A hole leads to air. A ringed seal keeps that passage open with strong claws on its front flippers, even where the ice grows nearly two metres thick.",
+      "ru": "Представьте, что смотрите снизу на арктический морской лёд. К воздуху ведёт отверстие, продушина. Кольчатая нерпа поддерживает её открытой крепкими когтями передних ластов даже там, где толщина льда достигает почти двух метров.",
+      "sourceIds": ["noaa"]
+    },
+    {
+      "en": "If snow piles up overhead, the seal can dig a chamber in the drift above the hole. Now the floor is ice, the roof is snow and the door opens into water. A mother can nurse her pup here, sheltered from severe cold and partly hidden from predators.",
+      "ru": "Если сверху намело сугроб, нерпа может вырыть в нём камеру над продушиной. Пол ледяной, крыша снежная, а дверь ведёт прямиком в воду. Здесь самка может кормить детёныша. Снег защищает малыша от сильных морозов и помогает укрыться от хищников.",
+      "sourceIds": ["noaa"]
+    },
+    {
+      "en": "In May 2022 an Alaska field team found 47 breathing holes and 14 lairs in one survey area. They put cameras and sensors in twelve of the lairs. Could changes in temperature tell them when seals came to rest?",
+      "ru": "В мае 2022 года на одном из участков у берегов Аляски исследователи насчитали 47 продушин и 14 логовищ. В двенадцати логовищах установили камеры и датчики. Можно ли по температуре узнать, когда нерпы приходят отдохнуть?",
+      "sourceIds": ["survey"]
+    },
+    {
+      "en": "The cameras caught seals resting right in the entrance, still in the water. Inside the chamber the temperature barely rose, and only briefly. A quiet thermometer could have a seal almost under its nose.",
+      "ru": "На снимках нерпы отдыхали прямо у входа, оставаясь в воде. Температура внутри камеры при этом поднималась совсем ненадолго и едва заметно. А ведь у термометра буквально под носом была нерпа!",
+      "sourceIds": ["survey"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "noaa",
+      "title": "NOAA Fisheries · Ringed seal",
+      "url": "https://www.fisheries.noaa.gov/species/ringed-seal",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "survey",
+      "title": "Alaska Department of Fish and Game · Winter ringed seal survey, 2022",
+      "url": "https://www.adfg.alaska.gov/index.cfm?adfg=marinemammalprogram.winterringedseal&tab=surveys",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "crabeater-seal-diet",
+  "topics": ["biology"],
+  "title": {
+    "en": "What does a crabeater seal actually eat?",
+    "ru": "Что на самом деле ест тюлень-крабоед?"
+  },
+  "summary": {
+    "en": "A very small crustacean explains the elaborate teeth of a very large diner.",
+    "ru": "Почему у крупного антарктического тюленя зубы с затейливым узором? Разгадка кроется в крошечном рачке."
+  },
+  "paragraphs": [
+    {
+      "en": "If you designed a menu for a crabeater seal based on its name, you might send for a bucket of crabs. Save room for Antarctic krill. This little shrimp-like crustacean, Euphausia superba, makes up the bulk of a crabeater’s diet.",
+      "ru": "Составляя меню для тюленя-крабоеда по его названию, легко заказать целое ведро крабов. Оставьте место для антарктического криля! Именно этот похожий на креветку рачок, Euphausia superba, составляет основу рациона крабоеда.",
+      "sourceIds": ["seal", "krill"]
+    },
+    {
+      "en": "Picture an adult krill about six centimetres long beside a seal that can reach two and a half metres. Now imagine a cubic metre of water containing thousands of those little animals. Krill gather in dense swarms. Suddenly a mouthful looks promising.",
+      "ru": "Представьте рядом взрослого рачка длиной около шести сантиметров и тюленя, который может вырасти до двух с половиной метров. А теперь поместите в кубометр воды тысячи рачков. Криль собирается в плотные скопления. Тут уже есть чем поживиться.",
+      "sourceIds": ["krill", "seal"]
+    },
+    {
+      "en": "A seal taking in krill also takes in seawater. Look closely at its teeth and you’ll find a series of extra points along the edges. Together the rows of teeth form a sieve. Water escapes through the gaps and dinner stays inside.",
+      "ru": "Вместе с крилем в пасть попадает морская вода. Присмотритесь к зубам крабоеда на фотографии. По краям видны дополнительные выступы. Вместе зубные ряды образуют сито. Вода выходит через промежутки, а обед остаётся во рту.",
+      "sourceIds": ["seal", "museum"]
+    },
+    {
+      "en": "Try this as a second identification puzzle. Another Antarctic seal has teeth with extra lobes and can strain out krill, yet also hunts penguins. That versatile neighbour is the leopard seal.",
+      "ru": "Вот вам вторая загадка. Ещё один антарктический тюлень умеет отцеживать криль зубами с дополнительными выступами, а заодно охотится на пингвинов. Узнали соседа? Это морской леопард.",
+      "sourceIds": ["museum"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "seal",
+      "title": "Australian Antarctic Program · Crabeater seal",
+      "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/crabeater-seal/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "krill",
+      "title": "Australian Antarctic Program · Antarctic krill",
+      "url": "https://www.antarctica.gov.au/about-antarctica/animals/krill/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "museum",
+      "title": "Natural History Museum, London · Pinnipeds and their teeth",
+      "url": "https://www.nhm.ac.uk/discover/what-is-a-seal.html",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

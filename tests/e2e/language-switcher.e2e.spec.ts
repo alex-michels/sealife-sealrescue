@@ -52,8 +52,12 @@ test.describe('LanguageSwitcher', () => {
 
     await button.click()
     await expect(menu(page)).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(menu(page).getByRole('link').first()).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(menu(page)).toBeHidden()
+    await expect(button).toBeFocused()
+    await expect(button).toHaveCSS('outline-style', 'solid')
 
     await button.click()
     await expect(menu(page)).toBeVisible()

@@ -13,9 +13,15 @@
     "game:standalone": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/toggleStandalone.ts",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "review:check": "tsx scripts/review-pack.mts",
+    "review:queue": "tsx scripts/review-pack.mts --queue",
+    "content-admin:run": "tsx scripts/content-admin-run.mts",
+    "researcher:run": "tsx scripts/researcher-run.mts",
     "seed:baseline": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/seedBaseline.ts",
     "seed:glossary": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/seedGlossary.ts",
     "seed:m1": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/seedM1.ts",
+    "translator:run": "tsx scripts/translator-run.mts",
+    "seo:audit": "tsx scripts/seo-audit.mts",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "npm run test:unit && npm run test:int && npm run test:e2e",
     "test:coverage": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts --coverage",
@@ -46,6 +52,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",

@@ -32,34 +32,15 @@ export const forceAgentDrafts: CollectionBeforeChangeHook = ({ data, req }) => {
 /** Переводимые поля документа в одной локали (data поверх originalDoc — partial-update). */
 const translatableOf = (data: Record<string, unknown>, originalDoc?: Record<string, unknown>) =>
   Object.fromEntries(
-    TRANSLATED_FIELDS.map((f) => [f, data?.[f] ?? originalDoc?.[f]]),
+    TRANSLATED_FIELDS.map((f) => [f, data[f] === undefined ? originalDoc?.[f] : data[f]]),
   ) as TranslatableDoc
-
-/** Прежние строки статуса: на partial-update их в `data` нет — иначе потеряли бы sourceHash. */
-const existingRows = (
-  data: Record<string, unknown>,
-  originalDoc?: Record<string, unknown>,
-): LocaleStatusRow[] => {
-  const raw = Array.isArray(data?.localeStatus)
-    ? data.localeStatus
-    : Array.isArray(originalDoc?.localeStatus)
-      ? originalDoc.localeStatus
-      : []
-  return raw as LocaleStatusRow[]
-}
 
 /**
  * Прочитать документ в ДРУГОЙ локали, чем та, в которой идёт запись.
  *
- * ⚠️ `req` сюда сознательно НЕ передаётся. Payload при наличии `req` берёт локаль из `req.locale`
- * и молча игнорирует явный аргумент `locale`: запрос «дай мне en» внутри записи русского возвращал
- * русский документ, после чего перевод сравнивался сам с собой. Отловлено на живом Payload —
- * unit-тест с подставным `findByID` такое поймать не может в принципе, потому что подставной
- * клиент честно отдаёт запрошенную локаль.
- *
- * Цена отказа от `req` — чтение вне текущей транзакции, то есть зафиксированное состояние. Для
- * соседней локали это ровно то, что нужно: текущая запись её не трогает. Обычный SELECT в Postgres
- * на строке с незакрытой транзакцией не блокируется (MVCC), так что дедлока здесь нет.
+ * Для двух локалей, сохраняемых в одной транзакции, соседний черновик ещё невидим
+ * другим соединениям. Передаём только transactionID. Передача исходного req целиком
+ * смешивала локали и меняла req.locale вызывающего кода.
  *
  * Строго `fallbackLocale: false` — иначе исходник подменит собой отсутствующий перевод и трекер
  * объявит переведённым то, чего нет.
@@ -78,6 +59,7 @@ async function readInLocale(
       collection,
       id,
       locale,
+      ...(req.transactionID && { req: { transactionID: req.transactionID } }),
       fallbackLocale: false,
       draft: true,
       depth: 0,
@@ -111,10 +93,16 @@ export const trackTranslationStatus: CollectionBeforeChangeHook = async ({
   const id = originalDoc?.id as string | number | undefined
   const slug = collection.slug as CollectionSlug
   const current = translatableOf(data, originalDoc)
-  const existing = existingRows(data, originalDoc)
+  // The form may carry an older version of the tracking fields. Only trust persisted rows.
+  const existing: LocaleStatusRow[] = Array.isArray(originalDoc?.localeStatus)
+    ? originalDoc.localeStatus
+    : []
+  const changes = { ...data }
+  delete changes.localeStatus
+  delete changes.translationStatus
 
   const withSummary = (localeStatus: LocaleStatusRow[]) => ({
-    ...data,
+    ...changes,
     localeStatus,
     translationStatus: summarizeTranslation(localeStatus, TARGET_LOCALES),
   })
@@ -125,16 +113,23 @@ export const trackTranslationStatus: CollectionBeforeChangeHook = async ({
       TARGET_LOCALES.map(async (loc) => {
         // На создании перевода заведомо нет — лишний запрос не делаем.
         const other = id ? await readInLocale(req, slug, id, loc) : null
-        return { locale: loc, translated: other ? TRANSLATED_FIELDS.some((f) => hasText(other[f])) : false }
+        return {
+          locale: loc,
+          translated: other ? TRANSLATED_FIELDS.some((f) => hasText(other[f])) : false,
+        }
       }),
     )
     return withSummary(onSourceChanged(existing, hash, targets))
   }
 
   // Документ создают сразу в целевой локали — исходника, от которого он «переведён», ещё нет.
-  if (!id) return data
+  if (!id) return changes
+  // Metadata edits and re-saving the same text do not confirm a stale translation.
+  if (sourceHashOf(current) === sourceHashOf(translatableOf(originalDoc))) {
+    return existing.length ? withSummary(existing) : changes
+  }
   const source = await readInLocale(req, slug, id, SOURCE_LOCALE)
-  if (!source) return data
+  if (!source) return changes
 
   return withSummary(
     onTranslationSaved(
