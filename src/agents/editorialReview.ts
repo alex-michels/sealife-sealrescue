@@ -67,7 +67,7 @@ export async function createPackDraft(req: PayloadRequest, doc: AgentProposal) {
       _status: 'draft' as const,
     })
     const questions = entry.questions.map((q) => ({
-      card: entry.format,
+      card: 'cue' in q ? q.cue : ('myth' as const),
       question: q.question.en,
       explanation: q.explanation.en,
       sourceUrl: q.source.url,

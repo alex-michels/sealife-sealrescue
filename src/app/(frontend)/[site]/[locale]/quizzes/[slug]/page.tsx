@@ -11,10 +11,11 @@ import { findQuizBySlug, quizLocales } from '@/app/(frontend)/_components/conten
 import { AiBadge } from '@/app/(frontend)/_components/content/AiBadge'
 import { buttonClasses } from '@/app/(frontend)/_components/ui/Button'
 import { cx } from '@/app/(frontend)/_components/ui/cx'
-import { QuizCard, QuizExplanation } from '@/app/(frontend)/_components/content/QuizCard'
+import { QuizCard, QuizExplanation, QuizPicture } from '@/app/(frontend)/_components/content/QuizCard'
 import {
   answerParam,
   answerableQuestions,
+  isSilhouette,
   isSubmitted,
   parseAnswers,
   scoreQuiz,
@@ -106,7 +107,7 @@ function Questions({ locale, questions }: { locale: Locale; questions: QuizQuest
       <ol className="space-y-6">
         {questions.map((q, qi) => (
           <li key={qi}>
-            {q.card === 'myth' ? (
+            {q.card === 'myth' || isSilhouette(q.card) ? (
               <QuizCard locale={locale} question={q} index={qi} />
             ) : (
               <fieldset className="rounded-card border border-border bg-surface p-6">
@@ -182,6 +183,7 @@ function Result({
           const options = q.options ?? []
           return (
             <li key={qi} className="rounded-card border border-border bg-surface p-6">
+              <QuizPicture question={q} />
               <p className="text-xl text-heading-sub">{q.question}</p>
               <ul className="mt-3 space-y-1">
                 {options.map((opt, oi) => {
@@ -204,7 +206,7 @@ function Result({
                       <span className="w-28 shrink-0 pt-1 font-mono text-xs uppercase tracking-wide">
                         {correct ? t(locale, 'quizCorrect') : chosen ? t(locale, 'quizYours') : '·'}
                       </span>
-                      <span className={cx(correct && 'font-semibold')}>{opt.text}</span>
+                      <span className={cx('min-w-0 wrap-anywhere', correct && 'font-semibold')}>{opt.text}</span>
                     </li>
                   )
                 })}

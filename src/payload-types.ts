@@ -576,9 +576,9 @@ export interface Quiz {
     | {
         question: string;
         /**
-         * Для мифа нужны два варианта, один верный ответ, объяснение и ссылка на источник.
+         * У мифа два варианта, у силуэта от двух до шести. Добавьте текстовую подсказку к силуэту, один верный ответ, объяснение и ссылку на источник.
          */
-        card?: ('standard' | 'myth') | null;
+        card?: ('standard' | 'myth' | 'elephant' | 'bearded' | 'hooded' | 'ribbon') | null;
         sourceUrl?: string | null;
         options?:
           | {

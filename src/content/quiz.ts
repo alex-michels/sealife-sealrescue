@@ -34,6 +34,13 @@ type Params = Record<string, Raw>
 
 /** Один вариант ответа в том виде, в каком его отдаёт Payload. */
 export type QuizOption = { text?: string | null; isCorrect?: boolean | null }
+
+export const silhouetteCues = ['elephant', 'bearded', 'hooded', 'ribbon'] as const
+export type SilhouetteCue = (typeof silhouetteCues)[number]
+export function isSilhouette(value: unknown): value is SilhouetteCue {
+  return silhouetteCues.some((cue) => cue === value)
+}
+
 /** Один вопрос в том виде, в каком его отдаёт Payload. */
 export type QuizQuestion = {
   question?: string | null
@@ -150,6 +157,7 @@ export function answerableQuestions(questions: QuizQuestion[] | null | undefined
     if (options.filter((o) => o.isCorrect).length !== 1) return false
     const labels = options.map((o) => o.text?.trim().toLowerCase())
     if (new Set(labels).size !== labels.length) return false
+    if (isSilhouette(q.card)) return options.length <= 6
     return q.card === 'myth' && options.length === 2
   })
 }

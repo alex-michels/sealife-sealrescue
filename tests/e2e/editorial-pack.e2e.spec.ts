@@ -6,6 +6,7 @@ import { AgentCMSClient } from '../../src/agents/cmsClient'
 import { queuePack } from '../../src/agents/queuePack'
 import { entrySchema, readPack } from '../../src/agents/editorialPack'
 import article from '../../docs/editorial/drafts/antarctic-fur-seal-family-calls.json'
+import species from '../../docs/editorial/quizzes/guess-the-seal.json'
 import myths from '../../docs/editorial/quizzes/seal-myths.json'
 import centers from '../../docs/rescue-centers/candidates.json'
 
@@ -40,7 +41,7 @@ test('editorial pack · real agent key queues once, without trusting sources or 
       }
       return response
     })
-    const entries = [article, centers[0], myths].map((entry) => entrySchema.parse(entry))
+    const entries = [article, centers[0], myths, species].map((entry) => entrySchema.parse(entry))
     const result = await queuePack(client, entries)
     expect(result.created + result.skipped).toBe(entries.length)
     if (process.env.CI) expect(result.created).toBe(entries.length)
