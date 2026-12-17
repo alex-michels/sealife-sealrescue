@@ -50,6 +50,7 @@ const MATRIX: Record<string, { create: Actor[]; update: Actor[]; delete: Actor[]
   'quiz-rounds': { create: [], update: [], delete: [] },
   'game-scores': { create: EDITORS, update: EDITORS, delete: EDITORS },
   'agent-proposals': { create: CONTENT_CREATORS, update: EDITORS, delete: EDITORS },
+  'daily-streaks': { create: [], update: [], delete: [] },
   'agent-runs': { create: CONTENT_CREATORS, update: CONTENT_UPDATERS, delete: EDITORS },
   reactions: { create: EDITORS, update: EDITORS, delete: EDITORS },
   users: { create: ADMIN_ONLY, update: ADMIN_ONLY, delete: ADMIN_ONLY },
@@ -66,6 +67,7 @@ const READ: Record<string, Actor[]> = {
   media: EVERYONE,
   sources: ROLES, // isLoggedIn
   'agent-proposals': ROLES,
+  'daily-streaks': [],
   'agent-runs': ROLES,
   'user-submissions': EDITORS,
   'moderation-events': EDITORS,

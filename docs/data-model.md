@@ -316,6 +316,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | Коллекция | read | create | update | delete |
 | --- | --- | --- | --- | --- |
 | `quiz-scores`, `quiz-rounds` | — | — | — | — |
+| [`daily-streaks`](daily-seal.md) | — | — | — | — |
 | `content`, `species`, `quizzes`, `games` | published/staff | +agent (draft) | translator/+agent | editor |
 | `rescue-centers` | published / staff drafts | editor | editor | editor |
 | `media` | public | editor | editor | editor |

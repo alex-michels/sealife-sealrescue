@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { dailyCopy } from '@/daily/copy'
 import {
   requireSection,
   sectionMetadata,
@@ -48,6 +50,13 @@ export default async function MemesPage({
   }))
   return (
     <PageShell locale={locale} title={section.title[locale]} intro={section.intro[locale]}>
+      <Link
+        href={`/${locale}/daily`}
+        className="my-5 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-card border border-border-cool bg-surface-info p-4 text-link"
+      >
+        <span className="text-xl font-semibold text-heading">{dailyCopy[locale].title}</span>
+        <span className="underline underline-offset-2">{dailyCopy[locale].link} →</span>
+      </Link>
       <TopicFilter
         locale={locale}
         basePath={`/${locale}/${SLUG}`}

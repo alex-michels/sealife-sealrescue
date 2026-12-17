@@ -11,6 +11,7 @@ import { RescueCenters } from './collections/RescueCenters'
 import { Content } from './collections/Content'
 import { Species } from './collections/Species'
 import { Quizzes } from './collections/Quizzes'
+import { DailyStreaks } from './collections/DailyStreaks'
 import { Games } from './collections/Games'
 import { QuizRounds, QuizScores } from './collections/QuizScores'
 import { GameScores } from './collections/GameScores'
@@ -127,6 +128,7 @@ export default buildConfig({
     Content,
     Species,
     Quizzes,
+    DailyStreaks,
     Games,
     GameScores,
     QuizScores,

@@ -1,5 +1,7 @@
 # API и маршруты
 
+[Тюлень дня M1-T24](daily-seal.md) принимает `POST /{locale}/daily/streak` на SeaLife.
+
 [Рейтинг квизов M1-T28](quiz-ranking.md) принимает `POST /{locale}/quizzes/{slug}/ranking` на SeaLife. Запись отдельна от API игр.
 
 Три класса HTTP-поверхностей:
