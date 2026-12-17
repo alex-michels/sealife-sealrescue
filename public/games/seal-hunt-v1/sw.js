@@ -1,5 +1,5 @@
 // Network-first for this game's static files only. Bump CACHE on every release.
-const CACHE = 'seal-hunt-static-v26'
+const CACHE = 'seal-hunt-static-v27'
 const ROOT = new URL('./', self.location.href)
 const SHELL = [
   'index.html',
@@ -7,6 +7,7 @@ const SHELL = [
   'game.js',
   'core/hunt.js',
   'render/feedback.js',
+  'render/prey-art.js',
   'render/progress.js',
   'assets/title-en.svg',
   'assets/title-ru.svg',

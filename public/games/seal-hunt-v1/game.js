@@ -197,6 +197,7 @@ const water = document.createElement('canvas')
 const waterCtx = water.getContext('2d', { alpha: false })
 let waterScale = 1
 let waterTime = -Infinity
+let waterHz = 15
 let waterReduced = false
 let waterBackdrop = false
 
@@ -206,9 +207,9 @@ function drawWater(t, reduced, hasBorder) {
     waterReduced !== reduced ||
     waterBackdrop !== bd ||
     waterTime === -Infinity ||
-    (!reduced && t - waterTime >= 1 / 15)
+    (!reduced && t - waterTime >= 1 / waterHz)
   ) {
-    const dt = Math.min(0.1, t - waterTime)
+    const dt = waterTime === -Infinity ? 0 : Math.min(0.25, t - waterTime)
     waterTime = t
     waterReduced = reduced
     waterBackdrop = bd
@@ -763,6 +764,10 @@ function loop() {
   if (FPS.acc >= 0.5) {
     FPS.value = Math.round(FPS.frames / FPS.acc)
     FPS.workMs = FPS.workAcc / FPS.frames
+    // On slow renderers, spend fewer frames repainting the full-screen reef.
+    // Hysteresis keeps the cadence steady. Boat, waves and animals stay live.
+    if (FPS.value < 42) waterHz = 6
+    else if (FPS.value >= 54 && FPS.workMs < 7) waterHz = 15
     window.__fps = FPS.value
     window.__frameMs = Math.round(FPS.workMs * 10) / 10
     FPS.frames = 0
@@ -842,7 +847,7 @@ function drawFrame(dt) {
   // фейдится, «ныряя» под воду (drawPrey), а рябь маркирует пересечение. Рыба не «летит» в воздух
   // и не рисуется ловимым фантомом под водой. Рендер-only: физика/спавн/кулл/поимка не меняются.
   const surf = VIEW.oy > 0.5 ? { ripples: true } : null
-  drawPrey(CTX, WORLD, surf)
+  drawPrey(CTX, WORLD, surf, reduced)
   if (!PLACEHOLDER.active) {
     clearSightline()
     // Ease the sprite inward when the nose reaches an edge. The jaw stays over

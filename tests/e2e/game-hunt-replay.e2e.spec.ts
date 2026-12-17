@@ -83,6 +83,10 @@ test('SH-15 · a late score cannot interrupt replay, offline play or a language 
   await expect(page.locator('#game')).toBeFocused()
   await expect(page.locator('#best')).toHaveText('38')
   await expect(page.locator('#paceDelta')).toBeVisible()
+  // On tall phones the area to the right of the target is the sailboat's lane.
+  const pace = await page.locator('#paceDelta').boundingBox()
+  const goal = await page.locator('.race-meter').boundingBox()
+  expect(pace!.x + pace!.width).toBeLessThanOrEqual(goal!.x + goal!.width)
   await page.keyboard.press('p')
   await expect(page.locator('#resume')).toBeFocused()
   await page.keyboard.press('p')

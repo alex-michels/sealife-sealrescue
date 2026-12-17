@@ -4,6 +4,14 @@
 > reference) to get full context with no re-explanation. Game code: `public/games/seal-hunt-v1/`.
 > Last updated **2026-12-17.**
 
+## SH-18 · 2026-12-17
+
+The nine fish now have individual profiles, fins and tail shapes. The squid has
+independently moving arms. Rounded, spotted sea stars are distinct from the glowing
+lightning pickup. The rendering module caches the rigid parts once per species.
+On tall phones the new sloop rides the swell beside the target, with the replay
+pace indicator below the target. See [rendering and checks](game-seal-hunter.md).
+
 ## SH-16 and SH-17 · 2026-12-17
 
 The seal has five claws on each foreflipper and a short central tail between the spread

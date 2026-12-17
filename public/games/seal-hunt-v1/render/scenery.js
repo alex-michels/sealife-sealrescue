@@ -508,7 +508,7 @@ export function drawBackground(ctx, world, t, reducedMotion = false, bottomExtra
 
 let B = null; // border scene, rebuilt each resize
 const _mod = (a, n) => ((a % n) + n) % n;
-const BOAT_H = 44; // drawn height of a boat (keel→masthead) at scale 1, for fit-capping
+const BOAT_H = 70; // waterline to pennant, in local drawing units
 
 // view = { dispW, dispH, ox, oy, scale }; world = the clamped play field in logical units.
 export function initBorder(view, world, ctx) {
@@ -560,25 +560,46 @@ function buildSideWalls(ctx, dispW, dispH, ax0, ax1) {
   B.kelp = kelp; B.rocks = rocks;
 }
 
-// — Top: sky/air + drifting clouds and occasional boats on the surface (size scales to fit).
+// Air above the cove. Keep the same five rolls per cloud and six per boat:
+// changing the illustration must not move the game's random sequence.
 function buildSky(ctx, dispW, ay0) {
   const grad = ctx.createLinearGradient(0, 0, 0, Math.max(1, ay0));
-  grad.addColorStop(0.0, '#C7DCE6'); grad.addColorStop(0.7, '#DCEAF0'); grad.addColorStop(1.0, '#EAF2F5');
+  grad.addColorStop(0, '#7bc6e6');
+  grad.addColorStop(.68, '#d7f3f5');
+  grad.addColorStop(1, '#fff0d3');
   const clouds = Array.from({ length: Math.max(2, Math.round((dispW * ay0) / 55000)) }, () => ({
-    x: Math.random() * dispW, y: 6 + Math.random() * Math.max(8, ay0 * 0.55),
+    x: Math.random() * dispW, y: (0.21 + Math.random() * .52) * ay0,
     s: 0.55 + Math.random() * 1.1, v: 4 + Math.random() * 7, a: 0.3 + Math.random() * 0.3,
   }));
   const boats = [];
   if (ay0 > 56) {
-    const fit = (ay0 * 0.85) / BOAT_H;
-    for (let i = 0, n = Math.max(1, Math.round(dispW / 850)); i < n; i++) boats.push({
-      x: Math.random() * dispW, v: 7 + Math.random() * 9,
-      s: Math.min(1.2 + Math.random() * 0.8, fit),
-      dir: Math.random() < 0.5 ? 1 : -1, hue: Math.random() < 0.5 ? PALETTE.brand.BUOY : '#C25A3A',
-      bob: Math.random() * Math.PI * 2,
-    });
+    const fit = (ay0 - 10) / BOAT_H;
+    for (let i = 0, n = Math.max(1, Math.round(dispW / 850)); i < n; i++) {
+      // Start clear of the goal in the middle on wider displays too.
+      const lane = (i + .5) / n;
+      const start = lane === .5 ? (n === 1 ? .75 : .64) : lane;
+      const boat = {
+        x: (start + (Math.random() - .5) * .08) * dispW, v: 7 + Math.random() * 9,
+        s: Math.min(1.1 + Math.random() * .65, fit),
+        dir: Math.random() < .5 ? 1 : -1,
+        flag: Math.random() < .5 ? PALETTE.brand.BUOY : '#dc3849',
+        phase: Math.random() * Math.PI * 2,
+      };
+      if (dispW <= 850) {
+        // On phones the goal sits below the stats. Keep the boat in the
+        // opening between that panel and the tools, even with motion off.
+        const left = 12 + Math.min(.56 * dispW, 230);
+        const right = dispW - 20 - 2 * Math.max(36, Math.min(46, dispW * .085));
+        const gap = Math.max(30, right - left);
+        boat.s = Math.min(boat.s, gap / 72);
+        // The hull is wider than the mast. It can extend below the tools.
+        boat.x = left + gap / 2 + 12 * boat.s;
+        boat.drift = Math.max(2, gap / 2 - 33 * boat.s);
+      }
+      boats.push(boat);
+    }
   }
-  return { grad, clouds, boats };
+  return { grad, clouds, boats, sloop: boats.length ? makeSloop(ctx) : null };
 }
 
 // — Bottom: sandy seabed (graded shades) with ripples, pebbles, driftwood, boulders, eelgrass
@@ -633,7 +654,7 @@ export function drawDeepBackdrop(ctx, view) {
   ctx.fillRect(0, 0, view.dispW, view.dispH);
 }
 
-// Border layers BEHIND the play field (seabed, sky + clouds + boats, side-wall rocks).
+// Border layers behind the play field (seabed, sky + clouds, side-wall rocks).
 export function drawBorderBack(ctx, view, world, t, reducedMotion = false, bd = false) {
   if (!B) return;
   if (B.hasTopBottom) { drawSeabed(ctx, t, reducedMotion, bd); drawSkyBack(ctx, t, reducedMotion); }
@@ -644,7 +665,10 @@ export function drawBorderBack(ctx, view, world, t, reducedMotion = false, bd = 
 export function drawBorderFront(ctx, view, world, t, reducedMotion = false) {
   if (!B) return;
   if (B.hasSides) drawSideWallKelp(ctx, t, reducedMotion);
-  if (B.hasTopBottom) drawWaterline(ctx, B.ay0, B.dispW, t, reducedMotion);
+  if (B.hasTopBottom) {
+    if (B.sky.boats.length) drawBoats(ctx, t, reducedMotion);
+    drawWaterline(ctx, B.ay0, B.dispW, t, reducedMotion);
+  }
   drawEdgeVignette(ctx);
 }
 
@@ -672,54 +696,149 @@ function drawSideWallKelp(ctx, t, reduced) {
 
 function drawSkyBack(ctx, t, reduced) {
   const { dispW, ay0 } = B, S = B.sky;
-  // Sky/AIR above the surface — drawn in BOTH modes (the bd flag no longer skips it) so there's a
-  // clear water↔air separation at the waterline: the backdrop art is water, so the air must cover
-  // the top border, otherwise the boat sails on the same teal as below the surface.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, dispW, ay0); ctx.clip();
   ctx.fillStyle = S.grad; ctx.fillRect(0, 0, dispW, ay0);
   for (const c of S.clouds) {
-    const x = reduced ? c.x : _mod(c.x + t * c.v + 80, dispW + 160) - 80;
-    drawCloud(ctx, x, c.y, c.s, c.a);
+    const x = reduced ? c.x : _mod(c.x + t * c.v + 100, dispW + 200) - 100;
+    drawCloud(ctx, x, c.y, Math.min(ay0 / 44, c.s), c.a);
   }
-  for (const bo of S.boats) { // small boat(s) on the surface — the top-edge boundary marker
-    const x = reduced ? bo.x : _mod(bo.x + t * bo.v * bo.dir + 100, dispW + 200) - 100;
-    const yWater = ay0 + (reduced ? 0 : Math.sin(t * 0.9 + bo.bob) * 2);
-    drawBoat(ctx, x, yWater, bo.s, bo.dir, bo.hue);
+  // Two distant headlands in the sea mist.
+  ctx.save();
+  ctx.translate(0, ay0);
+  ctx.scale(dispW, Math.min(ay0, 180));
+  ctx.fillStyle = '#67acbc59';
+  ctx.beginPath();
+  ctx.moveTo(0, -.34);
+  ctx.bezierCurveTo(.12, -.3, .11, -.16, .19, -.19);
+  ctx.bezierCurveTo(.25, -.22, .31, -.05, .49, -.09);
+  ctx.lineTo(.54, 0); ctx.lineTo(0, 0); ctx.fill();
+  ctx.fillStyle = '#5294ab55';
+  ctx.beginPath();
+  ctx.moveTo(.73, 0);
+  ctx.bezierCurveTo(.8, -.18, .84, -.08, .9, -.19);
+  ctx.quadraticCurveTo(.95, -.28, 1, -.25);
+  ctx.lineTo(1, 0); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+
+// Keep the narrow sail and the scrolling wave on the same frame clock.
+function drawBoats(ctx, t, reduced) {
+  const { dispW, ay0, sky: S } = B;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, dispW, ay0); ctx.clip();
+  for (const bo of S.boats) {
+    let x = bo.x;
+    if (!reduced) {
+      x = bo.drift
+        ? bo.x + bo.drift * Math.sin(bo.phase + t * bo.v / Math.max(48, bo.drift))
+        : _mod(bo.x + t * bo.v * bo.dir + 140, dispW + 280) - 140;
+    }
+    drawBoat(ctx, S.sloop, bo, x, ay0, reduced ? 0 : t * 1.6);
   }
+  ctx.restore();
 }
 
 function drawCloud(ctx, x, y, s, a) {
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#F4F8FA';
-  const w = 60 * s, h = 18 * s;
+  ctx.translate(x, y); ctx.scale(s, s);
   ctx.beginPath();
-  ctx.ellipse(x, y, w * 0.6, h, 0, 0, Math.PI * 2);
-  ctx.ellipse(x - w * 0.45, y + h * 0.3, w * 0.4, h * 0.7, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + w * 0.5, y + h * 0.25, w * 0.45, h * 0.78, 0, 0, Math.PI * 2);
+  ctx.moveTo(-60, 2);
+  ctx.quadraticCurveTo(-40, 1, -28, -5);
+  ctx.bezierCurveTo(-8, -15, 2, -15, 12, -6);
+  ctx.quadraticCurveTo(32, -9, 41, -2);
+  ctx.lineTo(60, 0);
+  ctx.quadraticCurveTo(7, 6, -60, 2);
   ctx.fill(); ctx.restore();
 }
 
-// Sailboat sitting ON the waterline: keel at y=0 (surface), hull + mast + sail above it.
-function drawBoat(ctx, x, yWater, s, dir, hue) {
-  ctx.save(); ctx.translate(x, yWater); ctx.scale(dir * s, s);
-  ctx.fillStyle = PALETTE.brand.INK;
-  ctx.beginPath(); ctx.moveTo(-40, -14); ctx.lineTo(40, -14); ctx.lineTo(30, 0); ctx.lineTo(-30, 0); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = hue; ctx.fillRect(-36, -15.5, 72, 4);
-  ctx.strokeStyle = PALETTE.brand.INK; ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(-3, -44); ctx.stroke();
-  ctx.fillStyle = '#F4F8FA';
-  ctx.beginPath(); ctx.moveTo(-1, -16); ctx.lineTo(-1, -42); ctx.lineTo(22, -19); ctx.closePath(); ctx.fill();
+// Port view. Cache the painted paths on resize; only the pennant, foam
+// and the whole boat's pose respond to the swell.
+function makeSloop(ctx) {
+  const ink = C.shade, ivory = '#fff9e6';
+  const main = ctx.createLinearGradient(-24, -23, 3, -29);
+  main.addColorStop(0, '#d33936');
+  main.addColorStop(.58, '#ff7042');
+  main.addColorStop(1, '#ffb357');
+  const jib = ctx.createLinearGradient(4, -26, 34, -35);
+  jib.addColorStop(0, '#86b8ce');
+  jib.addColorStop(.5, ivory);
+  jib.addColorStop(1, '#ffffff');
+  const hull = ctx.createLinearGradient(0, -11, 0, 1);
+  hull.addColorStop(0, '#226084');
+  hull.addColorStop(1, ink);
+  return [
+    // Mast, stays and boom.
+    [ink, 'M1 -69h1.7L4 -11H2ZM-30 -22L3 -20V-18L-29 -20Z'],
+    ['#214e6590', 'M-37 -10L1 -63L39 -13L2 -61Z'],
+    // Cambered mainsail, broad reefing band and panel seams.
+    [main, 'M0 -61Q-19 -48 -28 -22Q-17 -20 1 -20Z'],
+    [ivory, 'M-22.9 -34Q-12 -30 1 -30V-26Q-11 -26 -24.9 -29Z'],
+    ['#ffe7b0ba', 'M-15 -46Q-8 -43 1 -43V-42Q-8 -42 -15 -46M-27 -23L1 -21V-20Z'],
+    // Jib, coral foot and leech shadow.
+    ['#39728b', 'M4 -59Q24 -45 35 -14Q23 -18 7 -17Q13 -35 4 -59'],
+    [jib, 'M4 -59Q23 -44 34 -15Q23 -19 8 -18Q14 -36 4 -59'],
+    ['#ee7449', 'M9.3 -23Q18 -24 32.5 -19L31 -22.5Q19 -27 9.8 -26Z'],
+    // Glazed coachroof, swept bow, sheer stripe and portlights.
+    [ink, 'M-22 -8L-16 -17H9Q13 -17 22 -10Z'],
+    [ivory, 'M-20 -8L-15 -16H9L20 -9Z'],
+    ['#1b5776', 'M-16 -11L-14 -14.5H-8L-9 -11ZM-7 -11L-6 -14.5H0V-11ZM2 -11V-14.5H9L14 -11Z'],
+    [ink, 'M-40 -12Q-6 -7 41 -15Q37 -5 26 2H-29Q-38 -3 -40 -12'],
+    [hull, 'M-38 -10Q-4 -5 38 -13Q32 -2 23 1H-26Q-35 -3 -38 -10'],
+    [ivory, 'M-38 -11Q-6 -6 39 -14L38 -12Q-5 -4 -37 -9Z'],
+    [PALETTE.brand.BUOY, 'M-34 -4Q-4 -2 32 -5L29 -2Q-2 0 -31 -2Z'],
+    ['#dffaff', ['M15 -6', 'M21 -6.5', 'M27 -7']
+      .map(start => start + 'a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0').join('')],
+  ].map(([paint, d]) => ({ paint, path: new Path2D(d) }));
+}
+
+// Keep the crest and the yacht above the fixed playfield. Sample the
+// same swell at bow and stern so pitching follows the slope of the wave.
+const swell = (x, phase) => 2 * Math.sin(x * .025 + phase) - 2;
+function drawBoat(ctx, parts, boat, x, y, phase) {
+  const { s, dir } = boat;
+  const span = 30 * s;
+  const right = swell(x + span, phase), left = swell(x - span, phase);
+  const flutter = Math.sin(phase * 2.4 + boat.phase);
+  ctx.save();
+  ctx.translate(x, y + (right + left) * .5);
+  ctx.rotate(Math.atan2(right - left, 2 * span));
+  ctx.scale(dir * s, s);
+  for (const part of parts) {
+    ctx.fillStyle = part.paint;
+    ctx.fill(part.path);
+  }
+  ctx.fillStyle = boat.flag;
+  ctx.beginPath();
+  ctx.moveTo(1, -69);
+  ctx.bezierCurveTo(-6, -72, -8, -66 - flutter, -17, -68 + 2 * flutter);
+  ctx.quadraticCurveTo(-9, -65 + flutter, 1, -62);
+  ctx.fill();
+  ctx.fillStyle = C.glint;
+  ctx.beginPath();
+  ctx.moveTo(-62, -1.5);
+  ctx.quadraticCurveTo(-52, -1, -47, -3 - flutter);
+  ctx.quadraticCurveTo(-44, -1, -35, -3 + flutter);
+  ctx.lineTo(-27, -1);
+  ctx.lineTo(23, -.5);
+  ctx.quadraticCurveTo(30, -1, 35, -4 - flutter);
+  ctx.lineTo(41, 0);
+  ctx.lineTo(22, 1);
+  ctx.lineTo(-31, 1);
+  ctx.fill();
   ctx.restore();
 }
 
 function drawWaterline(ctx, y, w, t, reduced) {
-  const amp = reduced ? 1.5 : 3.5, k = 0.025, ph = reduced ? 0 : t * 1.6;
+  const ph = reduced ? 0 : t * 1.6;
   ctx.save();
-  ctx.beginPath(); ctx.moveTo(0, y + 12);
-  for (let x = 0; x <= w; x += 8) ctx.lineTo(x, y + Math.sin(x * k + ph) * amp);
-  ctx.lineTo(w, y + 12); ctx.closePath();
-  ctx.fillStyle = 'rgba(60,124,151,0.28)'; ctx.fill(); // softer surface band (was 0.5)
-  ctx.beginPath();
-  for (let x = 0; x <= w; x += 8) { const yy = y + Math.sin(x * k + ph) * amp; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
-  ctx.strokeStyle = 'rgba(244,248,250,0.22)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.stroke(); // dimmer, thinner (was 0.5 / 2)
+  ctx.beginPath(); ctx.moveTo(0, y + swell(0, ph));
+  for (let x = 8; x < w; x += 8) ctx.lineTo(x, y + swell(x, ph));
+  ctx.lineTo(w, y + swell(w, ph));
+  ctx.strokeStyle = C.glint; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.lineTo(w, y); ctx.lineTo(0, y); ctx.closePath();
+  ctx.fillStyle = '#40c6d9bb'; ctx.fill();
   ctx.restore();
 }
 

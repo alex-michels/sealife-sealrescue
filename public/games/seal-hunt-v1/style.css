@@ -1432,6 +1432,13 @@ body.cfg-pending:before {
     max-width: 185px;
   }
 }
+/* Keep the sky beside the target clear for the sailboat, including on replays. */
+@media (max-width: 850px) and (max-aspect-ratio: 9/16) {
+  #paceDelta {
+    top: calc(100% + 3px);
+    left: 0;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   #targetStrip {
     justify-content: center;
