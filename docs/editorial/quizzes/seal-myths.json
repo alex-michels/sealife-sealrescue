@@ -1,0 +1,270 @@
+{
+  "slug": "seal-myths",
+  "format": "myth",
+  "title": {
+    "en": "Seal myths or facts?",
+    "ru": "Миф или правда о тюленях?"
+  },
+  "description": {
+    "en": "Can a seal clap underwater? Pick myth or fact for eight claims, then check the evidence behind each answer.",
+    "ru": "Хлопают ли тюлени под водой? Разберите восемь утверждений и узнайте, что обнаружили учёные."
+  },
+  "questions": [
+    {
+      "question": {
+        "en": "Harbor seals can follow an underwater trail with their whiskers.",
+        "ru": "Обыкновенные тюлени умеют идти по следу в воде с помощью усов."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": true
+        }
+      ],
+      "explanation": {
+        "en": "Researchers sent a miniature submarine through a pool. Even with their eyes covered, two trained seals could follow the swirling water it left behind.",
+        "ru": "Учёные запустили в бассейн маленькую подлодку. Даже с закрытыми глазами два обученных тюленя шли по оставленным ею завихрениям воды."
+      },
+      "source": {
+        "title": "University of Washington",
+        "url": "https://faculty.washington.edu/chudler/seals.html",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "Crabs are the main food of crabeater seals.",
+        "ru": "Главная еда тюленя-крабоеда — крабы."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "The name is a red herring. Crabeaters gulp in seawater and sieve out Antarctic krill with the projections on their teeth.",
+        "ru": "Название с подвохом. Крабоед набирает в рот морскую воду и отцеживает из неё антарктический криль. Выступы на зубах работают как сито."
+      },
+      "source": {
+        "title": "Australian Antarctic Program",
+        "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/crabeater-seal/",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "Hawaiian monk seal pups are born with white fur.",
+        "ru": "Детёныши гавайского тюленя-монаха рождаются с белой шёрсткой."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "A newborn pup wears a black coat. Once weaned, it has a dark back and a much lighter belly.",
+        "ru": "У новорождённого шёрстка чёрная. Когда детёныш перестаёт питаться молоком матери, у него уже тёмная спина и светлый живот."
+      },
+      "source": {
+        "title": "NOAA Fisheries",
+        "url": "https://www.fisheries.noaa.gov/species/hawaiian-monk-seal",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "Wild gray seals can clap underwater.",
+        "ru": "Серые тюлени умеют хлопать ластами под водой."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": true
+        }
+      ],
+      "explanation": {
+        "en": "A diver filmed a wild male bringing his two front flippers together. The camera picked up a sharp crack.",
+        "ru": "Дайвер снял на видео, как самец серого тюленя в море ударил передними ластами друг о друга. На записи слышен резкий хлопок."
+      },
+      "source": {
+        "title": "Monash University",
+        "url": "https://www.monash.edu/science/news-events/news/2020/grey-seals-discovered-clapping-underwater-to-communicate",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "A northern elephant seal can take a nap during a dive.",
+        "ru": "Северный морской слон может вздремнуть прямо во время погружения."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": true
+        }
+      ],
+      "explanation": {
+        "en": "Researchers tracked brain activity and movement during dives. Some sleeping seals turned belly up and drifted down in a spiral.",
+        "ru": "Учёные отслеживали движения животных и записывали активность их мозга. Во сне некоторые морские слоны переворачивались животом вверх и опускались по спирали."
+      },
+      "source": {
+        "title": "UC Santa Cruz",
+        "url": "https://news.ucsc.edu/2023/04/sleeping-seals/",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "Hooded seal pups usually drink their mother’s milk for a month.",
+        "ru": "Детёныши хохлача обычно питаются материнским молоком целый месяц."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "The milk bar closes early. Hooded seal pups usually finish nursing just three to five days after birth.",
+        "ru": "Молочная кухня закрывается рано. У хохлача кормление молоком обычно заканчивается уже через три–пять дней после рождения."
+      },
+      "source": {
+        "title": "NOAA Fisheries",
+        "url": "https://www.fisheries.noaa.gov/species/hooded-seal",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "Ringed seals use their claws to keep breathing holes open in the ice.",
+        "ru": "Кольчатые нерпы расчищают когтями лунки во льду, чтобы дышать."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": false
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": true
+        }
+      ],
+      "explanation": {
+        "en": "Strong claws on the front flippers do the scraping. In winter, ringed seals also dig shelters in the snow above their breathing holes.",
+        "ru": "Нерпы соскребают лёд крепкими когтями передних ласт. Зимой они ещё и роют укрытия в сугробах над лунками."
+      },
+      "source": {
+        "title": "NOAA Fisheries",
+        "url": "https://www.fisheries.noaa.gov/species/ringed-seal",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    },
+    {
+      "question": {
+        "en": "Every Weddell seal call falls within the range of human hearing.",
+        "ru": "Все звуки тюленей Уэдделла лежат в пределах человеческого слуха."
+      },
+      "options": [
+        {
+          "text": {
+            "en": "Myth",
+            "ru": "Миф"
+          },
+          "isCorrect": true
+        },
+        {
+          "text": {
+            "en": "Fact",
+            "ru": "Правда"
+          },
+          "isCorrect": false
+        }
+      ],
+      "explanation": {
+        "en": "An underwater microphone in Antarctica picked up ultrasonic calls. Some notes are too high for human ears.",
+        "ru": "Подводный микрофон в Антарктиде записал ультразвуковые сигналы. Некоторые ноты слишком высоки для человеческого уха."
+      },
+      "source": {
+        "title": "University of Oregon",
+        "url": "https://news.uoregon.edu/content/uo-team-finds-weddell-seals-make-unheard-sounds",
+        "checkedAt": "2026-12-16",
+        "confidence": 0.95
+      }
+    }
+  ]
+}

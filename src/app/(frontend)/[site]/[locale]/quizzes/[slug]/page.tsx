@@ -13,6 +13,7 @@ import { findQuizBySlug, quizLocales } from '@/app/(frontend)/_components/conten
 import { AiBadge } from '@/app/(frontend)/_components/content/AiBadge'
 import { buttonClasses } from '@/app/(frontend)/_components/ui/Button'
 import { cx } from '@/app/(frontend)/_components/ui/cx'
+import { QuizCard, QuizExplanation } from '@/app/(frontend)/_components/content/QuizCard'
 import {
   answerParam,
   answerableQuestions,
@@ -118,33 +119,37 @@ function Questions({ locale, questions }: { locale: Locale; questions: QuizQuest
       <ol className="space-y-6">
         {questions.map((q, qi) => (
           <li key={qi}>
-            <fieldset className="rounded-card border border-border bg-surface p-6">
-              <legend className="px-1 text-xl text-heading-sub">{q.question}</legend>
-              <div className="mt-3 space-y-2">
-                {(q.options ?? []).map((o, oi) => {
-                  const id = `q${qi}-o${oi}`
-                  return (
-                    <div key={oi} className="flex items-start gap-3">
-                      <input
-                        type="radio"
-                        id={id}
-                        name={answerParam(qi)}
-                        value={oi}
-                        className="mt-1.5 h-4 w-4 shrink-0 accent-primary"
-                      />
-                      {/*
-                        `flex-1` — метка занимает ВСЮ строку, а не только ширину слов: кликается
-                        любое место строки, а не пять букв. Плюс `min-h-6` держит высоту цели
-                        ≥24px (WCAG 2.2 §2.5.8).
-                      */}
-                      <label htmlFor={id} className="flex min-h-6 flex-1 cursor-pointer items-center">
-                        {o.text}
-                      </label>
-                    </div>
-                  )
-                })}
-              </div>
-            </fieldset>
+            {q.card === 'myth' ? (
+              <QuizCard locale={locale} question={q} index={qi} />
+            ) : (
+              <fieldset className="rounded-card border border-border bg-surface p-6">
+                <legend className="px-1 text-xl text-heading-sub">{q.question}</legend>
+                <div className="mt-3 space-y-2">
+                  {(q.options ?? []).map((o, oi) => {
+                    const id = `q${qi}-o${oi}`
+                    return (
+                      <div key={oi} className="flex items-start gap-3">
+                        <input
+                          type="radio"
+                          id={id}
+                          name={answerParam(qi)}
+                          value={oi}
+                          className="mt-1.5 h-4 w-4 shrink-0 accent-primary"
+                        />
+                        {/*
+                          `flex-1` — метка занимает ВСЮ строку, а не только ширину слов: кликается
+                          любое место строки, а не пять букв. Плюс `min-h-6` держит высоту цели
+                          ≥24px (WCAG 2.2 §2.5.8).
+                        */}
+                        <label htmlFor={id} className="flex min-h-6 flex-1 cursor-pointer items-center">
+                          {o.text}
+                        </label>
+                      </div>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            )}
           </li>
         ))}
       </ol>
@@ -223,7 +228,7 @@ function Result({
               {o.unscorable && (
                 <p className="mt-3 text-sm text-muted">{t(locale, 'quizUnscorable')}</p>
               )}
-              {q.explanation && <p className="mt-3 text-muted">{q.explanation}</p>}
+              <QuizExplanation locale={locale} question={q} />
             </li>
           )
         })}
