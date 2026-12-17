@@ -101,7 +101,10 @@ test('M3-T12 · translator compares a draft with the exact source used for RU', 
   await signIn(page, 'translator')
   await page.goto(url())
   await expect(page.getByRole('heading', { name: 'Translations', exact: true })).toBeVisible()
-  const table = page.getByRole('table', { name: 'Translation comparison' })
+  // A streamed admin page can contain a hidden copy during hydration. Scope the
+  // comparison to this draft and require exactly one visible stale status.
+  const record = page.getByRole('heading', { level: 2, name: marker }).locator('..')
+  const table = record.getByRole('table', { name: 'Translation comparison' })
   await expect(table).toBeVisible()
   for (const text of [original, current, translated]) {
     await expect(table.getByText(text, { exact: true })).toBeVisible()
@@ -109,7 +112,9 @@ test('M3-T12 · translator compares a draft with the exact source used for RU', 
   const ru = table.locator('td:last-child')
   await expect(ru.getByText('Machine translation', { exact: true })).toBeVisible()
   await expect(table).not.toContainText(intermediate)
-  await expect(page.getByText('Out of date', { exact: true })).toBeVisible()
+  const status = record.getByText('Out of date', { exact: true }).filter({ visible: true })
+  await expect(status).toHaveCount(1)
+  await expect(status).toBeVisible()
   const flight = await readFlight(page)
   expect(flight.status()).toBe(200)
   expect(flight.headers()['content-type']).toContain('text/x-component')
