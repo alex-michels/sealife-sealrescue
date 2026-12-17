@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isEditor, isEditorField, isLoggedIn, canCreateContent, canUpdateContent } from '../access/roles'
+import { guardSeoRun } from '../hooks/seoRun'
 import { guardProposalLifecycle } from '../hooks/proposalLifecycle'
 import { proposalReview } from '../endpoints/proposalReview'
 
@@ -84,12 +85,17 @@ export const AgentProposals: CollectionConfig = {
  */
 export const AgentRuns: CollectionConfig = {
   slug: 'agent-runs',
+  hooks: { beforeChange: [guardSeoRun] },
   admin: {
     useAsTitle: 'agentName',
     defaultColumns: ['agentName', 'status', 'startedAt', 'proposalsCreated', 'cost'],
   },
   access: {
-    read: isLoggedIn,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.role === 'editor' || user.role === 'admin') return true
+      return { agentName: { not_equals: 'seo' } }
+    },
     create: canCreateContent,
     update: canUpdateContent,
     delete: isEditor,
@@ -122,6 +128,14 @@ export const AgentRuns: CollectionConfig = {
     },
     { name: 'proposalsCreated', type: 'number', defaultValue: 0 },
     { name: 'cost', type: 'number', admin: { description: 'Стоимость прогона, USD (бюджет-контроль AI API).' } },
-    { name: 'logs', type: 'json' },
+    {
+      name: 'logs',
+      type: 'json',
+      access: {
+        read: ({ req: { user }, doc }) =>
+          user?.role === 'admin' || user?.role === 'editor' ||
+          (Boolean(doc?.agentName) && doc?.agentName !== 'seo'),
+      },
+    },
   ],
 }

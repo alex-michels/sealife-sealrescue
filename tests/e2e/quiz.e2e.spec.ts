@@ -20,6 +20,7 @@ const BOOT_TIMEOUT = 120_000
 
 const TRANSLATED = `${RUN}-translated`
 const SOURCE_ONLY = `${RUN}-source-only`
+const DRAFT = `${RUN}-draft`
 
 let payload: Payload
 
@@ -111,12 +112,44 @@ test.beforeAll(async () => {
       _status: 'published',
     },
   })
+  await payload.create({
+    collection: 'quizzes',
+    locale: 'en',
+    draft: true,
+    data: { title: `${RUN} Draft`, slug: DRAFT, questions: EN_QUESTIONS, _status: 'draft' },
+  })
 })
 
 test.afterAll(async () => {
   test.setTimeout(BOOT_TIMEOUT)
   if (!payload) return
   await payload.delete({ collection: 'quizzes', where: { slug: { like: `${RUN}-` } } })
+})
+
+test('В sitemap SeaLife попадают только опубликованные переводы квизов', async ({ request }) => {
+  const response = await request.get(`${BASE}/sitemap.xml`)
+  expect(response.status()).toBe(200)
+  const xml = await response.text()
+  for (const locale of ['en', 'ru']) {
+    const url = `https://sealife.info/${locale}/quizzes/${TRANSLATED}`
+    expect(xml).toContain(`<loc>${url}</loc>`)
+    expect(xml).toContain(`hreflang="${locale}" href="${url}"`)
+  }
+
+  const source = `https://sealife.info/en/quizzes/${SOURCE_ONLY}`
+  expect(xml).toContain(`<loc>${source}</loc>`)
+  expect(xml).toContain(`hreflang="en" href="${source}"`)
+  expect(xml).toContain(`hreflang="x-default" href="${source}"`)
+  // Запрещены и <loc>, и href на отсутствующий перевод.
+  expect(xml).not.toContain(`/ru/quizzes/${SOURCE_ONLY}`)
+  expect(xml).not.toContain(`/de/quizzes/${RUN}`)
+  expect(xml).not.toContain(DRAFT)
+
+  const rescue = await request.get(`${BASE}/sitemap.xml?site=sealrescue`)
+  expect(rescue.status()).toBe(200)
+  const rescueXml = await rescue.text()
+  expect(rescueXml).toContain('<loc>https://sealrescue.info/en</loc>')
+  expect(rescueXml).not.toContain('/quizzes/')
 })
 
 test.describe('Квиз: список', () => {

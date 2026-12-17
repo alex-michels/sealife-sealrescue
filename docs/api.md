@@ -132,14 +132,10 @@ Payload генерирует REST и GraphQL из коллекций (catch-all 
 ## 3. sitemap.xml (кастомный Next route, не Payload endpoint)
 
 `GET /sitemap.xml` (`src/app/sitemap.xml/route.ts`) — не Payload-endpoint и не авто-REST; отдельный Next
-route handler, который сам делает неаутентифицированные `payload.find()` по `content`/`species`
-(только `published`, только для `site.id === 'sealife'`) и строит URL по **контент-локалям** (`ru`/`en`)
-с hreflang и `x-default` по хосту запроса (`resolveSiteId`).
-
-**Состав после CR-09:** главная + разделы сайта (из `sections.ts`) + legal-страницы + детали
-`content`/`species`/`games` для sealife. Legal — единственные, что подаются ещё и на `/de`
-(немецкие Impressum/Datenschutz реально отдаются), у остальных hreflang остаётся `ru`/`en`.
-Оба сайта теперь покрыты: у sealrescue в карте `/what-to-do`, `/report`, `/rescue-quest` и legal.
+route handler со списком страниц для текущего домена. Главная, доступные разделы и юридические
+страницы берутся из `src/site/staticPages.ts`. На SeaLife карта включает опубликованные детали
+`content`, `species`, `games` и `quizzes` для доступных переводов. У ссылок есть `hreflang`
+и `x-default`. Только юридические страницы доступны также на `/de`.
 
 Каталог и опубликованные детали центров входят в обе контентные локали Seal Rescue.
 См. [проверку и фильтрацию контактов](rescue-centers/directory.md). Доступ к коллекции источников
