@@ -315,6 +315,14 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   - `report-form.e2e.spec.ts` проверяет [форму обращений](reporting.md) без email, обработку
     ошибок, запрет прямого создания и запись в БД со статусом `pending`. Модерация и лимит
     покрыты также в `tests/int/user-submissions.int.spec.ts` (QA-25).
+  - `npm run test:e2e -- responsive.e2e.spec.ts language-switcher.e2e.spec.ts rescue-advice.e2e.spec.ts`
+    проверяет адаптив обеих главных на 320, 390, 640, 820, 821 и 1280 CSS-пикселях, клавиатурную
+    навигацию, отсутствие сдвига карточек при снижении движения и фокус в квесте (M1-T20).
+    На узких экранах тест измеряет [размеры целей](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+    после загрузки шрифтов. Ссылки внутри предложений исключены, для флажков учитывается
+    кликабельная подпись. До выбора согласия баннер оставляет доступной
+    [кнопку в фокусе](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+    в нижней части страницы. При малой высоте окна он остаётся в потоке после футера.
   - `accessibility.e2e.spec.ts` прогоняет [axe через Playwright](https://playwright.dev/docs/accessibility-testing)
     по обоим сайтам (QA-26). Проверяются главная, список и деталь с тестовыми данными, немецкая
     legal-страница, 404, витрина на RU/EN и форма Seal Rescue. Нарушения `serious` и `critical`

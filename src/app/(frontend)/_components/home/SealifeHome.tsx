@@ -46,17 +46,17 @@ export function SealifeHome({
   const site = sites.sealife
   return (
     <div className="mx-auto max-w-5xl px-5 py-10">
-      <section className="dapple rounded-card px-6 py-12">
+      <section className="dapple rounded-card px-3 py-12 sm:px-6">
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
           {/* Анимированный маскот рядом с вордмарком (моргает / показывает язык) — только sealife (§5). */}
           <SealMascot size={104} animated className="shrink-0" />
-          <div>
+          <div className="@container w-full min-w-0">
             {/*
               Кинетичный вордмарк: один проход блика по глифам, дальше покой (globals.css).
               Текстовый узел ОДИН и равен вордмарку — на этом держится контракт главной
               (`frontend.e2e.spec.ts`: ровно один h1 с текстом `sites.sealife.brand[locale]`).
             */}
-            <h1 className="kinetic-wordmark text-5xl">{site.brand[locale]}</h1>
+            <h1 className="kinetic-wordmark">{site.brand[locale]}</h1>
             <p className="mt-4 max-w-2xl text-xl text-muted">{site.tagline[locale]}</p>
           </div>
         </div>
@@ -81,7 +81,7 @@ export function SealifeHome({
         {sections.map((s) => (
           <li key={s.slug}>
             <Link href={`/${locale}/${s.slug}`} className="block h-full">
-              <Card className="h-full overflow-hidden transition-transform hover:-translate-y-0.5">
+              <Card className="h-full overflow-hidden transition-transform motion-safe:hover:-translate-y-0.5">
                 {s.cover && <Cover image={s.cover} className="-mx-6 -mt-6 mb-4" />}
                 <h3 className="text-xl">{s.label[locale]}</h3>
                 <p className="mt-2 text-muted">{s.intro[locale]}</p>

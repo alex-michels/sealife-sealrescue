@@ -93,7 +93,10 @@ export default async function GameDetail({
 
   return (
     <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'} px-5 py-10`}>
-      <Link href={`/${locale}/${SLUG}`} className="font-mono text-xs text-muted hover:text-link">
+      <Link
+        href={`/${locale}/${SLUG}`}
+        className="inline-flex min-h-6 items-center font-mono text-xs text-muted hover:text-link"
+      >
         ← {getSection(site, SLUG)!.title[locale]}
       </Link>
       <article>

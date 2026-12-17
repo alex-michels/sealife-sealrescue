@@ -19,7 +19,7 @@ export function SiteFooter({ lang }: { lang: RouteLocale }) {
             <Link
               key={item.slug}
               href={legalHref(lang, item.slug)}
-              className="text-muted hover:text-link"
+              className="inline-flex min-h-6 items-center text-muted hover:text-link"
             >
               {item.label}
             </Link>
