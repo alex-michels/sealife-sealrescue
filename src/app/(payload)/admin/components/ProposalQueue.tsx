@@ -433,7 +433,7 @@ function ProposalCard({
       {targetId && (
         <p>
           <a
-            href={`/admin/collections/${doc.targetCollection === 'content' ? 'content' : 'rescue-centers'}/${encodeURIComponent(String(targetId))}${translation ? '?locale=ru' : ''}`}
+            href={`/admin/collections/${doc.targetCollection === 'content' || doc.targetCollection === 'quizzes' ? doc.targetCollection : 'rescue-centers'}/${encodeURIComponent(String(targetId))}${translation ? '?locale=ru' : ''}`}
           >
             {t.draft}
           </a>

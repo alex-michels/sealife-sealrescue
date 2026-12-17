@@ -5,6 +5,7 @@ import config from '@/payload.config'
 import { reviewProposal } from '@/agents/reviewService'
 import { packProposal, entrySchema, citations } from '@/agents/editorialPack'
 import type { AgentProposal } from '@/payload-types'
+import myths from '../../docs/editorial/quizzes/seal-myths.json'
 import centers from '../../docs/rescue-centers/candidates.json'
 import article from '../../docs/editorial/drafts/antarctic-fur-seal-family-calls.json'
 
@@ -17,6 +18,7 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
   const proposals: number[] = [],
     sources: number[] = [],
     content: number[] = [],
+    quizzes: number[] = [],
     createdCenters: number[] = []
   async function act(doc: AgentProposal, action: string) {
     return reviewProposal(await createLocalReq({ user: editor, locale: 'ru' }, payload), doc.id, {
@@ -25,7 +27,7 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
     })
   }
   try {
-    for (const raw of [article, centers[0]]) {
+    for (const raw of [article, centers[0], myths]) {
       const entry = entrySchema.parse(raw)
       const ids: number[] = []
       for (const { url } of citations(entry)) {
@@ -63,6 +65,7 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
       const result = await act(approved, 'apply')
       const id = Number(result.targetId)
       if ('paragraphs' in entry) content.push(id)
+      else if ('questions' in entry) quizzes.push(id)
       else createdCenters.push(id)
       expect(await act(approved, 'apply')).toEqual(result)
       const anonymous = await payload.find({
@@ -96,6 +99,33 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
             },
           })
           expect(JSON.stringify(draft.body)).toContain(entry.paragraphs[0]![locale].slice(0, 20))
+        } else if ('questions' in entry) {
+          const draft = await payload.findByID({
+            collection: 'quizzes',
+            id,
+            draft: true,
+            locale,
+            fallbackLocale: false,
+          })
+          expect(draft).toMatchObject({
+            _status: 'draft',
+            title: entry.title[locale],
+            description: entry.description[locale],
+            provenance: {
+              aiAssisted: true,
+              aiTranslated: locale === 'ru',
+              aiChecked: true,
+              humanReviewed: false,
+              sourceVerified: false,
+            },
+            questions: entry.questions.map((q) => ({
+              card: entry.format,
+              question: q.question[locale],
+              explanation: q.explanation[locale],
+              sourceUrl: q.source.url,
+              options: q.options.map((o) => ({ text: o.text[locale], isCorrect: o.isCorrect })),
+            })),
+          })
         } else {
           const draft = await payload.findByID({
             collection: 'rescue-centers',
@@ -121,6 +151,7 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
   } finally {
     for (const id of proposals) await payload.delete({ collection: 'agent-proposals', id })
     for (const id of content) await payload.delete({ collection: 'content', id })
+    for (const id of quizzes) await payload.delete({ collection: 'quizzes', id })
     for (const id of createdCenters) await payload.delete({ collection: 'rescue-centers', id })
     for (const id of sources) await payload.delete({ collection: 'sources', id })
     await payload.delete({ collection: 'users', id: editor.id })

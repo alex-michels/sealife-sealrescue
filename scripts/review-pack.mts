@@ -15,9 +15,25 @@ const centers = entrySchema
   .parse(JSON.parse(readFileSync('docs/rescue-centers/candidates.json', 'utf8')))
 if (centers.some((entry) => !('name' in entry)))
   throw Error('Only centers may appear in the directory pack')
-const entries = [...articles, ...centers]
+const quizzes = readdirSync('docs/editorial/quizzes')
+  .filter((file) => file.endsWith('.json'))
+  .sort()
+  .map((file) => {
+    const entry = entrySchema.parse(
+      JSON.parse(readFileSync('docs/editorial/quizzes/' + file, 'utf8')),
+    )
+    if (!('questions' in entry) || file !== entry.slug + '.json')
+      throw Error('Invalid quiz file: ' + file)
+    return entry
+  })
+const entries = [...articles, ...centers, ...quizzes]
 const manifest = Object.fromEntries(entries.map((entry) => [entry.slug, fingerprint(entry)]))
-if (!centers.length || !articles.length || Object.keys(manifest).length !== entries.length)
+if (
+  !centers.length ||
+  !articles.length ||
+  !quizzes.length ||
+  Object.keys(manifest).length !== entries.length
+)
   throw Error('Empty pack or duplicate slug')
 const path = 'src/agents/editorialManifest.json'
 const serialized = JSON.stringify(manifest, null, 2) + '\n'
@@ -46,5 +62,5 @@ if (mode === '--manifest') {
   } else if (mode) throw Error('Unsupported option')
 }
 console.log(
-  `Checked ${articles.length} articles and ${centers.length} centers. No publication actions.`,
+  `Checked ${articles.length} articles, ${centers.length} centers and ${quizzes.length} quizzes. No publication actions.`,
 )

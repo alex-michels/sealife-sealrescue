@@ -575,6 +575,11 @@ export interface Quiz {
   questions?:
     | {
         question: string;
+        /**
+         * Для мифа нужны два варианта, один верный ответ, объяснение и ссылка на источник.
+         */
+        card?: ('standard' | 'myth') | null;
+        sourceUrl?: string | null;
         options?:
           | {
               text: string;
@@ -1238,6 +1243,8 @@ export interface QuizzesSelect<T extends boolean = true> {
     | T
     | {
         question?: T;
+        card?: T;
+        sourceUrl?: T;
         options?:
           | T
           | {
