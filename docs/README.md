@@ -30,6 +30,7 @@
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |
 | [Переводчик EN → RU](agents/translator.md) | Локальная генерация перевода, глоссарий, проверка версии и цитат, ревью в Payload |
 | [Переводы в Payload](localization.md#сравнение-переводов-в-payload) | Сравнение EN и RU, версия оригинала, статусы и происхождение текста (M3-T12) |
+| [Сводка владельцу](agents/owner-digest.md) | Итоги за сутки UTC и очереди модерации. Предпросмотр без отправки (M3-T05) |
 | [agents.md](agents.md) | RBAC-роли, очередь `agent-proposals`, audit `agent-runs`, хуки, human-in-the-loop, безопасность |
 | [agents/seo.md](agents/seo.md) | Проверка HTML, карты сайта и переводов, отчёт редактора в Payload |
 | [Модерация](reporting.md#очередь-и-журнал--m3-t07) | Очередь обращений в Payload, журнал и миграция M3-T07 |
