@@ -1,6 +1,30 @@
 import { createHmac, randomBytes } from 'node:crypto'
+import { contentSite } from '../content/contentTypes'
+import { sites } from '../site/config'
 import ipaddr from 'ipaddr.js'
 import type { PayloadRequest } from 'payload'
+
+export function sameOrigin({ headers, url }: Pick<PayloadRequest, 'headers' | 'url'>): boolean {
+  const origin = headers.get('origin')
+  const site = headers.get('sec-fetch-site')
+  if (!origin || (site !== null && site !== 'same-origin')) return false
+
+  // Caddy preserves Host but terminates TLS. Next's internal URL can name the
+  // loopback listener or the machine. Never derive allowed hosts from X-Forwarded-*.
+  const request = URL.parse(url ?? '')
+  const host = headers.get('host')?.toLowerCase() ?? request?.host
+  const domain = sites[contentSite].domain
+  if (host === domain || host === `www.${domain}`) return origin === `https://${host}`
+
+  const local = URL.parse(origin)
+  return Boolean(
+    local &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(local.hostname) &&
+    local.host === host &&
+    local.protocol === request?.protocol &&
+    local.origin === origin,
+  )
+}
 
 /** Separate, bounded counters per endpoint on the single process behind Caddy. */
 export function createMinuteLimiter(perMinute: number, totalPerMinute: number) {
@@ -34,12 +58,10 @@ export function createMinuteLimiter(perMinute: number, totalPerMinute: number) {
 }
 
 /** Enforce the byte limit even for chunked bodies or an incorrect Content-Length. */
-export async function readPublicJson(
+export async function readPublicText(
   { headers, body }: Pick<PayloadRequest, 'headers' | 'body'>,
   maxBytes: number,
-): Promise<{ status: 200; value: unknown } | { status: 400 | 413 | 415 }> {
-  if (headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
-    return { status: 415 }
+): Promise<{ status: 200; value: string } | { status: 400 | 413 }> {
   if (Number(headers.get('content-length')) > maxBytes) return { status: 413 }
   if (!body || body.locked) return { status: 400 }
   const reader = body.getReader()
@@ -49,7 +71,7 @@ export async function readPublicJson(
   try {
     while (true) {
       const { done, value } = await reader.read()
-      if (done) return { status: 200, value: JSON.parse(text + decoder.decode()) as unknown }
+      if (done) return { status: 200, value: text + decoder.decode() }
       bytes += value.byteLength
       if (bytes > maxBytes) {
         void reader.cancel().catch(() => {})
@@ -61,5 +83,22 @@ export async function readPublicJson(
     return { status: 400 }
   } finally {
     reader.releaseLock()
+  }
+}
+
+export async function readPublicJson(
+  request: Pick<PayloadRequest, 'headers' | 'body'>,
+  maxBytes: number,
+): Promise<{ status: 200; value: unknown } | { status: 400 | 413 | 415 }> {
+  if (
+    request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json'
+  )
+    return { status: 415 }
+  const body = await readPublicText(request, maxBytes)
+  if (body.status !== 200) return body
+  try {
+    return { status: 200, value: JSON.parse(body.value) as unknown }
+  } catch {
+    return { status: 400 }
   }
 }

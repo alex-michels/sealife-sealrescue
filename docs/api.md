@@ -1,5 +1,7 @@
 # API и маршруты
 
+[Рейтинг квизов M1-T28](quiz-ranking.md) принимает `POST /{locale}/quizzes/{slug}/ranking` на SeaLife. Запись отдельна от API игр.
+
 Три класса HTTP-поверхностей:
 
 1. **Кастомные endpoints** — наш код (лидерборд игры). `src/endpoints/leaderboard.ts`.

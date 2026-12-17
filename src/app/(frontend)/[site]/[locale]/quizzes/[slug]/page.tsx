@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 
 import { isLocale, type Locale } from '@/i18n/config'
 import { isSite, sites } from '@/site/config'
@@ -10,10 +11,19 @@ import { getSection } from '@/site/sections'
 import { socialMetadata } from '@/site/social'
 import { publicCard } from '@/site/shareCardPath'
 import { findQuizBySlug, quizLocales } from '@/app/(frontend)/_components/content/getQuizzes'
+import { loadQuizBoard } from '@/content/quizBoard'
+import {
+  QuizBoardPanel,
+  RankedQuizButton,
+} from '@/app/(frontend)/_components/content/QuizBoardPanel'
 import { AiBadge } from '@/app/(frontend)/_components/content/AiBadge'
 import { buttonClasses } from '@/app/(frontend)/_components/ui/Button'
 import { cx } from '@/app/(frontend)/_components/ui/cx'
-import { QuizCard, QuizExplanation, QuizPicture } from '@/app/(frontend)/_components/content/QuizCard'
+import {
+  QuizCard,
+  QuizExplanation,
+  QuizPicture,
+} from '@/app/(frontend)/_components/content/QuizCard'
 import {
   answerParam,
   answerableQuestions,
@@ -29,9 +39,9 @@ import {
  * Прохождение квиза (Roadmap **M1-T10**).
  *
  * Это обычная HTML-форма с `method="get"`: нативные группы radio, ответы уезжают в query,
- * результат считает сервер (`src/content/quiz.ts`). Ни строчки клиентского JS, ничего не пишется
- * ни в localStorage (инвариант №4 прямо называет «очки квизов»), ни в БД — рейтинг вынесен в
- * отдельную задачу. Кнопка «назад» работает сама: предыдущий URL и есть предыдущее состояние.
+ * результат считает сервер (`src/content/quiz.ts`). Для рейтинга M1-T28 отдельная кнопка
+ * отправляет POST с билетом попытки. Переход по URL результата ничего не записывает.
+ * Обе кнопки работают без клиентского JS и localStorage.
  */
 type SlugParams = Promise<{ site: string; locale: string; slug: string }>
 type Query = Promise<Record<string, string | string[] | undefined>>
@@ -53,7 +63,12 @@ export async function generateMetadata({ params }: { params: SlugParams }): Prom
       path: `/${SLUG}/${slug}`,
       card: publicCard(locale, 'quizzes', quiz),
     }),
-    alternates: buildAlternates(`/${SLUG}/${slug}`, locale as Locale, sites[site], await quizLocales(slug)),
+    alternates: buildAlternates(
+      `/${SLUG}/${slug}`,
+      locale as Locale,
+      sites[site],
+      await quizLocales(slug),
+    ),
   }
 }
 
@@ -80,6 +95,9 @@ export default async function QuizDetail({
   const result = submitted ? scoreQuiz(questions, answers) : null
 
   const section = getSection(site, SLUG)!
+  const board =
+    site === 'sealife' && questions.length > 0 ? await loadQuizBoard(quiz, locale, query) : null
+  const standings = board && <QuizBoardPanel board={board} locale={locale} slug={slug} />
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
@@ -94,6 +112,16 @@ export default async function QuizDetail({
       <AiBadge locale={locale} provenance={quiz.provenance} aiGenerated={quiz.aiGenerated} />
       {quiz.description && <p className="mt-6 text-xl text-muted">{quiz.description}</p>}
 
+      {board && (
+        <a
+          href="#quiz-board"
+          className="mt-3 inline-flex min-h-8 items-center gap-2 text-link underline underline-offset-2"
+        >
+          {locale === 'ru' ? 'Рейтинг недели' : 'Weekly leaderboard'}{' '}
+          <span aria-hidden="true">↓</span>
+        </a>
+      )}
+
       {questions.length === 0 ? (
         /*
          * Заголовок переведён (иначе документ не прошёл бы гейт), а вопросы в этой локали ещё нет.
@@ -103,18 +131,33 @@ export default async function QuizDetail({
           {t(locale, 'quizNoQuestions')}
         </p>
       ) : result ? (
-        <Result locale={locale} questions={questions} result={result} slug={slug} />
+        <Result locale={locale} questions={questions} result={result} slug={slug}>
+          {standings}
+        </Result>
       ) : (
-        <Questions locale={locale} questions={questions} />
+        <>
+          <Questions locale={locale} questions={questions}>
+            {board && <RankedQuizButton board={board} locale={locale} slug={slug} />}
+          </Questions>
+          {standings}
+        </>
       )}
     </div>
   )
 }
 
 /** Вопросы формой. `fieldset`/`legend` — нативная семантика группы radio, не самодельная. */
-function Questions({ locale, questions }: { locale: Locale; questions: QuizQuestion[] }) {
+function Questions({
+  locale,
+  questions,
+  children,
+}: {
+  locale: Locale
+  questions: QuizQuestion[]
+  children: ReactNode
+}) {
   return (
-    <form method="get" className="mt-8">
+    <form method="get" id="quiz-questions" className="mt-8 scroll-mt-24">
       {/* Маркер отправки: без него прямая ссылка на квиз показывала бы результат, ничего не спросив. */}
       <input type="hidden" name={SUBMITTED_PARAM} value="1" />
       <ol className="space-y-6">
@@ -142,7 +185,10 @@ function Questions({ locale, questions }: { locale: Locale; questions: QuizQuest
                           любое место строки, а не пять букв. Плюс `min-h-6` держит высоту цели
                           ≥24px (WCAG 2.2 §2.5.8).
                         */}
-                        <label htmlFor={id} className="flex min-h-6 flex-1 cursor-pointer items-center">
+                        <label
+                          htmlFor={id}
+                          className="flex min-h-6 flex-1 cursor-pointer items-center"
+                        >
                           {o.text}
                         </label>
                       </div>
@@ -157,6 +203,7 @@ function Questions({ locale, questions }: { locale: Locale; questions: QuizQuest
       <button type="submit" className={buttonClasses('primary', 'lg', 'mt-8')}>
         {t(locale, 'quizSubmit')}
       </button>
+      {children}
     </form>
   )
 }
@@ -167,11 +214,13 @@ function Result({
   questions,
   result,
   slug,
+  children,
 }: {
   locale: Locale
   questions: QuizQuestion[]
   result: NonNullable<ReturnType<typeof scoreQuiz>>
   slug: string
+  children: ReactNode
 }) {
   return (
     <div className="mt-8">
@@ -190,6 +239,7 @@ function Result({
         )}
       </div>
 
+      {children}
       <ol className="mt-6 space-y-4">
         {questions.map((q, qi) => {
           const o = result.outcomes[qi]
@@ -205,10 +255,7 @@ function Result({
                   return (
                     <li
                       key={oi}
-                      className={cx(
-                        'flex items-start gap-2',
-                        correct ? 'text-text' : 'text-muted',
-                      )}
+                      className={cx('flex items-start gap-2', correct ? 'text-text' : 'text-muted')}
                     >
                       {/*
                         Цвет не единственный носитель смысла (WCAG 2.2 AA): у каждой строки есть
@@ -219,7 +266,9 @@ function Result({
                       <span className="w-28 shrink-0 pt-1 font-mono text-xs uppercase tracking-wide">
                         {correct ? t(locale, 'quizCorrect') : chosen ? t(locale, 'quizYours') : '·'}
                       </span>
-                      <span className={cx('min-w-0 wrap-anywhere', correct && 'font-semibold')}>{opt.text}</span>
+                      <span className={cx('min-w-0 wrap-anywhere', correct && 'font-semibold')}>
+                        {opt.text}
+                      </span>
                     </li>
                   )
                 })}
@@ -236,7 +285,7 @@ function Result({
         })}
       </ol>
 
-      {/* «Заново» — ссылка на чистый путь: состояние живёт только в URL, сбрасывать нечего. */}
+      {/* Чистый URL сбрасывает ответы. Недельный рекорд при этом сохраняется. */}
       <Link href={`/${locale}/${SLUG}/${slug}`} className={buttonClasses('ghost', 'lg', 'mt-8')}>
         {t(locale, 'quizRetry')}
       </Link>

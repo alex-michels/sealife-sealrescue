@@ -74,6 +74,8 @@ export interface Config {
     quizzes: Quiz;
     games: Game;
     'game-scores': GameScore;
+    'quiz-scores': QuizScore;
+    'quiz-rounds': QuizRound;
     sources: Source;
     glossary: Glossary;
     'agent-proposals': AgentProposal;
@@ -96,6 +98,8 @@ export interface Config {
     quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     games: GamesSelect<false> | GamesSelect<true>;
     'game-scores': GameScoresSelect<false> | GameScoresSelect<true>;
+    'quiz-scores': QuizScoresSelect<false> | QuizScoresSelect<true>;
+    'quiz-rounds': QuizRoundsSelect<false> | QuizRoundsSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
     glossary: GlossarySelect<false> | GlossarySelect<true>;
     'agent-proposals': AgentProposalsSelect<false> | AgentProposalsSelect<true>;
@@ -787,6 +791,31 @@ export interface GameScore {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz-scores".
+ */
+export interface QuizScore {
+  id: number;
+  board: string;
+  quizId: number;
+  playerKey: string;
+  score: number;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz-rounds".
+ */
+export interface QuizRound {
+  id: number;
+  nonce: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Словарь терминов и тюль-сленга: канонический RU-ключ → перевод. Для переводчиков и Агента 3.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1374,6 +1403,29 @@ export interface GameScoresSelect<T extends boolean = true> {
   courseSeed?: T;
   levelsCompleted?: T;
   season?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz-scores_select".
+ */
+export interface QuizScoresSelect<T extends boolean = true> {
+  board?: T;
+  quizId?: T;
+  playerKey?: T;
+  score?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz-rounds_select".
+ */
+export interface QuizRoundsSelect<T extends boolean = true> {
+  nonce?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

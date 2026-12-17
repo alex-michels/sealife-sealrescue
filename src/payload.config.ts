@@ -12,6 +12,7 @@ import { Content } from './collections/Content'
 import { Species } from './collections/Species'
 import { Quizzes } from './collections/Quizzes'
 import { Games } from './collections/Games'
+import { QuizRounds, QuizScores } from './collections/QuizScores'
 import { GameScores } from './collections/GameScores'
 import { Sources } from './collections/Sources'
 import { Glossary } from './collections/Glossary'
@@ -128,6 +129,8 @@ export default buildConfig({
     Quizzes,
     Games,
     GameScores,
+    QuizScores,
+    QuizRounds,
     Sources,
     Glossary,
     AgentProposals,

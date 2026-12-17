@@ -48,7 +48,8 @@ Drafts + `forceAgentDrafts`. **Доступ:** как у `content`. ⚠️ **`tr
 `questions[].question`/`options[].text`/`explanation`), а сами массивы `questions`/`options` — НЕТ:
 перевод надо писать, передавая `id` строк массива, иначе Payload пересоздаст строки и потеряет
 исходный текст вместе с разметкой `isCorrect`. Прохождение — GET-форма, состояние в URL, в БД
-ничего не пишется (`src/content/quiz.ts`).
+ничего не пишется (`src/content/quiz.ts`). Отдельная кнопка [рейтинга](quiz-ranking.md) отправляет POST.
+Скрытая коллекция `quiz-scores` хранит лучший счёт на доске за неделю, `quiz-rounds` — хеши использованных билетов до очистки. Прямой доступ закрыт.
 
 **M1-T21.** В строках вопросов `card` и `sourceUrl` общие для EN и RU. Значение
 `standard` или пустое поле сохраняет обычный формат. Для `myth` нужны два разных варианта,
@@ -314,6 +315,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 
 | Коллекция | read | create | update | delete |
 | --- | --- | --- | --- | --- |
+| `quiz-scores`, `quiz-rounds` | — | — | — | — |
 | `content`, `species`, `quizzes`, `games` | published/staff | +agent (draft) | translator/+agent | editor |
 | `rescue-centers` | published / staff drafts | editor | editor | editor |
 | `media` | public | editor | editor | editor |
