@@ -1,6 +1,7 @@
 name: Test
 
 # PR-гейт (QA-08 + QA-09 + QA-10, закрывает M0-T07/QA-06): на каждый PR и push в main —
+#   job `backup`: проверка восстановления в изолированных контейнерах (M0-T06).
 #   job `test`: generate:types + lint + typecheck + unit- и integration-тесты с coverage-гейтом;
 #   job `e2e`:  Playwright против ПРОД-сборки (Next standalone, chromium headless shell).
 # Правило проекта: любая фича без теста — баг (CLAUDE.md → Dev best practices).
@@ -20,6 +21,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # M0-T06. Isolated synthetic data only. No application or storage credentials.
+  backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch pinned PostGIS and restic images
+        run: |
+          docker pull postgis/postgis@sha256:c4a1cca6bb0bc00169f4956a5b67e89d209babb43fab1771c3a8dffdfc7155f8
+          docker pull restic/restic@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+      - name: Verify the encrypted backup and restore, including database privileges
+        run: python3 -I -B tests/backup/restore_test.py -v
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
