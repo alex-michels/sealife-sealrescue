@@ -65,6 +65,7 @@ function harness(override = () => undefined) {
 }
 
 test('allow only project HTTPS origins and opposite target sites', () => {
+  assert.throws(() => targets(), /Expected an HTTPS origin/)
   for (const value of [
     '',
     'http://sealife.info',

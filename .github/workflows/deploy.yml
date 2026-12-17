@@ -7,8 +7,7 @@ name: Deploy (main → VPS)
 # см. shutdown-alpha.yml) — АВТО-деплой по push в main ВЫКЛЮЧЕН на время локальной разработки.
 # Workflow остаётся для будущего QA/prod (ручной запуск). Проект живёт только на sealife.info
 # и sealrescue.info (плюс их поддомены), поэтому цель финального health-check задаётся входом
-# `health_url` и при наличии второго домена `other_health_url`. Auto-push вернуть =
-# раскомментировать блок `push:` ниже.
+# `health_url` и при наличии второго домена `other_health_url`. Для push потребуются явные адреса окружения.
 #
 # Why build in CI: the box is 8 GB and `next build` runs with --max-old-space-size=8000; building
 # on-box next to Postgres risks OOM. CI builds; the box just runs `node server.js`.
@@ -17,8 +16,8 @@ name: Deploy (main → VPS)
 #   SSH_HOST        VPS IP / hostname
 #   SSH_USER        deploy user (non-root, sudo for `systemctl restart sealife`)
 #   SSH_KEY         private key (ed25519) whose public key is in deploy@VPS authorized_keys
-#   DATABASE_URI    DEV/Neon Postgres — used ONLY to satisfy build-time reads (the sealife home
-#                   page is statically prerendered and queries Payload). NOT the prod DB.
+#   DATABASE_URI    Disposable QA database. Sync DB schema can drop data before the build.
+#                   Seed also writes to this database. Never point it at production.
 #   PAYLOAD_SECRET  any non-empty build-time value (real prod secret lives in /etc/sealife/.env)
 
 on:
@@ -29,8 +28,7 @@ on:
       health_url:
         description: HTTPS-адрес первого сайта без пути (sealife.info / sealrescue.info или их поддомен)
         type: string
-        required: false
-        default: https://sealife.info
+        required: true
       other_health_url:
         description: HTTPS-адрес второго сайта. Пустое поле проверит второй сайт через ?site= на первом хосте
         type: string
@@ -58,7 +56,7 @@ jobs:
 
       - name: Validate smoke targets before any database or server changes
         env:
-          HEALTH_URL: ${{ inputs.health_url || 'https://sealife.info' }}
+          HEALTH_URL: ${{ inputs.health_url }}
           OTHER_HEALTH_URL: ${{ inputs.other_health_url }}
         run: node scripts/deploy-smoke.mjs --validate
 
@@ -185,7 +183,7 @@ jobs:
 
       - name: Check both sites and the game after restart
         env:
-          HEALTH_URL: ${{ inputs.health_url || 'https://sealife.info' }}
+          HEALTH_URL: ${{ inputs.health_url }}
           OTHER_HEALTH_URL: ${{ inputs.other_health_url }}
           HEALTH_BOOTSTRAP: ${{ inputs.health_bootstrap }}
         run: node scripts/deploy-smoke.mjs
