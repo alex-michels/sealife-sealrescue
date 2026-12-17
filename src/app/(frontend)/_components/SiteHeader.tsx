@@ -26,14 +26,14 @@ export function SiteHeader({ site, lang }: { site: SiteId; lang: RouteLocale }) 
 
   return (
     <header className="border-b border-border">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-5">
         <Link
           href={`/${chrome}`}
           aria-label={`${config.brand[chrome]} — ${HOME_LABEL[chrome]}`}
-          className="inline-flex min-h-11 items-center gap-2 text-lg"
+          className="inline-flex min-h-11 min-w-0 items-center gap-1 text-sm sm:gap-2 sm:text-lg"
         >
           {/* Общий иконочный логотип обоих сайтов; в header он статичный (без анимации). */}
-          <SealMascot size={32} />
+          <SealMascot size={32} className="shrink-0" />
           <span className="wordmark">{config.brand[chrome]}</span>
         </Link>
         <LanguageSwitcher current={lang} />
