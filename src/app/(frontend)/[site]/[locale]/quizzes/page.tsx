@@ -5,6 +5,7 @@ import {
   type SearchParams,
 } from '@/app/(frontend)/_components/sections/section'
 import { PageShell } from '@/app/(frontend)/_components/content/PageShell'
+import { GeneratorLink } from '@/app/(frontend)/_components/generators/GeneratorLink'
 import { ContentList } from '@/app/(frontend)/_components/content/ContentList'
 import { Pagination } from '@/app/(frontend)/_components/content/Pagination'
 import { findAllQuizzes } from '@/app/(frontend)/_components/content/getQuizzes'
@@ -48,6 +49,7 @@ export default async function QuizzesPage({
 
   return (
     <PageShell locale={locale} title={section.title[locale]} intro={section.intro[locale]}>
+      <GeneratorLink locale={locale} />
       <ContentList locale={locale} items={items} />
       <Pagination
         locale={locale}
