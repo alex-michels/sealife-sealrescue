@@ -15,6 +15,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "review:check": "tsx scripts/review-pack.mts",
     "review:queue": "tsx scripts/review-pack.mts --queue",
+    "digest:run": "tsx scripts/owner-digest.mts",
     "content-admin:run": "tsx scripts/content-admin-run.mts",
     "researcher:run": "tsx scripts/researcher-run.mts",
     "seed:baseline": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/seedBaseline.ts",

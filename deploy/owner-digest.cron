@@ -1,0 +1,6 @@
+# M3-T05. Example only for a UTC worker with /etc/cron.d support.
+# Keep the last line commented until the owner authorizes Telegram delivery.
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+DOTENV_CONFIG_PATH=/etc/sealife/digest.env
+# 15 7 * * * digest cd /opt/sealife-worker/current && /usr/bin/env node --import tsx scripts/owner-digest.mts --send
