@@ -7,6 +7,8 @@ import { isSite, sites } from '@/site/config'
 import { buildAlternates } from '@/i18n/alternates'
 import { t } from '@/i18n/ui'
 import { getSection } from '@/site/sections'
+import { socialMetadata } from '@/site/social'
+import { publicCard } from '@/site/shareCardPath'
 import { findQuizBySlug, quizLocales } from '@/app/(frontend)/_components/content/getQuizzes'
 import { AiBadge } from '@/app/(frontend)/_components/content/AiBadge'
 import { buttonClasses } from '@/app/(frontend)/_components/ui/Button'
@@ -41,6 +43,14 @@ export async function generateMetadata({ params }: { params: SlugParams }): Prom
   return {
     title: quiz.title,
     description: quiz.description || undefined,
+    ...socialMetadata({
+      site,
+      locale,
+      title: quiz.title,
+      description: quiz.description,
+      path: `/${SLUG}/${slug}`,
+      card: publicCard(locale, 'quizzes', quiz),
+    }),
     alternates: buildAlternates(`/${SLUG}/${slug}`, locale as Locale, sites[site], await quizLocales(slug)),
   }
 }
