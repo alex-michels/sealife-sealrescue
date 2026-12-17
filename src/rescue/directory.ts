@@ -1,5 +1,8 @@
 import type { RescueCenter, Source } from '@/payload-types'
 
+import type { Locale } from '@/i18n/config'
+import { checkFields, fingerprint, scopeFor, sourceId } from './verification'
+
 // Editorial policy for the public badge. A date alone is never confirmation.
 const MAX_AGE_MS = 90 * 86_400_000
 const MIN_CONFIDENCE = 0.8
@@ -31,7 +34,8 @@ export function coordinates(point: RescueCenter['location']): [number, number] |
     : null
 }
 
-export function directions({ location, address, country }: RescueCenter) {
+export function directions({ location, address, country, dispatchOnly }: RescueCenter) {
+  if (dispatchOnly) return null
   const point = coordinates(location)
   if (point) return 'https://www.openstreetmap.org/directions?to=' + point[1] + '%2C' + point[0]
   if (!address?.trim()) return null
@@ -40,9 +44,14 @@ export function directions({ location, address, country }: RescueCenter) {
   )
 }
 
-type Evidence = Pick<Source, 'url' | 'type' | 'trustLevel' | 'lastFetchedAt'>
+type Evidence = Pick<Source, 'id' | 'url' | 'type' | 'trustLevel' | 'lastFetchedAt'>
 
-export function publicCenter(center: RescueCenter, evidence: Evidence[], now: number) {
+export function publicCenter(
+  center: RescueCenter,
+  evidence: Evidence[],
+  now: number,
+  locale: Locale = 'en',
+) {
   const recent = (date?: string | null) => {
     const age = date ? now - Date.parse(date) : NaN
     return age >= 0 && age <= MAX_AGE_MS
@@ -58,7 +67,7 @@ export function publicCenter(center: RescueCenter, evidence: Evidence[], now: nu
       !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname)
     )
       return []
-    return [{ origin: url.origin, current: recent(source.lastFetchedAt) }]
+    return [{ source, origin: url.origin, current: recent(source.lastFetchedAt) }]
   })
   const confirmed =
     center.status === 'active' &&
@@ -67,14 +76,39 @@ export function publicCenter(center: RescueCenter, evidence: Evidence[], now: nu
     official.some((source) => source.current)
   const status: RescueCenter['status'] =
     center.status === 'active' && !confirmed ? 'needs_check' : center.status
+  const website =
+    status === 'link_broken' || center.websiteStatus === 'broken'
+      ? null
+      : externalURL(center.website)?.href
+  const verifiedFields = checkFields.filter((field) => {
+    if (!confirmed || (field === 'website' && !website)) return false
+    const checks = (center.fieldChecks ?? []).filter(
+      (c) => c.field === field && c.scope === scopeFor(field, locale),
+    )
+    if (checks.length !== 1) return false
+    const check = checks[0]
+    const id = sourceId(check)
+    const evidence = official.find((s) => s.current && s.source.id === id)
+    return Boolean(
+      evidence &&
+      check.fingerprint &&
+      recent(check.checkedAt) &&
+      check.confidence >= MIN_CONFIDENCE &&
+      check.confidence <= 1 &&
+      check.fingerprint === fingerprint(center, check, evidence.source.url),
+    )
+  })
   return {
     ...center,
+    fieldChecks: undefined,
+    verifiedFields,
     status,
     sources: undefined,
     sourceOrigins: [...new Set(official.map((s) => s.origin))],
     location: coordinates(center.location),
     phoneHref: phoneLink(center.phone),
-    website: status === 'link_broken' ? null : externalURL(center.website)?.href,
+    emergencyHref: phoneLink(center.emergencyPhone),
+    website,
     socialLinks: (center.socialLinks ?? []).flatMap(({ platform, url }) => {
       const href = externalURL(url)?.href
       return href ? [{ platform, url: href }] : []

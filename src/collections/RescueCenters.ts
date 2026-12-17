@@ -1,9 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor, readPublishedOrStaff } from '../access/roles'
+import { isEditor, isEditorField, readPublishedOrStaff } from '../access/roles'
+
+import { bindFieldChecks, checkFields } from '../rescue/verification'
 
 export const RescueCenters: CollectionConfig = {
   slug: 'rescue-centers',
   versions: { drafts: true },
+  hooks: { beforeChange: [bindFieldChecks] },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'country', 'status', 'lastCheckedAt', 'verificationScore'],
@@ -22,7 +25,9 @@ export const RescueCenters: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
-      admin: { description: 'НЕ переводится — имя центра одинаково во всех локалях (правило глоссария).' },
+      admin: {
+        description: 'НЕ переводится — имя центра одинаково во всех локалях (правило глоссария).',
+      },
     },
     { name: 'slug', type: 'text', required: true, unique: true },
     {
@@ -33,6 +38,39 @@ export const RescueCenters: CollectionConfig = {
       ],
     },
     { name: 'website', type: 'text' },
+    {
+      name: 'websiteStatus',
+      type: 'select',
+      defaultValue: 'unknown',
+      options: ['unknown', 'working', 'broken'],
+      admin: { description: 'Доступность сайта. Не определяет статус работы центра.' },
+    },
+    {
+      name: 'emergencyPhone',
+      type: 'text',
+      admin: {
+        description:
+          'Только выделенный экстренный номер. Не дублируйте общий телефон без подтверждения.',
+      },
+    },
+    {
+      name: 'operatingHours',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'Укажите местное время, часовой пояс и к какой линии относятся часы.' },
+    },
+    { name: 'serviceArea', type: 'textarea', localized: true },
+    {
+      name: 'dispatchOnly',
+      type: 'checkbox',
+      admin: { description: 'Только выезд. Не предлагать маршрут к станции.' },
+    },
+    {
+      name: 'operatorType',
+      type: 'select',
+      defaultValue: 'unknown',
+      options: ['unknown', 'government', 'ngo', 'other'],
+    },
     {
       type: 'row',
       fields: [
@@ -46,13 +84,26 @@ export const RescueCenters: CollectionConfig = {
       name: 'socialLinks',
       type: 'array',
       labels: { singular: 'Соцсеть', plural: 'Соцсети' },
-      admin: { description: 'Соцсети центра: Instagram / Facebook / TikTok / LinkedIn / YouTube / VK / Telegram / X.' },
+      admin: {
+        description:
+          'Соцсети центра: Instagram / Facebook / TikTok / LinkedIn / YouTube / VK / Telegram / X.',
+      },
       fields: [
         {
           name: 'platform',
           type: 'select',
           required: true,
-          options: ['instagram', 'facebook', 'tiktok', 'linkedin', 'youtube', 'vk', 'telegram', 'x', 'other'],
+          options: [
+            'instagram',
+            'facebook',
+            'tiktok',
+            'linkedin',
+            'youtube',
+            'vk',
+            'telegram',
+            'x',
+            'other',
+          ],
         },
         { name: 'url', type: 'text', required: true },
       ],
@@ -74,7 +125,7 @@ export const RescueCenters: CollectionConfig = {
       options: [
         { label: 'Активен', value: 'active' },
         { label: 'Не подтверждён', value: 'unconfirmed' },
-        { label: 'Ссылка сломана', value: 'link_broken' },
+        { label: 'Ссылка сломана (старые записи)', value: 'link_broken' },
         { label: 'Требует проверки', value: 'needs_check' },
       ],
     },
@@ -88,10 +139,47 @@ export const RescueCenters: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'verifiedByAgentAt', type: 'date', admin: { description: 'Показываем на странице: «Проверено агентом».' } },
-        { name: 'verifiedByHumanAt', type: 'date', admin: { description: 'Показываем на странице: «Проверено человеком».' } },
+        {
+          name: 'verifiedByAgentAt',
+          type: 'date',
+          admin: { description: 'Показываем на странице: «Проверено агентом».' },
+        },
+        {
+          name: 'verifiedByHumanAt',
+          type: 'date',
+          admin: { description: 'Показываем на странице: «Проверено человеком».' },
+        },
       ],
     },
     { name: 'sources', type: 'relationship', relationTo: 'sources', hasMany: true },
+    {
+      name: 'fieldChecks',
+      access: { read: isEditorField },
+      type: 'array',
+      maxRows: 13,
+      admin: {
+        description:
+          'Одна проверка на поле и язык. Для часов и зоны выберите текущую локаль, для остальных полей shared. Укажите официальный источник из списка выше. При повторной проверке обновите дату и время.',
+      },
+      fields: [
+        { name: 'field', type: 'select', required: true, options: [...checkFields] },
+        {
+          name: 'scope',
+          type: 'select',
+          required: true,
+          options: ['shared', 'en', 'ru'],
+          defaultValue: 'shared',
+        },
+        { name: 'source', type: 'relationship', relationTo: 'sources', required: true },
+        {
+          name: 'checkedAt',
+          type: 'date',
+          required: true,
+          admin: { date: { pickerAppearance: 'dayAndTime' } },
+        },
+        { name: 'confidence', type: 'number', required: true, min: 0, max: 1 },
+        { name: 'fingerprint', type: 'text', admin: { hidden: true, readOnly: true } },
+      ],
+    },
   ],
 }

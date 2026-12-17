@@ -64,13 +64,17 @@ async function Directory({ locale, searchParams }: { locale: Locale; searchParam
   const country = countries.find((c) => c === query.country) ?? ''
   const region = regions.find((r) => r === query.region) ?? ''
   const phone = query.phone === '1'
+  const emergency = query.emergency === '1'
   const active = statuses.find((s) => s === query.status) ?? 'all'
-  const subset = centers.filter(
+  const eligible = centers.filter(
     (c) =>
       (!country || country === c.country) &&
       (!region || region === c.region) &&
-      (!phone || c.phone),
+      (!phone || c.phone?.trim() || c.emergencyPhone?.trim()),
   )
+  const withEmergency = eligible.filter((c) => c.emergencyPhone?.trim())
+  const emergencyCount = withEmergency.filter((c) => active === 'all' || c.status === active).length
+  const subset = emergency ? withEmergency : eligible
   const matches = (status: (typeof statuses)[number]) =>
     subset.filter((c) => status === 'all' || c.status === status)
   const filtered = matches(active)
@@ -117,6 +121,17 @@ async function Directory({ locale, searchParams }: { locale: Locale; searchParam
           />
           {t(locale, 'withPhone')}
         </label>
+        <label className="flex min-h-10 items-center gap-2">
+          <input
+            type="checkbox"
+            name="emergency"
+            value="1"
+            defaultChecked={emergency}
+            key={String(emergency)}
+          />
+          {t(locale, 'withEmergency')}
+          <span className="font-mono text-xs">{emergencyCount}</span>
+        </label>
         <button type="submit" className={buttonClasses('ghost', 'md')}>
           {t(locale, 'applyFilters')}
         </button>
@@ -133,6 +148,7 @@ async function Directory({ locale, searchParams }: { locale: Locale; searchParam
           if (country) params.set('country', country)
           if (region) params.set('region', region)
           if (phone) params.set('phone', '1')
+          if (emergency) params.set('emergency', '1')
           if (status !== 'all') params.set('status', status)
           if (query.site === 'sealrescue') params.set('site', 'sealrescue')
           return (

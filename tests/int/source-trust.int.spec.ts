@@ -39,15 +39,28 @@ it('rejects self-approval and destination substitution through real Payload hook
     collection: 'sources',
     user: agent,
     overrideAccess: false,
-    data: { url: 'https://centre.example/contact', type: 'official', trustLevel: 1 },
+    data: {
+      url: 'https://centre.example/contact',
+      type: 'official',
+      trustLevel: 1,
+      lastFetchedAt: new Date().toISOString(),
+    },
   })
   ids.push(candidate.id)
   expect(candidate.trustLevel).toBe(0)
+  expect(candidate.lastFetchedAt).toBeNull()
+  const checkedAt = new Date(Date.now() - 91 * 86400000).toISOString()
   // Privileged fixture simulates an editor's independent approval.
-  await payload.update({ collection: 'sources', id: candidate.id, data: { trustLevel: 0.9 } })
+  await payload.update({
+    collection: 'sources',
+    id: candidate.id,
+    data: { trustLevel: 0.9, lastFetchedAt: checkedAt },
+  })
   for (const actor of [agent, translator]) {
     for (const data of [
       { trustLevel: 1 },
+      { lastFetchedAt: new Date().toISOString() },
+      { lastFetchedAt: null },
       { url: 'https://attacker.example' },
       { type: 'manual' as const },
     ]) {
@@ -65,13 +78,15 @@ it('rejects self-approval and destination substitution through real Payload hook
   await payload.update({
     collection: 'sources',
     id: candidate.id,
-    data: { lastFetchedAt: new Date().toISOString() },
+    data: { notes: 'Needs review' },
     user: agent,
     overrideAccess: false,
   })
   const stored = await payload.findByID({ collection: 'sources', id: candidate.id })
   expect(stored).toMatchObject({
     trustLevel: 0.9,
+    notes: 'Needs review',
+    lastFetchedAt: checkedAt,
     url: 'https://centre.example/contact',
     type: 'official',
   })

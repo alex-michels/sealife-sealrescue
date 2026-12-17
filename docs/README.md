@@ -1,5 +1,6 @@
 # Документация — sealife-sealrescue
 
+- [Инструкция и квест в CMS](rescue-guidance.md) и [проверка рекомендаций](rescue-guidance-sources.md)
 - [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
 - [Форма обращений и Turnstile](reporting.md)
 - [Реакции, хранение выбора и миграция](reactions.md)

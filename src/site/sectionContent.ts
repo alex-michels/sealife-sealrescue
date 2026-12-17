@@ -61,9 +61,15 @@ export const fetchSectionOverrides = cache(async function fetchSectionOverrides(
   return (global.overrides ?? []) as SectionOverrideRow[]
 })
 
+// Экстренные инструкции должны открываться и без глобала заголовков.
+async function overridesForSite(site: SiteId, locale: Locale) {
+  if (site !== 'sealrescue') return fetchSectionOverrides(locale)
+  return fetchSectionOverrides(locale).catch(() => [])
+}
+
 /** Раздел из кода + overrides (H1/intro/cover) для текущей локали. */
 export async function resolvedSection(def: SectionDef, locale: Locale): Promise<ResolvedSection> {
-  return applySectionOverride(def, await fetchSectionOverrides(locale), locale)
+  return applySectionOverride(def, await overridesForSite(def.site, locale), locale)
 }
 
 /** Карточки хаба разделов на главной (label из кода, intro/cover с overrides). */
@@ -71,6 +77,6 @@ export async function sectionCardsForSite(
   site: SiteId,
   locale: Locale,
 ): Promise<ResolvedSection[]> {
-  const rows = await fetchSectionOverrides(locale)
+  const rows = await overridesForSite(site, locale)
   return sectionsForSite(site).map((def) => applySectionOverride(def, rows, locale))
 }

@@ -36,9 +36,14 @@ anonymous reads continue to show the previously published version, and a new dra
 Publication remains a separate human action in Payload. Agent access to centre writes remains denied.
 
 Approval to draft does not certify facts. Applying clears verification score and human/agent check
-timestamps on the draft. The operational status becomes `needs_check`, except an explicit
-`unconfirmed` or `link_broken` proposal can retain that cautionary status. Existing source relationships
-are retained alongside newly cited sources. The published record's verification data remains intact.
+timestamps on the draft. The operational status becomes `needs_check` unless the proposal
+explicitly specifies `unconfirmed`. The V1 value `link_broken` maps to the separate
+`websiteStatus: broken` field. A new warning can only apply if the status evidence cites the exact current website
+and the proposal leaves that URL unchanged. Otherwise the proposal requires manual review.
+An unrelated change preserves the warning on legacy centers.
+A replacement website starts with unknown availability. Field checks on edited values are removed
+from the draft. Existing source relationships are retained alongside newly cited sources.
+The published record's verification data remains intact.
 
 ## Database rollout
 
