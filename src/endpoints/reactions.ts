@@ -1,11 +1,10 @@
 import { sql } from '@payloadcms/db-postgres'
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint } from 'payload'
 import { z } from 'zod'
-import { contentSite, feedTypes } from '../content/contentTypes'
+import { feedTypes } from '../content/contentTypes'
 import { reactionEmojis, reactionKey } from '../content/reactions'
 import { locales } from '../i18n/config'
-import { sites } from '../site/config'
-import { createMinuteLimiter, readPublicJson } from './publicRequest'
+import { createMinuteLimiter, readPublicJson, sameOrigin } from './publicRequest'
 
 const retryAfter = createMinuteLimiter(20, 600)
 const input = z.strictObject({
@@ -13,28 +12,6 @@ const input = z.strictObject({
   locale: z.enum(locales),
   emoji: z.enum(reactionEmojis),
 })
-
-function sameOrigin({ headers, url }: PayloadRequest): boolean {
-  const origin = headers.get('origin')
-  const site = headers.get('sec-fetch-site')
-  if (!origin || (site !== null && site !== 'same-origin')) return false
-
-  // Caddy preserves Host but terminates TLS. Next's internal URL can name the
-  // loopback listener or the machine. Never derive allowed hosts from X-Forwarded-*.
-  const request = URL.parse(url ?? '')
-  const host = headers.get('host')?.toLowerCase() ?? request?.host
-  const domain = sites[contentSite].domain
-  if (host === domain || host === `www.${domain}`) return origin === `https://${host}`
-
-  const local = URL.parse(origin)
-  return Boolean(
-    local &&
-    ['localhost', '127.0.0.1', '[::1]'].includes(local.hostname) &&
-    local.host === host &&
-    local.protocol === request?.protocol &&
-    local.origin === origin,
-  )
-}
 
 function failure(status: 400 | 404 | 413 | 415 | 429 | 503, retry?: number) {
   return Response.json(
