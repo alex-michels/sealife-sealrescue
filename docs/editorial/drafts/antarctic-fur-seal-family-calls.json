@@ -1,0 +1,43 @@
+{
+  "slug": "antarctic-fur-seal-family-calls",
+  "topics": ["behavior", "science"],
+  "title": {
+    "en": "How does a fur seal pup pick out its mother’s voice?",
+    "ru": "Как детёныш морского котика узнаёт мамин голос?"
+  },
+  "summary": {
+    "en": "A call carries different clues at eight and 64 metres. That helps explain why several pups may answer at once.",
+    "ru": "На расстоянии восьми и 64 метров в крике слышны разные подсказки. Поэтому порой откликается сразу несколько малышей."
+  },
+  "paragraphs": [
+    {
+      "en": "An Antarctic fur seal returns from feeding at sea. Somewhere among hundreds of neighbours is her pup. The pair call to each other as they search, with a final check by smell once they meet. Which part of the call says “Mum”?",
+      "ru": "Самка антарктического морского котика вернулась с кормёжки в море. Где-то среди сотен соседей её детёныш. Пока они ищут друг друга, оба перекликаются. При встрече остаётся последняя проверка по запаху. А как понять по голосу, что зовёт именно мама?",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "Researchers played pups altered versions of familiar calls. They could change how the pitch rose and fell, how the volume varied or how the sound energy was spread across frequencies. The pups used all three clues.",
+      "ru": "Исследователи проигрывали малышам изменённые версии знакомых криков. Можно было менять рисунок подъёмов и спадов высоты звука, колебания громкости или распределение энергии по частотам. Детёныши пользовались всеми тремя подсказками.",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "Then the team tested how those details survived the trip across a colony. Changes in pitch held up well over 64 metres in their tests. The other two clues became much harder to recover beyond eight metres.",
+      "ru": "Затем учёные проверили, какие детали удаётся расслышать на другом конце лежбища. В их опытах изменения высоты звука хорошо сохранялись на расстоянии 64 метров. Другие две подсказки становилось куда сложнее уловить уже за пределами восьми метров.",
+      "sourceIds": ["paper"]
+    },
+    {
+      "en": "With the loudspeaker far away, more pups responded to a call. Fewer answered at close range. The authors suggest a two-stage search. A familiar tune gets attention from a distance, and the finer detail helps narrow the field as mother and pup draw closer.",
+      "ru": "Когда громкоговоритель стоял далеко, на крик реагировало больше детёнышей. Вблизи откликов было меньше. По версии авторов, поиск проходит в два этапа. Издали внимание привлекает знакомый напев. По мере сближения матери и детёныша становятся слышны тонкости, которые помогают узнать родной голос.",
+      "sourceIds": ["paper"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "paper",
+      "title": "Aubin, Jouventin & Charrier · Mother vocal recognition in Antarctic fur seal pups, PLOS ONE (2015), figs. 3–4",
+      "url": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0134513&type=printable#page=1",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

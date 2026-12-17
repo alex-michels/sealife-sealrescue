@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isEditor, isEditorField } from '../access/roles'
+import { canCreateSubmission, submitReport } from '../endpoints/report'
 
 /**
  * UGC: премодерация всегда. Минимум персональных данных (GDPR / data minimization).
@@ -13,11 +14,12 @@ export const UserSubmissions: CollectionConfig = {
     description: 'Присланное пользователями: мем-подписи, правки, новые центры, жалобы.',
   },
   access: {
-    read: isEditor,      // не публичны до модерации
-    create: () => true,  // прислать может любой, без аккаунта
+    read: isEditor,
+    create: canCreateSubmission, // Прямой CRUD только для editor/admin. Публичный путь — /submit.
     update: isEditor,
     delete: isEditor,
   },
+  endpoints: [submitReport],
   fields: [
     { name: 'summary', type: 'text' },
     {

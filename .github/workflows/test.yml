@@ -67,6 +67,9 @@ jobs:
           npm run generate:types
           git diff --exit-code -- src/payload-types.ts
 
+      - name: Validate bilingual editorial pack
+        run: npm run review:check
+
       - name: Typecheck
         run: npm run typecheck
 

@@ -1,0 +1,50 @@
+{
+  "slug": "pacific-walrus-sea-ice",
+  "topics": ["conservation", "science"],
+  "title": {
+    "en": "What does a walrus gain from a floating place to rest?",
+    "ru": "Почему моржу удобно отдыхать на льдине?"
+  },
+  "summary": {
+    "en": "The best clue to the value of summer sea ice may be a clam on the seabed.",
+    "ru": "Чтобы понять ценность летней льдины, стоит присмотреться к моллюску на морском дне."
+  },
+  "paragraphs": [
+    {
+      "en": "Start at the bottom of the shallow seas between Alaska and Russia. Among the meals a Pacific walrus can find here are clams and marine worms. Now look up. Where can a walrus climb out of the water between rounds of diving?",
+      "ru": "Начнём со дна мелководных участков морей между Аляской и Россией. Среди прочей добычи тихоокеанского моржа здесь найдутся двустворчатые моллюски и морские черви. А теперь посмотрим вверх. Куда моржу выбираться на отдых между сериями погружений?",
+      "sourceIds": ["usgs"]
+    },
+    {
+      "en": "In spring many females and young head north through the Bering Strait with the retreating ice. A floe near rich feeding grounds puts a resting place right above dinner. Most adult males spend the summer farther south in the Bering Sea.",
+      "ru": "Весной многие самки и молодые моржи следуют за отступающим льдом на север через Берингов пролив. Если над богатым кормом участком есть льдина, отдыхать можно прямо над обедом. Большинство взрослых самцов проводят лето южнее, в Беринговом море.",
+      "sourceIds": ["usgs", "metabolism"]
+    },
+    {
+      "en": "When the ice retreats too far, a walrus resting ashore may have a longer swim to a productive patch of seabed. How expensive is that swim? In one experiment three adult females in human care swam about 90 metres underwater while scientists measured their oxygen use.",
+      "ru": "Когда лёд уходит слишком далеко, от берегового лежбища до богатого добычей дна моржу порой приходится плыть дольше. Много ли сил на это уходит? В одном эксперименте три взрослые самки под опекой людей проплывали под водой около 90 метров, а учёные измеряли расход кислорода.",
+      "sourceIds": ["metabolism"]
+    },
+    {
+      "en": "For those short swims, metabolic rates were similar to rates measured while floating quietly. A long journey at sea still takes time. To work out the cost of a return trip we would need to know how long the animals were on the move.",
+      "ru": "Во время коротких заплывов скорость обмена веществ оказалась примерно такой же, как при спокойном отдыхе на поверхности воды. А вот чтобы оценить общие затраты энергии на дорогу туда и обратно в море, нужно знать ещё и сколько времени моржи провели в пути.",
+      "sourceIds": ["metabolism"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "usgs",
+      "title": "USGS · Pacific Walrus Population Research",
+      "url": "https://pubs.usgs.gov/fs/2026/3017/fs20263017.pdf#page=1",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "metabolism",
+      "title": "USGS · Metabolic measurements in adult Pacific walruses, 2022",
+      "url": "https://www.usgs.gov/publications/subsurface-swimming-and-stationary-diving-are-metabolically-cheap-adult-pacific",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

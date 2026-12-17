@@ -11,10 +11,10 @@ JSON editor, retaining the same supported fields and original `from` values. Edi
 proposal to pending and require fresh approval. Review events retain actor ID, time, notes and
 the reviewed diff inside proposal evidence. The original CMS record remains accessible.
 
-Only valid Researcher v1 rescue-centre proposals with retained snapshots can be approved through
-this workflow or automatically applied. Older/unstructured proposals remain readable and rejectable;
-their contracts/evidence must be upgraded before automatic application. Other agents' apply adapters
-belong to their later Roadmap tasks.
+Researcher v1 proposals require retained snapshots. A separate [editorial pack](../editorial/review.md)
+path accepts only exact matches from the release manifest. It verifies source IDs and URLs, permits
+new bilingual drafts only, and disables free-form edits in the queue. No source automatically receives
+trusted status. Other unstructured entries remain readable and rejectable.
 
 ## Applying
 

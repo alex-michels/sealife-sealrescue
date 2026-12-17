@@ -39,7 +39,7 @@ export class AgentCMSClient {
 
   async request(path: string, method = 'GET', data?: unknown): Promise<unknown> {
     // Relative, fixed API paths only; never send a service key to a model-supplied URL.
-    if (!/^\/api\/[a-z0-9/?=&%._-]+$/i.test(path)) throw new AgentError('invalid_api_path')
+    if (!/^\/api\/[a-z0-9/?=&%._+*-]+$/i.test(path)) throw new AgentError('invalid_api_path')
     try {
       const response = await this.transport(`${this.origin}${path}`, {
         method,

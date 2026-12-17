@@ -24,8 +24,10 @@ const noteOf = (source: string) => {
   return term.note ?? ''
 }
 
-/** Код IUCN из заметки вида: «… IUCN: LC …». */
-const iucnCode = (source: string) => /IUCN:\s*([A-Z]{2})/.exec(noteOf(source))?.[1]
+const iucnCode = (source: string) =>
+  glossaryTerms.find(
+    (t) => t.source === source && t.conservationAssessment?.listingSystem === 'iucn',
+  )?.conservationStatus
 
 describe('BIO-08: однополушарный сон — признак ушастых, не фоцид', () => {
   const sleep = bySlug('how-seals-sleep')
@@ -92,13 +94,14 @@ describe('BIO-09: статус балтийской нерпы — оценка 
 })
 
 describe('BIO-10: коды IUCN в глоссарии', () => {
-  // Значения проверены аудитом. Три первых — исправления, монах средиземноморский
-  // зафиксирован как ВЕРНЫЙ, чтобы его не «поправили» заодно.
+  // Глобальные оценки по выпускам IUCN 2025-2 и 2026-1. См. аудит BIO-13 в docs/migrations.
   const expected: Record<string, string> = {
-    'гренландский тюлень': 'LC',
-    хохлач: 'VU',
-    'морской заяц': 'LC',
-    'гавайский тюлень-монах': 'EN',
+    'гренландский тюлень': 'NT',
+    хохлач: 'EN',
+    'морской заяц': 'NT',
+    'гавайский тюлень-монах': 'VU',
+    'кергеленский морской котик': 'EN',
+    'южный морской слон': 'VU',
     'тюлень-монах': 'VU',
   }
 
@@ -114,6 +117,38 @@ describe('BIO-10: коды IUCN в глоссарии', () => {
 
   it('у гавайского монаха указан порядок численности (занижение статуса опаснее всего)', () => {
     expect(noteOf('гавайский тюлень-монах')).toMatch(/1600|1 600/)
+  })
+})
+
+describe('BIO-13: машиночитаемые оценки в глоссарии', () => {
+  it('все 34 видовые оценки имеют научное имя и отдельную ссылку, в заметках кодов нет', () => {
+    const urls = new Set<string>()
+    for (const term of glossaryTerms) {
+      expect(term.note ?? '').not.toMatch(/IUCN:\s*[A-Z]{2}/)
+      const assessment = term.conservationAssessment
+      if (!term.conservationStatus) {
+        expect(assessment).toBeUndefined()
+        continue
+      }
+      expect(assessment?.scope, term.source).toBe('species')
+      expect(assessment?.listingSystem, term.source).toBe('iucn')
+      expect(assessment?.assessedEntity, term.source).toMatch(/^[A-Z][a-z]+ [a-z]+$/)
+      expect(assessment?.sourceUrl, term.source).toMatch(
+        /^https:\/\/www\.iucnredlist\.org\/species\/\d+\/\d+$/,
+      )
+      if (assessment?.sourceUrl) urls.add(assessment.sourceUrl)
+      expect(assessment?.assessmentYear, term.source).toBeGreaterThan(1990)
+    }
+    expect(urls.size).toBe(34)
+  })
+
+  it('различает год оценки и год публикации', () => {
+    const harp = glossaryTerms.find((t) => t.source === 'гренландский тюлень')
+    expect(harp?.conservationAssessment).toMatchObject({
+      assessedEntity: 'Pagophilus groenlandicus',
+      assessmentYear: 2024,
+      sourceUrl: 'https://www.iucnredlist.org/species/41671/280391816',
+    })
   })
 })
 

@@ -23,6 +23,20 @@ export const guardProposalLifecycle: CollectionBeforeChangeHook = ({
     // An ordinary CMS edit invalidates approval even when its payload repeats status=approved.
     data.status = 'pending'
   }
+  // Only the locked review service can write the decision history and applied target.
+  if (internal[REVIEW_PROPOSAL] !== true && internal[APPLY_PROPOSAL] !== true) {
+    const prior = originalDoc?.evidence
+    if (data.evidence !== undefined || !originalDoc) {
+      const evidence =
+        data.evidence && typeof data.evidence === 'object' && !Array.isArray(data.evidence)
+          ? { ...data.evidence }
+          : {}
+      delete evidence.appliedTargetId
+      delete evidence.reviewHistory
+      if (Array.isArray(prior?.reviewHistory)) evidence.reviewHistory = prior.reviewHistory
+      if (Object.keys(evidence).length || data.evidence !== undefined) data.evidence = evidence
+    }
+  }
   if (req.user?.role === 'agent') {
     data.status = 'pending'
     data.reviewerNotes = null

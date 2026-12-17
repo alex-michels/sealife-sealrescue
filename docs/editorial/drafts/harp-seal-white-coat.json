@@ -1,0 +1,50 @@
+{
+  "slug": "harp-seal-white-coat",
+  "topics": ["biology"],
+  "title": {
+    "en": "When does a harp seal get its harp?",
+    "ru": "Когда у гренландского тюленя появляется «арфа»?"
+  },
+  "summary": {
+    "en": "Put three portraits in age order using the texture, spots and shape of a changing coat.",
+    "ru": "Как расставить по возрасту три портрета гренландского тюленя? Подсказки найдутся в длине шерсти, пятнах и рисунке на спине."
+  },
+  "paragraphs": [
+    {
+      "en": "On an adult harp seal a dark curve sweeps across a pale grey back. The marking reminded English speakers of a harp and gave the animal its English name. Try finding that instrument in a photograph of a fluffy white pup.",
+      "ru": "По светло-серой спине взрослого гренландского тюленя тянется тёмное изогнутое пятно. Оно напомнило англоговорящим людям арфу. Отсюда и английское имя harp seal. А попробуйте-ка найти арфу на фотографии пушистого белька.",
+      "sourceIds": ["noaa"]
+    },
+    {
+      "en": "That long white coat, called lanugo, helps keep the pup warm. Underneath it a much shorter coat is already growing by about day twelve. The two can overlap for a while.",
+      "ru": "Длинная белая шерсть, лануго, помогает детёнышу сохранять тепло. Примерно к двенадцатому дню под ней уже растёт куда более короткий мех. Какое-то время тюленёнок носит обе шубки сразу.",
+      "sourceIds": ["noaa", "dfo"]
+    },
+    {
+      "en": "Around three to four weeks of age the pup finishes shedding its baby fluff. The short hairs give it a silvery grey background scattered with dark spots. A photograph taken halfway through this change can look decidedly patchy.",
+      "ru": "Примерно к трём-четырём неделям тюленёнок расстаётся с младенческим пухом. Теперь на серебристо-сером фоне рассыпаны тёмные точки. В разгар линьки шубка на фотографии может выглядеть изрядно потрёпанной.",
+      "sourceIds": ["noaa", "dfo"]
+    },
+    {
+      "en": "The harp emerges gradually as the seal matures. So our photo sequence goes from long white fur through a short spotted coat to the distinctive adult curve. Keep it a rough sequence. Even adults vary in how much spotting they carry.",
+      "ru": "По мере взросления рисунок арфы проступает постепенно. Вот и порядок фотографий. Сперва длинный белый пух, затем короткая шерсть в крапинку, наконец узнаваемая взрослая дуга. Порядок примерный, ведь пятнышки встречаются и у взрослых.",
+      "sourceIds": ["noaa", "dfo"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "noaa",
+      "title": "NOAA Fisheries · Harp seal",
+      "url": "https://www.fisheries.noaa.gov/species/harp-seal",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "dfo",
+      "title": "Fisheries and Oceans Canada · Harp seal coat stages, Explanation of Terms, p. 24",
+      "url": "https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/40597222.pdf#page=25",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.9
+    }
+  ]
+}

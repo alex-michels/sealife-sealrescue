@@ -32,10 +32,9 @@ const copy = {
     failed: 'Action failed. Reload the queue and review the current values before retrying.',
     conflict:
       'The proposal or centre changed. Reload and review the current values; nothing was overwritten.',
-    invalid:
-      'These changes do not match the supported Researcher contract. Check values and evidence.',
+    invalid: 'This proposal could not be validated. Check the values and sources.',
     done: 'Saved.',
-    draft: 'Open centre draft',
+    draft: 'Open draft',
     previous: 'Previous page',
     next: 'Next page',
     filter: 'Queue status',
@@ -70,10 +69,9 @@ const copy = {
       'Не удалось выполнить действие. Обновите очередь и проверьте текущие значения перед повтором.',
     conflict:
       'Предложение или центр изменились. Обновите данные и проверьте текущие значения; ничего не перезаписано.',
-    invalid:
-      'Изменения не соответствуют контракту Researcher. Проверьте значения и доказательства.',
+    invalid: 'Не удалось подтвердить предложение. Проверьте значения и источники.',
     done: 'Сохранено.',
-    draft: 'Открыть черновик центра',
+    draft: 'Открыть черновик',
     previous: 'Предыдущая страница',
     next: 'Следующая страница',
     filter: 'Статус очереди',
@@ -217,6 +215,7 @@ function ProposalCard({
     to: record(value).to,
   }))
   const evidence = record(doc.evidence)
+  const pack = doc.proposalType === 'other' && evidence.format === 'editorial-v1'
   const sources = Array.isArray(evidence.sources) ? evidence.sources.map(record) : []
   const claims = Array.isArray(evidence.claims) ? evidence.claims.map(record) : []
   const [values, setValues] = useState(
@@ -335,18 +334,20 @@ function ProposalCard({
               onChange={(event) => setNotes(event.target.value)}
             />
           </label>
-          <details>
-            <summary>{t.edit}</summary>
-            <textarea
-              aria-label={t.edit}
-              value={values}
-              rows={8}
-              onChange={(event) => setValues(event.target.value)}
-            />
-            <button className={buttonClass} onClick={() => void act('edit')}>
-              {t.save}
-            </button>
-          </details>
+          {!pack && (
+            <details>
+              <summary>{t.edit}</summary>
+              <textarea
+                aria-label={t.edit}
+                value={values}
+                rows={8}
+                onChange={(event) => setValues(event.target.value)}
+              />
+              <button className={buttonClass} onClick={() => void act('edit')}>
+                {t.save}
+              </button>
+            </details>
+          )}
           {doc.status === 'pending' && (
             <>
               <button className={buttonClass} onClick={() => void act('approve')}>
@@ -367,7 +368,9 @@ function ProposalCard({
       {message && <p role="status">{message}</p>}
       {targetId && (
         <p>
-          <a href={`/admin/collections/rescue-centers/${encodeURIComponent(String(targetId))}`}>
+          <a
+            href={`/admin/collections/${doc.targetCollection === 'content' ? 'content' : 'rescue-centers'}/${encodeURIComponent(String(targetId))}`}
+          >
             {t.draft}
           </a>
         </p>

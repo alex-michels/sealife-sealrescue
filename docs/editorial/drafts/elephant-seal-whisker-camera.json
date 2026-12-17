@@ -1,0 +1,50 @@
+{
+  "slug": "elephant-seal-whisker-camera",
+  "topics": ["science", "behavior"],
+  "title": {
+    "en": "A camera on an elephant seal’s cheek",
+    "ru": "Зачем морскому слону камера на щеке?"
+  },
+  "summary": {
+    "en": "A deep dive seen from just behind the whiskers reveals when a seal starts searching for prey.",
+    "ru": "С точки прямо за усами видно, в какой момент глубокого погружения тюлень начинает искать добычу."
+  },
+  "paragraphs": [
+    {
+      "en": "For a front-row seat at a deep-sea hunt, a team attached miniature cameras to the cheeks of female northern elephant seals. The cameras used flashes of light invisible to the seals. In the foreground, a fan of whiskers filled the frame.",
+      "ru": "Чтобы увидеть глубоководную охоту с первого ряда, исследователи закрепили миниатюрные камеры на щеках самок северного морского слона. Для съёмки служили вспышки невидимого для тюленей света. На переднем плане в кадре оказался веер усов.",
+      "sourceIds": ["study", "ucsc"]
+    },
+    {
+      "en": "Near the surface and early in the descent the whiskers lay relaxed. As the seals reached the depths where they hunt fish and squid, those whiskers moved forward and back in a rhythm. During pursuit the seals held them forward for longer.",
+      "ru": "У поверхности и в начале спуска усы оставались расслабленными. На глубинах, где морские слоны ловят рыб и кальмаров, усы начинали ритмично двигаться вперёд и назад. В погоне за добычей тюлени дольше держали их вытянутыми вперёд.",
+      "sourceIds": ["study", "ucsc"]
+    },
+    {
+      "en": "A sensor on the jaw helped mark feeding events. Another question was whether flashes from luminous prey might guide the hunt. Light sensors picked up bioluminescence in roughly one in five feeding events.",
+      "ru": "По сигналам датчика на челюсти учёные отмечали моменты кормления. А что, если путь к добыче указывают её собственные вспышки? Датчики света регистрировали биолюминесценцию примерно в одном случае кормления из пяти.",
+      "sourceIds": ["study", "ucsc"]
+    },
+    {
+      "en": "A swimming animal also disturbs the water. The team concluded that the seals were feeling those tiny movements with their whiskers. For most of the recorded meals the trail a seal could feel was a better lead than a flash it could see.",
+      "ru": "Когда рыба плывёт, вода вокруг приходит в движение. Исследователи пришли к выводу, что тюлени улавливали усами эти слабые колебания. В большинстве записанных эпизодов охоты осязаемый след оказался более вероятной подсказкой, чем видимая вспышка.",
+      "sourceIds": ["study"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "study",
+      "title": "Adachi et al. · Whiskers as hydrodynamic prey sensors in foraging seals, PNAS (2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9231483/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    },
+    {
+      "id": "ucsc",
+      "title": "UC Santa Cruz · Video cameras on foraging northern elephant seals, 2022",
+      "url": "https://news.ucsc.edu/2022/06/elephant-seal-whiskers/",
+      "checkedAt": "2026-12-15",
+      "confidence": 0.95
+    }
+  ]
+}

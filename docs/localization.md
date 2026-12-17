@@ -176,7 +176,7 @@ app/(frontend)/[site]/[locale]/          # locale ∈ {ru, en} для конте
   species/(list), species/[slug]  # Тюленепедия (loading.tsx только в (list))
   quizzes, quizzes/[slug]  # квизы (M1-T10; СОЗНАТЕЛЬНО без loading.tsx — см. «404 и loading-границы»)
   games/(list), games/[slug]      # игры (встраивает /public/games/<slug>, ?lang=<locale>)
-  rescue-centers/[slug]    # центры (sealrescue) — сейчас на dev-моках, не на Payload (см. M2-T02)
+  rescue-centers/[slug]    # центры (sealrescue) — опубликованные записи Payload (M2-T02)
   what-to-do, report       # emergency / нотис
   rescue-news, rescue-quest
   legal-notice, privacy, cookies, terms   # legal — единственные роуты, живые под /de
@@ -231,8 +231,8 @@ HTTP 200 четырёх legal-страниц и прежний 404 UI. CI зап
   `localesWithContent()`, что и hreflang страницы;
   и включает разделы обоих сайтов, legal-страницы и детали `content`/`species`/`games` (CR-09,
   состав — в [api.md](api.md)). Legal — единственные страницы в карте, у которых есть `/de`.
-  ⚠️ Разделы на выдуманных данных (`mockBacked` — остался только `rescue-centers`, → M2-T02) не подаются и несут
-  `noindex`. `robots.txt` реализован тем же способом, что и карта, — per-host route handler.
+  Каталог Seal Rescue и детали опубликованных центров подаются на RU и EN независимо от перевода описания.
+  `robots.txt` реализован тем же способом, что и карта, — per-host route handler.
 - ⚠️ **Статическая генерация — пока не факт, а цель.** Только layout-шелл `[site]/[locale]/layout.tsx`
   использует `generateStaticParams` (перечисляет site×routeLocale). Все страницы с данными (articles, memes,
   species, `[slug]`, rescue-centers, quizzes, games, главная) — динамические server components: каждый

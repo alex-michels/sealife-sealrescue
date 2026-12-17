@@ -22,7 +22,7 @@ export async function PreviewBanner({ locale }: { locale: RouteLocale }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-center gap-3 bg-buoy-dark px-4 py-2 text-center font-mono text-xs text-white"
+      className="flex flex-wrap items-center justify-center gap-3 bg-critical px-4 py-2 text-center font-mono text-xs text-white"
     >
       <span>{t.note}</span>
       {/*

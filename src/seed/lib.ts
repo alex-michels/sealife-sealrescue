@@ -1,3 +1,4 @@
+import { rich } from '../content/rich'
 import type { Payload } from 'payload'
 import { contentSeed, speciesSeed, gamesSeed } from './m1SeedData'
 import { glossaryTerms } from './glossaryTerms'
@@ -68,29 +69,6 @@ function provenanceFor(locale: Locale, authoredIn: Locale) {
     aiTranslated: !original,
     aiChecked: false,
     humanReviewed: false,
-  }
-}
-
-/** Минимальный lexical-документ из абзацев. */
-function rich(paragraphs: string[]) {
-  return {
-    root: {
-      type: 'root',
-      format: '' as const,
-      indent: 0,
-      version: 1,
-      direction: 'ltr' as const,
-      children: paragraphs.map((text) => ({
-        type: 'paragraph',
-        format: '' as const,
-        indent: 0,
-        version: 1,
-        direction: 'ltr' as const,
-        children: [
-          { type: 'text', text, format: 0, detail: 0, mode: 'normal', style: '', version: 1 },
-        ],
-      })),
-    },
   }
 }
 
@@ -201,7 +179,26 @@ export async function seedGlossary(payload: Payload): Promise<SeedCounts> {
       limit: 1,
     })
 
-    const id = existing.docs[0]?.id
+    // BIO-13: заполнить пустые поля старого сида, сохранив и частичные оценки редактора.
+    const current = existing.docs[0]
+    const id = current?.id
+    const hasAssessment =
+      current?.conservationStatus ||
+      Object.values(current?.conservationAssessment ?? {}).some((value) => value != null)
+    const assessment =
+      term.conservationStatus && !hasAssessment
+        ? {
+            conservationStatus: term.conservationStatus,
+            conservationAssessment: term.conservationAssessment,
+          }
+        : {}
+    const ruData = {
+      ...shared,
+      ...assessment,
+      translation: term.source,
+      note: term.note,
+      variants: ruVariants,
+    }
 
     if (id) {
       // Исходная локаль: общие поля + ru-заметка + ru-эквивалент + ru-варианты.
@@ -209,7 +206,7 @@ export async function seedGlossary(payload: Payload): Promise<SeedCounts> {
         collection: 'glossary',
         id,
         locale: 'ru',
-        data: { ...shared, translation: term.source, note: term.note, variants: ruVariants },
+        data: ruData,
       })
       // Целевая локаль: перевод + en-варианты.
       await payload.update({
@@ -223,7 +220,7 @@ export async function seedGlossary(payload: Payload): Promise<SeedCounts> {
       const doc = await payload.create({
         collection: 'glossary',
         locale: 'ru',
-        data: { ...shared, translation: term.source, note: term.note, variants: ruVariants },
+        data: ruData,
       })
       await payload.update({
         collection: 'glossary',
@@ -306,7 +303,6 @@ export async function seedM1(
         },
       })
     }
-
   }
 
   const species: SeedCounts = { created: 0, updated: 0, skipped: 0 }
@@ -379,7 +375,6 @@ export async function seedM1(
         },
       })
     }
-
   }
 
   const games = await seedGames(payload)

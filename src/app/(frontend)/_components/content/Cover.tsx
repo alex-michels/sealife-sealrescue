@@ -1,5 +1,5 @@
 import type { Media } from '@/payload-types'
-import { PlaceholderMedia } from '../mock/PlaceholderMedia'
+import { PlaceholderMedia } from '../ui/PlaceholderMedia'
 import { cx } from '../ui/cx'
 import { coverAlt } from '@/media/alt'
 

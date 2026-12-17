@@ -3,7 +3,7 @@ import {
   sectionMetadata,
   type RouteParams,
   type SearchParams,
-} from '@/app/(frontend)/_components/mock/mockSection'
+} from '@/app/(frontend)/_components/sections/section'
 import { PageShell } from '@/app/(frontend)/_components/content/PageShell'
 import { TopicFilter } from '@/app/(frontend)/_components/content/TopicFilter'
 import { ContentList } from '@/app/(frontend)/_components/content/ContentList'

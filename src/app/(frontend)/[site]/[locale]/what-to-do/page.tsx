@@ -4,8 +4,8 @@ import {
   requireSection,
   sectionMetadata,
   type RouteParams,
-} from '@/app/(frontend)/_components/mock/mockSection'
-import { SectionShell } from '@/app/(frontend)/_components/mock/SectionShell'
+} from '@/app/(frontend)/_components/sections/section'
+import { SectionShell } from '@/app/(frontend)/_components/sections/SectionShell'
 import { buttonClasses } from '@/app/(frontend)/_components/ui/Button'
 
 const SLUG = 'what-to-do'
@@ -23,9 +23,6 @@ const SLUG = 'what-to-do'
  *     ошибка очевидцев, BIO-02) и предупреждение об укусах и зоонозах (BIO-03).
  *  4. наблюдаемые признаки, по которым звонить, — вместо прежнего бессодержательного
  *     «оцените состояние с расстояния» (BIO-04).
- *
- * `demo={false}`: страница НЕ помечается плашкой демо-данных. Инструкции настоящие, и подписать
- * их «демо» опаснее, чем не показывать вовсе. Плашка остаётся там, где данные фальшивые.
  */
 const DO_KEYS = ['rescueStep1', 'rescueStep2', 'rescueStep3', 'rescueStep4'] as const
 const NEVER_KEYS = ['rescueNever1', 'rescueNever2', 'rescueNever3', 'rescueNever4'] as const
@@ -51,7 +48,6 @@ export default async function WhatToDoPage({ params }: { params: RouteParams }) 
       title={section.title[locale]}
       intro={section.intro[locale]}
       narrow
-      demo={false}
     >
       {/* Главное сообщение страницы. Стоит первым и выделено: если читатель уйдёт после
           первого абзаца, он должен унести именно это. */}

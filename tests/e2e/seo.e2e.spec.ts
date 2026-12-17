@@ -7,8 +7,7 @@ import config from '../../src/payload.config.js'
  *
  * Инварианты (CLAUDE.md / localization.md): абсолютные PRODUCTION-URL (мультидомен —
  * прод-домен сайта, не localhost), перекрёстные alternates обеих контент-локалей (ru/en),
- * x-default → en; в sitemap — ТОЛЬКО published; пока только sealife-контент
- * (rescue-centers добавятся в M2 — тогда обновить и тест).
+ * x-default → en; в sitemap — только опубликованные документы соответствующего сайта.
  *
  * Два уровня локалей (src/i18n/alternates.ts): у КОНТЕНТНЫХ страниц alternates только ru/en —
  * `de` там был бы ссылкой на 404 и прямой SEO-ошибкой; у LEGAL-страниц набор шире (ru/en/de),
@@ -215,11 +214,7 @@ test.describe('sitemap.xml', () => {
     for (const section of ['articles', 'news', 'memes', 'games', 'species', 'quizzes']) {
       expect(xml, `раздел ${section}`).toContain(`<loc>https://sealife.info/en/${section}</loc>`)
     }
-    // ...а вот раздел, который ВСЁ ЕЩЁ на выдуманных данных, в карту не подаётся: у центров
-    // карточки несут фиктивные телефоны и «штамп проверки» (инвариант №7, снимется с M2-T02).
-    expect(xml, 'мок-раздел в карте не нужен').not.toContain(
-      '<loc>https://sealrescue.info/en/rescue-centers</loc>',
-    )
+    expect(xml).not.toContain('rescue-centers')
     // Legal — единственные страницы, живущие ещё и на /de (§5 DDG / §18 MStV).
     expect(xml).toContain('<loc>https://sealife.info/de/legal-notice</loc>')
     expect(xml).toContain('<loc>https://sealife.info/ru/privacy</loc>')
@@ -243,11 +238,10 @@ test.describe('sitemap.xml', () => {
     }
     expect(xml).toContain('<loc>https://sealrescue.info/de/legal-notice</loc>')
 
-    // ⚠️ Каталог центров НЕ подаётся вовсе — ни список, ни детали. До M2-T02 он рендерит
-    // выдуманные центры с рабочими на вид телефонами и «штампом проверки»: позвать туда краулер
-    // значит нарушить инвариант №7 на аварийном пути. Одного исключения деталей было бы мало —
-    // списочная страница на них ссылается, и краулер дошёл бы в один шаг.
-    expect(xml, 'мок-каталог центров не подаём').not.toContain('rescue-centers')
+    for (const locale of LOCALES) {
+      expect(xml).toContain(`<loc>https://sealrescue.info/${locale}/rescue-centers</loc>`)
+    }
+    expect(xml).not.toContain('/de/rescue-centers')
 
     // Раздела rescue-news больше нет (MOCK-04).
     expect(xml).not.toContain('rescue-news')

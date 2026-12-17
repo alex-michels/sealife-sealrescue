@@ -2,14 +2,11 @@ import type { Locale } from '@/i18n/config'
 import type { SiteId } from './config'
 
 /**
- * Разделы публичных сайтов (M0-T19 design-mock). Единый источник для:
+ * Разделы публичных сайтов. Единый источник для:
  *  - навигации в header (nav: true),
  *  - route-guard'ов: раздел рендерится ТОЛЬКО на своём сайте (sealife-раздел на
  *    sealrescue → 404 и наоборот; см. getSection в route-файлах),
  *  - заголовков/intro страниц-оболочек.
- *
- * Это каркас под sample-данные (M0-T19). Реальные ленты/каталог придут в M1/M2
- * (тогда страницы переключатся с mock на Payload, компоненты остаются те же).
  */
 export interface SectionDef {
   slug: string
@@ -19,18 +16,7 @@ export interface SectionDef {
   label: Record<Locale, string> // короткая подпись для nav
   title: Record<Locale, string> // H1 страницы
   intro: Record<Locale, string> // лид-абзац
-  /**
-   * Раздел ещё рендерится из ВЫДУМАННЫХ данных (`@/mock/sample`), а не из Payload.
-   *
-   * Такой раздел **не подаётся в sitemap и помечается `noindex`** — и то, и другое обязательно:
-   * убрать из карты мало, потому что списочная страница ссылается на свои детали, и краулер
-   * дойдёт до них в один шаг с любого другого места. Для `rescue-centers` это прямое нарушение
-   * инварианта №7: карточки несут выдуманные телефоны, `tel:`-ссылки и «штамп проверки», то есть
-   * выдают непроверенные контакты за verified — на аварийном пути.
-   *
-   * Флаг снимается вместе с переездом раздела на реальные данные. `quizzes` уехали в M1-T10;
-   * остался единственный носитель — `rescue-centers` (→ M2-T02).
-   */
+  /** Не включать разделы с демонстрационными данными в sitemap или индекс. */
   mockBacked?: true
 }
 
@@ -130,14 +116,13 @@ export const sectionDefs: SectionDef[] = [
   {
     slug: 'rescue-centers',
     site: 'sealrescue',
-    mockBacked: true,
     nav: true,
     hasDetail: true,
     label: { ru: 'Центры', en: 'Centers' },
     title: { ru: 'Центры реабилитации', en: 'Rehabilitation centers' },
     intro: {
-      ru: 'Список центров рядом. Карта — переключателем.',
-      en: 'A list of nearby centers. Map as a toggle.',
+      ru: 'Выберите регион и проверьте статус центра перед обращением.',
+      en: 'Check the region and the center’s status before contacting it.',
     },
   },
   {

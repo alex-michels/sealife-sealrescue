@@ -51,15 +51,9 @@ const existingRows = (
 /**
  * Прочитать документ в ДРУГОЙ локали, чем та, в которой идёт запись.
  *
- * ⚠️ `req` сюда сознательно НЕ передаётся. Payload при наличии `req` берёт локаль из `req.locale`
- * и молча игнорирует явный аргумент `locale`: запрос «дай мне en» внутри записи русского возвращал
- * русский документ, после чего перевод сравнивался сам с собой. Отловлено на живом Payload —
- * unit-тест с подставным `findByID` такое поймать не может в принципе, потому что подставной
- * клиент честно отдаёт запрошенную локаль.
- *
- * Цена отказа от `req` — чтение вне текущей транзакции, то есть зафиксированное состояние. Для
- * соседней локали это ровно то, что нужно: текущая запись её не трогает. Обычный SELECT в Postgres
- * на строке с незакрытой транзакцией не блокируется (MVCC), так что дедлока здесь нет.
+ * Для двух локалей, сохраняемых в одной транзакции, соседний черновик ещё невидим
+ * другим соединениям. Передаём только transactionID. Передача исходного req целиком
+ * смешивала локали и меняла req.locale вызывающего кода.
  *
  * Строго `fallbackLocale: false` — иначе исходник подменит собой отсутствующий перевод и трекер
  * объявит переведённым то, чего нет.
@@ -78,6 +72,7 @@ async function readInLocale(
       collection,
       id,
       locale,
+      ...(req.transactionID && { req: { transactionID: req.transactionID } }),
       fallbackLocale: false,
       draft: true,
       depth: 0,
@@ -125,7 +120,10 @@ export const trackTranslationStatus: CollectionBeforeChangeHook = async ({
       TARGET_LOCALES.map(async (loc) => {
         // На создании перевода заведомо нет — лишний запрос не делаем.
         const other = id ? await readInLocale(req, slug, id, loc) : null
-        return { locale: loc, translated: other ? TRANSLATED_FIELDS.some((f) => hasText(other[f])) : false }
+        return {
+          locale: loc,
+          translated: other ? TRANSLATED_FIELDS.some((f) => hasText(other[f])) : false,
+        }
       }),
     )
     return withSummary(onSourceChanged(existing, hash, targets))

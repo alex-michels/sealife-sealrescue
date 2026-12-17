@@ -15,7 +15,7 @@ import '@/app/(frontend)/globals.css'
 // Аналитика + баннер согласия включаются только если задан скрипт Plausible.
 const PLAUSIBLE_SRC = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC
 
-// Пререндерим все комбинации сайт × локаль (главная, styleguide статичны).
+// Список комбинаций сайт × локаль. Доступ к styleguide проверяется на каждом запросе.
 // routeLocales, а не locales: под /de живут только legal-страницы (немецкий Impressum),
 // но layout обслуживает и их.
 export function generateStaticParams() {

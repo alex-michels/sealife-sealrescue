@@ -29,7 +29,7 @@ export function SiteHeader({ site, lang }: { site: SiteId; lang: RouteLocale }) 
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
         <Link
           href={`/${chrome}`}
-          aria-label={HOME_LABEL[chrome]}
+          aria-label={`${config.brand[chrome]} — ${HOME_LABEL[chrome]}`}
           className="inline-flex min-h-11 items-center gap-2 text-lg"
         >
           {/* Общий иконочный логотип обоих сайтов; в header он статичный (без анимации). */}
