@@ -40,6 +40,7 @@ export function socialMetadata({
   description,
   path,
   type = 'website',
+  card,
 }: {
   site: SiteId
   locale: RouteLocale
@@ -48,13 +49,14 @@ export function socialMetadata({
   /** Путь ПОСЛЕ локали: '' для главной, '/slug' для страницы. */
   path: string
   type?: 'website' | 'article'
+  card?: { url: string; alt: string }
 }): Pick<Metadata, 'openGraph' | 'twitter'> {
   const cfg = sites[site]
   const chrome = chromeLocale(locale)
   const base = siteBaseUrl(cfg)
   const desc = description?.trim() || cfg.tagline[chrome]
   // Картинка локализована: на ней вордмарк, а он у ru и en разный.
-  const image = `${base}/brand/${site}/og-${chrome}.png`
+  const image = card ?? { url: `${base}/brand/${site}/og-${chrome}.png`, alt: cfg.brand[chrome] }
 
   return {
     openGraph: {
@@ -64,14 +66,14 @@ export function socialMetadata({
       description: desc,
       url: `${base}/${locale}${path}`,
       locale: ogLocale[locale] ?? ogLocale.en,
-      images: [{ url: image, width: 1200, height: 630, alt: cfg.brand[chrome] }],
+      images: [{ url: image.url, width: 1200, height: 630, alt: image.alt, type: 'image/png' }],
     },
     twitter: {
       // summary_large_image — иначе картинка 1200×630 обрежется в маленький квадрат.
       card: 'summary_large_image',
       title,
       description: desc,
-      images: [image],
+      images: [{ url: image.url, alt: image.alt }],
     },
   }
 }

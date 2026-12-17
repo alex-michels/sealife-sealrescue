@@ -50,10 +50,11 @@ export function pickLocale(req: NextRequest): string {
 export function proxy(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl
 
-  // SR-12: a public directory has no implicit index in Next.js. Preserve query/locale.
-  if (pathname === '/games/seal-run-v1' || pathname === '/games/seal-run-v1/') {
+  // SR-12, SH-15: public directories have no implicit index. Preserve language and challenges.
+  const directory = pathname.replace(/\/$/, '')
+  if (directory === '/games/seal-run-v1' || directory === '/games/seal-hunt-v1') {
     const url = new URL(req.url)
-    url.pathname = '/games/seal-run-v1/index.html'
+    url.pathname = `${directory}/index.html`
     return NextResponse.redirect(url)
   }
 

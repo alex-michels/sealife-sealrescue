@@ -3,6 +3,7 @@
 // (tests/unit/sim-golden + fairness): бот и цикл раунда ОДНИ, чтобы CI мерил ровно то,
 // что видит игрок. Здесь только DOM-free код (sim.js/prey.js/seal.js — headless).
 
+import { elapsedAt } from '../core/hunt.js';
 import { BAL } from '../core/balance.js';
 import { ROUND_MS, stepSeal, spawnTick } from '../core/sim.js';
 import { PREY, updatePrey, resetSpawnState, scheduleStar } from '../entities/prey.js';
@@ -104,7 +105,7 @@ export function runRound(world, onTick) {
     spawnTimer = 0,
     score = 0;
   for (let i = 0; i < TICKS; i++) {
-    timeLeft -= DT * 1000;
+    timeLeft = ROUND_MS - elapsedAt(i + 1);
     spawnTimer = spawnTick(spawnTimer, DT, timeLeft, world);
     stepSeal(seal, botControl(seal), DT, world);
     // ⚡ очки = модель счёта игры: обычная добыча 1, молниевая звезда — STAR.points (5)

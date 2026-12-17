@@ -67,7 +67,6 @@ const READ: Record<string, Actor[]> = {
 
 let payload: Payload
 const users = {} as Record<RoleName, TestUser>
-let publishedId: number | string
 let draftId: number | string
 let agentTargetId: number | string
 
@@ -95,7 +94,7 @@ beforeAll(async () => {
   }
 
   // Фикстуры для read-фильтра черновиков + хука forceAgentDrafts.
-  const published = await payload.create({
+  await payload.create({
     collection: 'content',
     data: {
       type: 'article',
@@ -104,7 +103,6 @@ beforeAll(async () => {
       _status: 'published',
     },
   })
-  publishedId = published.id
   const draft = await payload.create({
     collection: 'content',
     data: { type: 'article', title: `${RUN} draft`, slug: `${RUN}-draft`, _status: 'draft' },

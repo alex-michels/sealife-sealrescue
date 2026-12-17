@@ -966,7 +966,7 @@ export interface Reaction {
    */
   key: string;
   emoji: string;
-  count?: number | null;
+  count: number;
   updatedAt: string;
   createdAt: string;
 }

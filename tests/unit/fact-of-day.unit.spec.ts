@@ -1,9 +1,25 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { dayNumberUTC, dailyIndex, pickOfDay } from '@/content/factOfDay'
 
 /** «Факт дня» (M1-T03): детерминирован по UTC-дате, без хранилища. */
 describe('factOfDay', () => {
   const day = new Date('2026-07-02T15:30:00Z')
+
+  it('QA-21 keeps the same fact until UTC midnight when the caller uses the system clock', () => {
+    const facts = ['first', 'second', 'third']
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-07-02T00:00:00.000Z'))
+      const first = pickOfDay(facts)
+      expect(first).toBe(pickOfDay(facts, day))
+      vi.setSystemTime(new Date('2026-07-02T23:59:59.999Z'))
+      expect(pickOfDay(facts)).toBe(first)
+      vi.setSystemTime(new Date('2026-07-03T00:00:00.000Z'))
+      expect(pickOfDay(facts)).toBe(facts[(dailyIndex(facts.length, day) + 1) % facts.length])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 
   it('dayNumberUTC is stable within a UTC day and increments at midnight UTC', () => {
     expect(dayNumberUTC(new Date('2026-07-02T00:00:00Z'))).toBe(

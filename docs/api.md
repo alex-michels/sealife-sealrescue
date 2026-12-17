@@ -12,64 +12,105 @@
 
 ## 1. Лидерборд (кастомные endpoints)
 
-Server-authoritative: публичный клиент НЕ пишет в БД напрямую — только через эти endpoints
-(валидация Zod, анти-чит, transient rate-limit). PII не хранится. Регистрируются в `payload.config.ts`
-(`endpoints: [...]`) и доступны под префиксом `/api`.
+**Seal The Hunter (SH-15)** использует один API в отдельной вкладке и в iframe.
+Slug игры в запросах — `seal-the-hunter`. Каталог `seal-hunt-v1` содержит только статические
+файлы. У каждой игры одна недельная доска для всех устройств. Параметр `board` старых
+клиентов игнорируется. Правила экспедиции Seal Run описаны в конце страницы.
 
-> **Доска единая** — деление `desktop`/`mobile` снято (2026-07-03): Seal Run играет в фиксированном
-> логическом поле («равный горизонт», см. `game-seal-run-spec.md` §1.2), и для консистентности между
-> играми Seal Hunter тоже идёт одной доской. Легаси-параметр/поле `board` старых клиентов сервер
-> молча игнорирует (Zod strip / неиспользуемый query-параметр).
+Сервер проверяет запросы, сохраняет лучший результат и вычисляет место игрока
+(`src/endpoints/leaderboard.ts`). Клиент передаёт итоговый счёт. Проверки ограничивают
+неправдоподобные результаты, но сервер не воспроизводит действия игрока.
 
-### `GET /api/leaderboard/start?game=<slug>`
-Выдаёт **play-token** на старте раунда (анти-чит). Токен — подписанный HMAC, привязан к game,
-с временной меткой. Для Hunter этот endpoint сам по себе БЕЗ rate-limit (только `POST /api/leaderboard` его
-проверяет) — риск смягчён тем, что токен нужно ещё «прожить» ≥ `MIN_PLAY_MS` и израсходовать один раз.
-→ `{ token: string }`
+### `GET /api/leaderboard/start?game=seal-the-hunter`
+
+Клиент запрашивает билет после нажатия «Играть» или «Ещё раз». Ответ
+`{ token, season, seed, parts }` приходит с `Cache-Control: no-store`. Одноразовый
+`token` подписан HMAC и связывает игру, ISO-неделю, серверный `seed`, время выдачи и nonce.
+В production для подписей билетов и cookie требуется `PAYLOAD_SECRET`. В тестах без
+настроенного секрета используется случайный ключ на время жизни процесса.
+Для повторной игры нужен новый билет. Лимит старта — 60 запросов за 60 секунд с IP,
+отдельно от отправки счёта. При превышении сервер отвечает `429 rate_limited`.
+
+**Идентичность и приватность.** Если действующей подписи нет, сервер выдаёт
+функциональную cookie `seal_hunt_player` со случайным идентификатором и подписью
+на текущую неделю. У неё `HttpOnly`, `SameSite=Lax`, `Path=/api/leaderboard` и
+`Secure` в production. `Max-Age` равен времени до следующего понедельника 00:00 UTC
+с округлением вверх до секунды. Повторный старт в ту же неделю сохраняет имя и срок.
+Cookie Seal Run для Hunter не подходит. Чтение доски не создаёт cookie.
+
+Имя собирается из индексов `parts` по закрытому словарю, при совпадении имён добавляется
+`suffix`. В `game-scores` игрок определяется недельным хешем от `seed`, игры и сезона.
+Значение cookie, исходный `seed` и IP в таблицу не записываются. Для ограничения запросов
+IP используется кратковременно в памяти процесса. Аккаунт и email не нужны.
+Если браузер блокирует cookie, результат можно отправить по билету, но при следующем
+старте сервер не узнает игрока. Счёт и идентификатор не сохраняются в `localStorage`.
 
 ### `POST /api/leaderboard`
-Отправить результат (upsert максимума игрока), вернуть ранг + первую страницу доски.
 
-Тело (Zod-валидируется):
-```jsonc
+Клиент отправляет `seed` и `token` из одного ответа `/start`. В примере игрок набрал 42 очка.
+
+```json
 {
-  "game": "seal-hunt-v1",   // slug, 1..64
-  "score": 42,               // int 0..100000
-  "durationMs": 60000,       // int 0..600000
-  "seed": 123456789,         // uint32 — детерминирует имя игрока
-  "token": "<body>.<sig>"    // play-token из /start
+  "game": "seal-the-hunter",
+  "score": 42,
+  "durationMs": 60000,
+  "seed": 123456789,
+  "token": "<body>.<sig>"
 }
 ```
 
-Проверки (по порядку отказа):
 | Ошибка | HTTP | Условие |
 | --- | --- | --- |
-| `rate_limited` | 429 | > 30 запросов / 60 c с IP (IP в БД не хранится) |
-| `bad_json` / `invalid_input` | 400 | не JSON / не прошёл Zod |
-| `invalid_token` | 401 | подпись неверна или game не совпал |
-| `token_age` | 422 | сыграно < 40 c (`MIN_PLAY_MS`, запас под cold-start dev/Turbopack) или токену > 30 мин |
-| `duration_mismatch` | 422 | заявленная длительность > реально прошедшего (+8 c) |
-| `implausible_duration` | 422 | `durationMs` вне 50000..70000 (раунд ~60 c) |
-| `implausible_score` | 422 | score > потолка (≈3 поимки/с + 8) |
-| `token_used` | 409 | nonce уже израсходован (токен одноразовый) |
-| `unknown_game` | 404 | нет игры с таким slug |
+| `rate_limited` | 429 | Более 30 отправок за 60 секунд с IP |
+| `bad_json` / `invalid_input` | 400 | Невалидный JSON или ошибка схемы Zod |
+| `invalid_token` | 401 | Неверная подпись или другая игра |
+| `invalid_player` | 401 | `seed` не совпадает с билетом или в билете отсутствует сезон |
+| `token_age` | 422 | С выдачи прошло менее 40 секунд или более 30 минут |
+| `duration_mismatch` | 422 | Заявленное время превышает возраст билета более чем на 20 секунд |
+| `implausible_duration` | 422 | Время симуляции отличается от 60 000 мс, паузы в него не входят |
+| `implausible_score` | 422 | Более 188 очков за раунд (3 × 60 + 8) |
+| `token_used` | 409 | Билет уже использован в этом процессе |
+| `unknown_game` | 404 | В `games` нет строки с таким slug |
 
-→ `{ alias, parts, suffix, season, resetAt, score, submitted, improved, rank, total, percentile, page, hasMore, top[] }`
+Успешный ответ содержит
+`{ alias, parts, suffix, season, resetAt, score, submitted, improved, rank, total, percentile, page, hasMore, top, rival }`.
+`submitted` — результат раунда, `score` — максимум игрока за неделю. `improved` истинно
+при первом результате и при строгом улучшении. Сервер возвращает первые 50 строк или меньше.
 
-### `GET /api/leaderboard?game=<slug>&page=<n>&limit=<n>`
-Прочитать доску текущего сезона (ISO-неделя). `limit` ≤ 100, страница = 50 по умолчанию.
-→ `{ season, resetAt, total, page, hasMore, top: [{ rank, alias, parts, suffix, score }] }`
+**Рейтинг Hunter.** Результаты сортируются по убыванию очков, затем по возрастанию
+времени создания строки и её `id`. При равном счёте выше игрок, чья строка появилась
+раньше. `rank` — номер с единицы в этом же порядке на всех страницах.
+`percentile` — округлённое `100 × rank / total` в пределах 1…100.
 
-Детали анти-чита, сезонов и имён — в [game-seal-hunter.md](game-seal-hunter.md).
+### `GET /api/leaderboard?game=seal-the-hunter&page=1&limit=50`
 
-> **Задел под Seal Run (SR-09/SR-10, ещё НЕ реализовано — целевое состояние).** Тот же эндпоинт,
-> per-game расширение: `/start` добавит в подписанный токен `cs` (courseSeed) + сезон (сервер
-> выводит `courseSeed = hash(сезон-выдачи)`, клиент не поставляет как истину). `POST /api/leaderboard`
-> получит опц. поля `distance` / `livesRemaining` / `fishCollected` и **ветвление правдоподобия по
-> слагу игры**: Seal Hunter — фикс-окно 50–70с (без изменений); Seal Run — «правдоподобная
-> длительность ОТ дистанции» (`minPlausibleMs = distance / MAX_SPEED_UNITS_PER_MS`) + серверная
-> пересборка сид-детерминированной трассы и сверка улова с бюджетом рыбы. Порог `MIN_PLAY_MS` тоже
-> per-game (Run допускает ~3с). Подробности — [game-seal-run.md](game-seal-run.md) §2.2.
+Чтение возвращает текущую ISO-неделю с `Cache-Control: no-store`. Нумерация страниц
+начинается с единицы, размер — от 1 до 100 строк, по умолчанию 50.
+
+- В ответе есть `season`, `resetAt`, `total`, `page`, `hasMore` и массив `top`
+  со строками `{ rank, alias, parts, suffix, score }`.
+- Если в текущем сезоне есть запись игрока по cookie, ответ включает `personalBest`
+  и `player: { alias, parts, suffix }`. На первой странице также приходят `rank`
+  и `percentile`, даже если игрок находится дальше первой страницы.
+- Без записи `personalBest` и `player` равны `null`, персональные `rank` и `percentile`
+  отсутствуют. Неизвестная игра возвращает пустую доску.
+
+**Ближайший соперник (SH-17).** Только для Hunter успешные POST и GET на любой странице
+включают `rival` в формате строки `{ rank, alias, parts, suffix, score }`. Сервер берёт
+соперника на одну позицию выше недельного рекорда игрока по всей доске, даже за пределами
+`top`. При равном счёте подходит только строка выше по порядку рейтинга. Например, игрок
+на 80-м месте получает цель с 79-го места. Более слабый повторный раунд цель не понижает.
+Игроку без результата за неделю предлагается последняя строка доски. Для пустой доски,
+лидера или соперника с предельными 188 очками `rival` равен `null`.
+
+**Граница недели.** В понедельник в 00:00 UTC чтение сразу переключается на новый сезон.
+Раунд, начатый в воскресенье, до истечения билета учитывается в старой неделе.
+При таком POST `resetAt` указывает на уже прошедшую границу. Все строки предыдущей недели
+сохраняются на первые 30 минут, чтобы завершившиеся позже раунды получили честное место.
+Затем успешные отправки запускают очистку не чаще раза в час на процесс. Строки прошлой
+недели младше часа сохраняются до следующей очистки.
+
+Подробности клиента приведены в [описании Seal The Hunter](game-seal-hunter.md).
 
 ## 2. Авто REST + GraphQL Payload
 
@@ -157,11 +198,11 @@ Each round has integer `distanceM, fishCollected, fishPoints, livesRemaining, du
 The server regenerates each pinned course and checks time bounds, reachable fish by type,
 exact derived score and consecutive finished chapters. Aggregate cap: 500000 points and
 750050 ms; per-round cap 150010 ms. Early runs need at least 3000 ms. A living partial
-last round can be banked. Hunter still uses its 50–70 second round and original score caps.
+last round can be banked.
 
 Run results are stored against the ticket's week, including a run crossing Monday 00:00 UTC.
-The previous season has a one-hour grace period before lazy pruning; older seasons are
-removed on a later successful submission. In-process nonce consumption retains the existing
+The full previous board remains available to outstanding tickets for 30 minutes. Successful
+submissions then trigger periodic cleanup. In-process nonce consumption retains the existing
 single-server limitation. Plausibility checking is not a replay-based anti-cheat guarantee.
 
 GET leaderboard adds `personalBest` for a valid Run cookie and optional row fields
