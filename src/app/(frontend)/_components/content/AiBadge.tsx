@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { t } from '@/i18n/ui'
 import { cx } from '../ui/cx'
@@ -68,22 +69,32 @@ export function AiBadge({
   if (marks.length === 0) return null
 
   return (
-    <ul
-      aria-label={t(locale, 'provTitle')}
-      className={cx('mt-4 flex list-none flex-wrap items-center gap-2', className)}
-    >
-      {marks.map((mark) => (
-        <li
-          key={mark.key}
-          className={cx(
-            'inline-flex items-center gap-1.5 rounded-btn border px-3 py-1 font-mono text-xs',
-            toneClass[mark.tone],
-          )}
-        >
-          <MarkIcon tone={mark.tone} />
-          {mark.label}
-        </li>
-      ))}
-    </ul>
+    <>
+      {' '}
+      <ul
+        aria-label={t(locale, 'provTitle')}
+        className={cx('mt-4 flex list-none flex-wrap items-center gap-2', className)}
+      >
+        {marks.map((mark) => (
+          <li
+            key={mark.key}
+            data-provenance={mark.key}
+            className={cx(
+              'inline-flex items-center gap-1.5 rounded-btn border px-3 py-1 font-mono text-xs',
+              toneClass[mark.tone],
+            )}
+          >
+            <MarkIcon tone={mark.tone} />
+            {mark.label}
+          </li>
+        ))}
+      </ul>
+      <Link
+        href={'/' + locale + '/legal-notice#ai-transparency'}
+        className="mt-1 inline-flex min-h-6 items-center text-sm text-link underline underline-offset-2"
+      >
+        {locale === 'ru' ? 'Что означают метки?' : 'What do these labels mean?'}
+      </Link>
+    </>
   )
 }
