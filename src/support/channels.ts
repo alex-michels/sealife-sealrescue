@@ -41,6 +41,31 @@ function russianLink(d: z.infer<typeof russian>): SupportLink {
   }
 }
 
+const international = z.strictObject({
+  provider: z.enum(['buymeacoffee', 'kofi', 'patreon']),
+  // A single reviewed public creator slug. The canonical host and path come from code.
+  account: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{1,63}$/),
+})
+
+function englishLink(entry: z.infer<typeof international>): SupportLink {
+  switch (entry.provider) {
+    case 'buymeacoffee':
+      return {
+        name: 'Buy Me a Coffee',
+        href: 'https://buymeacoffee.com/' + entry.account,
+        kind: 'profile',
+      }
+    case 'kofi':
+      return { name: 'Ko-fi', href: 'https://ko-fi.com/' + entry.account, kind: 'profile' }
+    case 'patreon':
+      return {
+        name: 'Patreon',
+        href: 'https://www.patreon.com/' + entry.account,
+        kind: 'membership',
+      }
+  }
+}
+
 const checklist = z.strictObject({
   revision: z.string().regex(/^[a-f0-9]{64}$/),
   checkedOn: z.iso.date(),
@@ -65,8 +90,9 @@ export function supportLinks(
       approval.validThrough < today
     )
       return []
-    if (locale !== 'ru') return []
-    const links = approval.providers.map((entry) => russianLink(russian.parse(entry)))
+    const links = approval.providers.map((entry) =>
+      locale === 'ru' ? russianLink(russian.parse(entry)) : englishLink(international.parse(entry)),
+    )
     return new Set(links.map((item) => item.name)).size === links.length ? links : []
   } catch {
     return []
@@ -74,9 +100,10 @@ export function supportLinks(
 }
 
 export function projectSupport() {
-  const revision = process.env.SUPPORT_RU_JSON ? legalReadiness().revision : null
+  const revision =
+    process.env.SUPPORT_RU_JSON || process.env.SUPPORT_EN_JSON ? legalReadiness().revision : null
   const today = new Date().toISOString().slice(0, 10)
   const ru = supportLinks('ru', process.env.SUPPORT_RU_JSON, revision, today)
-  const en: SupportLink[] = []
+  const en = supportLinks('en', process.env.SUPPORT_EN_JSON, revision, today)
   return { ru, en, enabled: ru.length + en.length > 0 }
 }
