@@ -22,6 +22,7 @@ import { UserSubmissions, Reactions } from './collections/Community'
 import { RescueGuidance } from './globals/RescueGuidance'
 import { SectionContent } from './globals/SectionContent'
 import { isEditor } from './access/roles'
+import { variantHooks } from './media/variantHooks'
 import { mediaDirWarning, mediaStaticDir } from './media/storage'
 import { leaderboardSubmit, leaderboardRead, leaderboardStart } from './endpoints/leaderboard'
 import { withContentAdminAudit } from './hooks/contentAdminRun'
@@ -62,6 +63,7 @@ if (mediaWarning) console.warn(mediaWarning)
 
 const Media: CollectionConfig = {
   slug: 'media',
+  hooks: variantHooks(mediaDir),
   upload: {
     staticDir: mediaDir,
     // Только изображения: коллекция обслуживает обложки, а не файловый хостинг.
@@ -87,6 +89,12 @@ const Media: CollectionConfig = {
   // ЛЮБОГО залогиненного, включая agent — нарушение инварианта «delete никогда не agent».
   access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
   fields: [
+    {
+      name: 'deliveryKey',
+      type: 'text',
+      access: { create: () => false, update: () => false },
+      admin: { hidden: true },
+    },
     {
       name: 'alt',
       type: 'text',

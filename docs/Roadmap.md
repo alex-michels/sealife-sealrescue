@@ -131,7 +131,11 @@
   sealife.info / sealrescue.info не сделано НИЧЕГО — в `deploy/Caddyfile` нет активных сайт-блоков,
   Caddy на боксе остановлен, сертификаты не продлеваются. Скоуп: DNS + TLS для двух апексов;
   CDN/DDoS/кэш — позже.
-* [ ] **M0-T04** Media delivery: **Contabo Object Storage** (переплан с 2026-06-30, см. `INFRA.md` §4; было Hetzner+Bunny) + CDN Pull Zone + `assets.sealife.info` / `assets.sealrescue.info`; Sharp variants on upload; no provider URLs in CMS; AVIF/WebP/JPEG fallback; widths 320/640/960/1280/1920; game assets versioned; RU reachability test. *[M]* → PERF/SEO
+* [~] **M0-T04** [Доставка медиа](media-delivery.md). *[M]* → PERF/SEO
+  Локальный srcset, дополнительные AVIF, WebP и JPEG шириной 320/640/960/1280/1920,
+  опциональное EU-зеркало Contabo, два адреса assets, локальный резерв и проверка
+  доставки. Игры уже используют версионированные пути. Остались подключение бакета
+  и Pull Zone, DNS, ревью оператора и реальная проверка доступности из РФ.
 * [~] **M0-T05** Секреты в secret manager; `.env` в `.gitignore`. *[S]* → SEC — `.env`/`.env*.local` уже в `.gitignore` (готово); секрет-менеджер (Vault/SOPS/облачный) — не подключён, секреты сейчас в GitHub Repository secrets + `/etc/sealife/.env` на боксе (см. `INFRA.md` §6).
 * [~] **M0-T06** [Ежедневная копия Postgres и проверка восстановления](postgres-backup.md). *[S]* → SEC
   Подготовлены таймер, зашифрованная копия и проверка восстановления с PostGIS в изоляции.

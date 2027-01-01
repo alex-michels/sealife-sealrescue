@@ -54,9 +54,11 @@ Terraform/Ansible/`cntb`/`gh` — детали реализации под ни�
 
 ## 4. Media (будущее)
 
-**Contabo Object Storage** (S3-совместимое, EU), НЕ диск app-бокса. Бакет — через Terraform; доступ —
-S3 SDK + presigned URLs; опционально CDN (Bunny) перед origin. Расцепление media от compute — чтобы
-reinstall/snapshot бокса не трогали media. Это Contabo-аналог прежнего плана M0‑T04 (Hetzner + Bunny).
+[M0-T04](media-delivery.md) поддерживает зеркало публичных обложек в Contabo Object Storage EU
+и независимое включение CDN. Очищенный оригинал остаётся в постоянном MEDIA_DIR
+для восстановления и локальной выдачи. Бакет, DNS, правила доступа, DPA и проверку
+доступности из России оператор подтверждает перед запуском. Рабочее хранилище
+не создаётся командами приложения.
 
 ## 5. AI-агенты и OpenClaw
 

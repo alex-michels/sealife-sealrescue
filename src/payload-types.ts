@@ -439,6 +439,7 @@ export interface Content {
  */
 export interface Media {
   id: number;
+  deliveryKey?: string | null;
   /**
    * Accessibility (WCAG 2.1 AA / EAA) + SEO. Заполнять обязательно.
    */
@@ -1576,6 +1577,7 @@ export interface ReactionsSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  deliveryKey?: T;
   alt?: T;
   updatedAt?: T;
   createdAt?: T;
