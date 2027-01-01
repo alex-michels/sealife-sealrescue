@@ -1,6 +1,7 @@
 import { lookup } from 'node:dns/promises'
 import ipaddr from 'ipaddr.js'
 import { z } from 'zod'
+import { niche } from '../site/niche'
 import { AgentError } from './cmsClient'
 
 export const sourceSchema = z.object({
@@ -10,7 +11,7 @@ export const sourceSchema = z.object({
   trustLevel: z.number().min(0).max(1).nullable().optional(),
 })
 export type ResearchSource = z.infer<typeof sourceSchema>
-export const MIN_SOURCE_TRUST = 0.8
+export const MIN_SOURCE_TRUST = Math.max(0.8, niche.sources.minTrust)
 
 export function sourceURL(value: string): URL {
   const url = new URL(value)

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { resolveSiteId, isSite, siteBaseUrl, sites, defaultSite } from '@/site/config'
 
-/** Хост → сайт (proxy.ts, M0-T08): sealrescue по подстроке хоста, override — только валидный. */
+/** Хост → сайт (proxy.ts, M0-T08): sealrescue по домену или метке превью, override — только валидный. */
 describe('resolveSiteId', () => {
   it('defaults to sealife', () => {
     expect(resolveSiteId(null)).toBe('sealife')
@@ -11,7 +11,7 @@ describe('resolveSiteId', () => {
     expect(defaultSite).toBe('sealife')
   })
 
-  it('maps sealrescue hosts by substring, case-insensitive', () => {
+  it('maps sealrescue domains and preview labels, case-insensitive', () => {
     expect(resolveSiteId('sealrescue.info')).toBe('sealrescue')
     expect(resolveSiteId('www.SealRescue.info')).toBe('sealrescue')
     expect(resolveSiteId('staging.sealrescue.example')).toBe('sealrescue')
