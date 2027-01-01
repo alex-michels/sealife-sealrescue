@@ -182,6 +182,7 @@ test('anonymous votes work without storage, only opted-in marks persist across t
   expect(await readMemory()).toBeNull()
 
   await memorySetting.check()
+  await expect(memorySetting).toHaveAttribute('aria-busy','false')
   const love = group.getByRole('button', { name: /^Love / })
   await love.click()
   await expect(love).toHaveAccessibleName('Love 1')
