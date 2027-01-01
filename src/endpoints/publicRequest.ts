@@ -4,7 +4,10 @@ import { sites } from '../site/config'
 import ipaddr from 'ipaddr.js'
 import type { PayloadRequest } from 'payload'
 
-export function sameOrigin({ headers, url }: Pick<PayloadRequest, 'headers' | 'url'>): boolean {
+export function sameOrigin(
+  { headers, url }: Pick<PayloadRequest, 'headers' | 'url'>,
+  domain = sites[contentSite].domain,
+): boolean {
   const origin = headers.get('origin')
   const site = headers.get('sec-fetch-site')
   if (!origin || (site !== null && site !== 'same-origin')) return false
@@ -13,7 +16,6 @@ export function sameOrigin({ headers, url }: Pick<PayloadRequest, 'headers' | 'u
   // loopback listener or the machine. Never derive allowed hosts from X-Forwarded-*.
   const request = URL.parse(url ?? '')
   const host = headers.get('host')?.toLowerCase() ?? request?.host
-  const domain = sites[contentSite].domain
   if (host === domain || host === `www.${domain}`) return origin === `https://${host}`
 
   const local = URL.parse(origin)

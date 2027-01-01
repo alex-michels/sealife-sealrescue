@@ -1,3 +1,4 @@
+import { consentLogNotice } from '@/site/consentLogNotice'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { chromeLocale, isRouteLocale, type RouteLocale } from '@/i18n/config'
@@ -38,6 +39,12 @@ export default async function CookiesPage({
         <p>{t(ui, 'cookiesIntro')}</p>
         <p>{t(ui, 'cookiesPlausible')}</p>
         <p>{t(ui, 'cookiesWithdraw')}</p>
+        <section lang={locale}>
+          <h2>{consentLogNotice[locale].heading}</h2>
+          {consentLogNotice[locale].paragraphs.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
       </div>
       <CookieControls lang={ui} site={site} />
     </div>
