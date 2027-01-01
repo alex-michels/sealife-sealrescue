@@ -98,13 +98,14 @@ it('EU-11 · displayed evidence follows a specific blurb and never certifies a d
       data: {
         description: description('Текст для проверки'),
         provenance: { aiTranslated: true },
+        approveTranslation: true,
         _status: 'published',
       },
     })
     const [ru] = await readCenters('ru', slug)
     expect(ru.provenance).toMatchObject({
       aiTranslated: true,
-      humanReviewed: false,
+      humanReviewed: true,
       sourceVerified: false,
     })
     const changed = await payload.update({

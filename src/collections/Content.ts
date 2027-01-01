@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { readPublishedOrStaff, canCreateContent, canUpdateContent, isEditor } from '../access/roles'
+import { contributorDraft } from '../hooks/contributorDraft'
 import { forceAgentDrafts, trackTranslationStatus, stampPublishedAt } from '../hooks/contentHooks'
 import { topicSelectOptions } from '../content/topics'
 import { provenanceField, sourcesField } from '../fields/provenance'
@@ -22,6 +23,7 @@ export const Content: CollectionConfig = {
     delete: isEditor, // агент удалять не может
   },
   hooks: {
+    beforeOperation: [contributorDraft],
     beforeChange: [forceAgentDrafts, trackTranslationStatus, stampPublishedAt],
   },
   fields: [

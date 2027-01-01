@@ -9,6 +9,7 @@ import { getSection } from '@/site/sections'
 import { socialMetadata } from '@/site/social'
 import { publicCard } from '@/site/shareCardPath'
 import { findGameBySlug, gameLocales } from '@/app/(frontend)/_components/content/getGames'
+import { AiBadge } from '@/app/(frontend)/_components/content/AiBadge'
 import { Cover } from '@/app/(frontend)/_components/content/Cover'
 import { friendScore } from '../../../../../../../public/games/seal-hunt-v1/core/hunt.js'
 import { HunterPlayer } from './HunterPlayer'
@@ -81,6 +82,7 @@ export default async function GameDetail({
             title={game.title}
             locale={locale}
           />
+          <AiBadge locale={locale} provenance={game.provenance} />
           {excerpt}
           {instructions}
         </article>
@@ -106,6 +108,7 @@ export default async function GameDetail({
         <h1 className="mt-2 text-4xl">{game.title}</h1>
 
         {cover}
+        <AiBadge locale={locale} provenance={game.provenance} />
         {excerpt}
 
         {/* Встраиваемая статическая игра из /public, либо canvas-заглушка (DESIGN_BRIEF §13). */}

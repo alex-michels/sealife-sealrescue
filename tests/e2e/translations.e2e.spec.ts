@@ -141,3 +141,33 @@ test('M3-T12 · viewer gets no comparison link or draft in HTML or RSC', async (
   if (flight.ok()) expect(flight.headers()['content-type']).toContain('text/x-component')
   expect((await flight.text()).includes(marker)).toBe(false)
 })
+
+test('M1-T08 · filter game drafts by missing translation and inspect the source', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  const slug = 'translate-' + randomUUID()
+  const game = await payload.create({
+    collection: 'games',
+    draft: true,
+    locale: 'en',
+    data: { slug, title: 'Check a game ' + slug, _status: 'draft' },
+  })
+  try {
+    await signIn(page, 'translator')
+    await page.goto(BASE + route + '?collection=games&state=missing')
+    const row = page.getByRole('row').filter({ hasText: slug })
+    await expect(row.getByText('Missing', { exact: true })).toBeVisible()
+    await row.getByRole('link', { name: slug }).click()
+    await expect(page.getByRole('table', { name: 'Translation comparison' })).toContainText(
+      'Check a game ' + slug,
+    )
+    await expect(page.getByText('Translation missing', { exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Open RU in editor' })).toHaveAttribute(
+      'href',
+      '/admin/collections/games/' + game.id + '?locale=ru',
+    )
+  } finally {
+    await payload.delete({ collection: 'games', id: game.id })
+  }
+})

@@ -322,6 +322,23 @@ export interface RescueCenter {
         id?: string | null;
       }[]
     | null;
+  /**
+   * EN → RU
+   */
+  translationStatus?: string | null;
+  translationReview?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * In RU, compare every field with EN. Check once and save the draft. Publish separately.
+   */
+  approveTranslation?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -640,6 +657,23 @@ export interface Species {
    * Источники по виду (Red List, справочники, публикации). Обязательны для утверждений о статусе и биологии — см. BIO-13/BIO-14.
    */
   sources?: (number | Source)[] | null;
+  /**
+   * EN → RU
+   */
+  translationStatus?: string | null;
+  translationReview?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * In RU, compare every field with EN. Check once and save the draft. Publish separately.
+   */
+  approveTranslation?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -717,6 +751,23 @@ export interface Quiz {
      */
     lastHumanVerifiedAt?: string | null;
   };
+  /**
+   * EN → RU
+   */
+  translationStatus?: string | null;
+  translationReview?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * In RU, compare every field with EN. Check once and save the draft. Publish separately.
+   */
+  approveTranslation?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -779,6 +830,52 @@ export interface Game {
    * Standalone-заглушка «Coming soon»: ВКЛ — прямой URL игры (или её vanity-поддомен вида *.sealife.info) показывает атмосферный фон без игры и надпись «Coming soon». ВЫКЛ (по умолчанию) — игра доступна как обычно. НЕ влияет на iframe-встраивание на sealife.info. Игра перечитывает флаг при загрузке страницы (кэш до 60 с).
    */
   standaloneComingSoon?: boolean | null;
+  /**
+   * Происхождение текста игры на выбранном языке.
+   */
+  provenance?: {
+    /**
+     * Черновик этого текста готовил AI (человек редактировал).
+     */
+    aiAssisted?: boolean | null;
+    /**
+     * Эта локаль — машинный перевод с исходной локали.
+     */
+    aiTranslated?: boolean | null;
+    /**
+     * Факты этого текста перепроверял агент по внешним источникам.
+     */
+    aiChecked?: boolean | null;
+    /**
+     * Человек вычитал именно эту локаль. Ставит только editor/admin.
+     */
+    humanReviewed?: boolean | null;
+    /**
+     * Кто вычитал эту локаль.
+     */
+    reviewedBy?: (number | null) | User;
+    /**
+     * Когда вычитана эта локаль.
+     */
+    reviewedAt?: string | null;
+  };
+  /**
+   * EN → RU
+   */
+  translationStatus?: string | null;
+  translationReview?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * In RU, compare every field with EN. Check once and save the draft. Publish separately.
+   */
+  approveTranslation?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1271,6 +1368,9 @@ export interface RescueCentersSelect<T extends boolean = true> {
         fingerprint?: T;
         id?: T;
       };
+  translationStatus?: T;
+  translationReview?: T;
+  approveTranslation?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1372,6 +1472,9 @@ export interface SpeciesSelect<T extends boolean = true> {
         lastHumanVerifiedAt?: T;
       };
   sources?: T;
+  translationStatus?: T;
+  translationReview?: T;
+  approveTranslation?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1414,6 +1517,9 @@ export interface QuizzesSelect<T extends boolean = true> {
         lastAgentCheckedAt?: T;
         lastHumanVerifiedAt?: T;
       };
+  translationStatus?: T;
+  translationReview?: T;
+  approveTranslation?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1445,6 +1551,19 @@ export interface GamesSelect<T extends boolean = true> {
   coverSeed?: T;
   order?: T;
   standaloneComingSoon?: T;
+  provenance?:
+    | T
+    | {
+        aiAssisted?: T;
+        aiTranslated?: T;
+        aiChecked?: T;
+        humanReviewed?: T;
+        reviewedBy?: T;
+        reviewedAt?: T;
+      };
+  translationStatus?: T;
+  translationReview?: T;
+  approveTranslation?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

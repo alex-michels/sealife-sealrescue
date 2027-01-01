@@ -23,8 +23,7 @@ import type { Field, GroupField } from 'payload'
  * локали и хранит его в `localeStatus[].sourceHash`. Две копии одного хэша неизбежно разъедутся
  * (тот же класс проблемы, что дублирование списков слов между `alias.js` и `leaderboard.ts`).
  * Поэтому источником правды остаётся `localeStatus[].sourceHash`.
- * ⚠️ Следствие: у коллекций без `localeStatus` (`species`, `quizzes`) хэша исходника сегодня нет
- * вообще — расширение `trackTranslationStatus` на них остаётся в M1-T08.
+ * Для видов, квизов, игр и описаний центров исходная версия привязана к translationReview (M1-T08).
  *
  * Поля заполняются человеком в админке и агентом (M2-T09); `agent` физически не может выставить
  * `humanReviewed` — ему закрыт доступ на уровне поля (`isEditorField`).
@@ -72,7 +71,7 @@ export function provenanceField(): GroupField {
         type: 'relationship',
         relationTo: 'users',
         localized: true,
-        access: { create: isEditorField, update: isEditorField },
+        access: { read: isEditorField, create: isEditorField, update: isEditorField },
         admin: { description: 'Кто вычитал эту локаль.' },
       },
       {
