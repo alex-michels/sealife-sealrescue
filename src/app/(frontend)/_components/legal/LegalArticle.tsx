@@ -7,9 +7,11 @@ export function LegalArticle({ doc, lang }: { doc: LegalDoc; lang: LegalLang }) 
       <h1 className="text-4xl">{doc.title}</h1>
 
       {/* Плейсхолдер-контент нельзя выдавать за финальный. */}
-      <p className="mt-4 rounded-card border border-border-cool bg-surface-info px-4 py-3 text-sm text-text">
-        ⚠ {draftNote[lang]}
-      </p>
+      {draftNote[lang].trim() && (
+        <p className="mt-4 rounded-card border border-border-cool bg-surface-info px-4 py-3 text-sm text-text">
+          ⚠ {draftNote[lang]}
+        </p>
+      )}
 
       <div className="article-body mt-8">
         {doc.sections.map((section, i) => (

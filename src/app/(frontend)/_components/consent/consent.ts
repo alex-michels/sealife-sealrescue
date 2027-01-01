@@ -6,7 +6,8 @@
  * трекеров: при апдейте старое согласие игнорируется и спрашивается заново.
  */
 export const CONSENT_COOKIE = 'sl-consent'
-export const CONSENT_VERSION = 1
+import { CONSENT_VERSION } from '@/site/consentVersion'
+export { CONSENT_VERSION }
 export const CONSENT_EVENT = 'sl-consent-change'
 const MAX_AGE = 60 * 60 * 24 * 180 // ~6 месяцев
 export const REACTION_CONSENT_COOKIE = 'sl-reaction-consent'
@@ -26,11 +27,11 @@ function readCookie(name: string): string | null {
 
 /** Separate strictly necessary preference. No analytics choice grants reaction storage. */
 export function hasReactionConsent() {
-  return readCookie(REACTION_CONSENT_COOKIE) === 'granted.v1'
+  return readCookie(REACTION_CONSENT_COOKIE) === `granted.v${CONSENT_VERSION}`
 }
 
 export function writeReactionConsent(enabled: boolean): boolean {
-  const choice = enabled ? 'granted.v1' : 'denied.v1'
+  const choice = (enabled ? 'granted.v' : 'denied.v') + CONSENT_VERSION
   try {
     const secure = window.location.protocol === 'https:' ? '; Secure' : ''
     document.cookie = `${REACTION_CONSENT_COOKIE}=${choice}; Path=/; Max-Age=${REACTION_MAX_AGE}; SameSite=Lax${secure}`
@@ -44,7 +45,8 @@ export function writeReactionConsent(enabled: boolean): boolean {
 export function getConsent(): ConsentValue | null {
   const raw = readCookie(CONSENT_COOKIE)
   if (!raw) return null
-  const [value, version] = raw.split('.')
+  const [value, version, ...extra] = raw.split('.')
+  if (extra.length) return null
   if (version !== `v${CONSENT_VERSION}`) return null
   return value === 'granted' || value === 'denied' ? value : null
 }
@@ -53,7 +55,8 @@ export function getConsent(): ConsentValue | null {
 export function setConsent(value: ConsentValue): void {
   if (typeof document === 'undefined') return
   try {
-    document.cookie = `${CONSENT_COOKIE}=${value}.v${CONSENT_VERSION}; path=/; max-age=${MAX_AGE}; samesite=lax`
+    const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${CONSENT_COOKIE}=${value}.v${CONSENT_VERSION}; path=/; max-age=${MAX_AGE}; samesite=lax${secure}`
   } catch {
     // A blocked cookie cannot enable analytics or prevent opting out of other storage.
     return
