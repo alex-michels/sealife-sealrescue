@@ -5,7 +5,8 @@ import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
 import { t } from '@/i18n/ui'
 import { buttonClasses } from '../ui/Button'
-import { CONSENT_EVENT, getConsent, setConsent } from './consent'
+import { CONSENT_EVENT, getConsent } from './consent'
+import { choiceError, decideAnalytics } from './decide'
 
 /**
  * Баннер согласия на аналитику (M0-T11, opt-in).
@@ -17,6 +18,11 @@ import { CONSENT_EVENT, getConsent, setConsent } from './consent'
 export function ConsentBanner({ locale }: { locale: Locale }) {
   // По умолчанию считаем «решено», чтобы не мелькать у тех, кто уже выбрал;
   // реальное состояние выставляем после монтирования.
+  const [failed, setFailed] = useState(false)
+  const choose = async (value: 'granted' | 'denied') => {
+    setFailed(false)
+    if (!(await decideAnalytics(value, 'banner'))) setFailed(true)
+  }
   const [decided, setDecided] = useState(true)
 
   useEffect(() => {
@@ -40,18 +46,19 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
           {t(locale, 'consentMore')}
         </Link>
       </p>
+      {failed && <p role="alert">{choiceError(locale)}</p>}
       {/* Равнозначные кнопки: одинаковый размер и стиль (требование Германии). */}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
         <button
           type="button"
-          onClick={() => setConsent('denied')}
+          onClick={() => void choose('denied')}
           className={buttonClasses('primary', 'md', 'w-full sm:w-auto')}
         >
           {t(locale, 'consentDecline')}
         </button>
         <button
           type="button"
-          onClick={() => setConsent('granted')}
+          onClick={() => void choose('granted')}
           className={buttonClasses('primary', 'md', 'w-full sm:w-auto')}
         >
           {t(locale, 'consentAccept')}

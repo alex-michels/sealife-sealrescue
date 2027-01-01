@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react'
 import type { Locale } from '@/i18n/config'
 import type { SiteId } from '@/site/config'
 import { buttonClasses } from '../ui/Button'
-import { CONSENT_EVENT, getConsent, setConsent, type ConsentValue } from './consent'
-import { ReactionMemorySetting, setReactionMemoryEnabled } from './reactionMemory'
+import { CONSENT_EVENT, getConsent, type ConsentValue } from './consent'
+import { ReactionMemorySetting, chooseReactionMemory } from './reactionMemory'
+import { choiceError, decideAnalytics } from './decide'
 
 /**
  * Управление согласием на странице cookies (M0-T11): просмотр и отзыв в любой момент
@@ -36,6 +37,7 @@ const LABELS: Record<
 }
 
 export function CookieControls({ lang, site }: { lang: Locale; site: SiteId }) {
+  const [failed, setFailed] = useState(false)
   const [value, setValue] = useState<ConsentValue | null>(null)
   const L = LABELS[lang]
 
@@ -46,9 +48,12 @@ export function CookieControls({ lang, site }: { lang: Locale; site: SiteId }) {
     return () => window.removeEventListener(CONSENT_EVENT, update)
   }, [])
 
-  const choose = (next: ConsentValue) => {
+  const choose = (next: ConsentValue, all = false) => {
+    setFailed(false)
     const wasGranted = getConsent() === 'granted'
-    setConsent(next)
+    void decideAnalytics(next, all ? 'reject_all' : 'settings').then((ok) => {
+      if (!ok) setFailed(true)
+    })
     // Отзыв уже выданного согласия — перезагружаем, чтобы выгрузить уже загруженный Plausible.
     if (next === 'denied' && wasGranted) window.location.reload()
   }
@@ -60,9 +65,10 @@ export function CookieControls({ lang, site }: { lang: Locale; site: SiteId }) {
       <p className="text-sm">
         {L.status} <strong>{statusLabel}</strong>
       </p>
+      {failed && <p role="alert">{choiceError(lang)}</p>}
       {site === 'sealife' && (
         <div className="mt-4">
-          <ReactionMemorySetting locale={lang} />
+          <ReactionMemorySetting locale={lang} settings />
         </div>
       )}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -87,8 +93,8 @@ export function CookieControls({ lang, site }: { lang: Locale; site: SiteId }) {
             type="button"
             className={buttonClasses('primary', 'md')}
             onClick={() => {
-              setReactionMemoryEnabled(false)
-              choose('denied')
+              void chooseReactionMemory(false, 'reject_all')
+              choose('denied', true)
             }}
           >
             {L.rejectAll}
