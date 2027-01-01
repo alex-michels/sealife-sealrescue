@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Quiet Cove</title>
+    <link rel="stylesheet" href="./game.css" />
+    <script type="module" src="./game.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="name">Quiet Cove</h1>
+        <span class="language"
+          ><a lang="en" href="?lang=en">EN</a><a lang="ru" href="?lang=ru">RU</a></span
+        >
+        <button id="pause" type="button" disabled>Pause</button>
+      </header>
+      <div class="scene">
+        <div id="bay" aria-hidden="true"></div>
+        <span id="loading" role="status">…</span>
+        <div class="counter"><span id="visitors"></span><strong id="count"></strong></div>
+        <div id="overlay" hidden>
+          <strong id="notice"></strong>
+          <button id="resume" type="button"></button>
+        </div>
+      </div>
+      <div class="bar">
+        <div>
+          <span id="tide"></span>
+          <strong id="supply"></strong>
+        </div>
+        <button id="help" type="button"></button>
+      </div>
+      <div class="progress">
+        <p id="next"></p>
+        <div class="track" aria-hidden="true"><div id="bar"></div></div>
+      </div>
+      <div id="projects"></div>
+      <p id="report" role="status" aria-atomic="true"></p>
+      <footer><span id="session"></span><span id="legal"></span></footer>
+      <noscript>Turn on JavaScript to play. Для игры нужен JavaScript.</noscript>
+    </main>
+  </body>
+</html>

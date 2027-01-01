@@ -89,6 +89,12 @@ describe('SH-15 · embedded Seal The Hunter', () => {
     },
   )
 
+  it('EU-05 · does not mount a game record with an unreviewed slug', async () => {
+    const page = await openGame('en', 'unknown')
+    expect(page.container.querySelector('iframe')).toBeNull()
+    expect(page.getByText('This game is currently unavailable.')).toBeTruthy()
+  })
+
   it('leaves other games in their original inline frame', async () => {
     const page = await openGame('en', 'seal-run', '45')
     expect(page.queryByRole('dialog')).toBeNull()
