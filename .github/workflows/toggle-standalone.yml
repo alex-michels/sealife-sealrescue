@@ -1,12 +1,8 @@
 name: Toggle game standalone
 
-# SH-14: включить/выключить standalone-версию игры («Coming soon»-заглушка) в БД, на которую
-# указывает секрет DATABASE_URI. Нужен, потому что админка НЕ доступна с alpha-домена
-# (allowlist в deploy/Caddyfile пропускает только игровые endpoints) — это админ-операция
-# «с кнопки» в Actions, тот же паттерн, что Seed database.
-#
-# coming_soon → standalone показывает заглушку; live → игра доступна.
-# iframe-встраивание на sealife.info флаг не читает. Кэш конфига — до 60 секунд.
+# Only a separate, disposable QA database. Never configure a production connection here.
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
@@ -33,15 +29,25 @@ concurrency:
 
 jobs:
   toggle:
+    if: github.ref == 'refs/heads/main'
+    environment: qa-data
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           check-latest: true
           cache: npm
+
+      - name: Confirm the dedicated QA data environment
+        env:
+          DATA_TARGET: ${{ vars.DATA_TARGET }}
+        run: test "$DATA_TARGET" = qa-data
 
       - run: npm ci
 
@@ -55,5 +61,5 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
           GAME: ${{ inputs.game }}
-          DATABASE_URI: ${{ secrets.DATABASE_URI }}
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          DATABASE_URI: ${{ secrets.QA_DATABASE_URI }}
+          PAYLOAD_SECRET: ${{ secrets.QA_PAYLOAD_SECRET }}

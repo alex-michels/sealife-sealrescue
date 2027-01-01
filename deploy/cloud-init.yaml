@@ -1,23 +1,15 @@
 #cloud-config
-# Day-0 bootstrap for a fresh Ubuntu box so CI/Ansible can take over (see docs/INFRA.md).
-# It creates the `deploy` user with your SSH key + passwordless sudo, locks down root/password
-# SSH, installs Python (for Ansible), and sets a minimal firewall. Everything else (Node, Caddy,
-# the app) is done afterwards by the "Configure VPS (Ansible)" workflow.
-#
-# Apply by REINSTALLING the instance with this as user-data (a fresh box has nothing to lose):
-#   cntb reinstall instance <instanceId> --imageId <ubuntu-imageId> --userData @deploy/cloud-init.yaml
-# …or paste this file into the Contabo panel's Reinstall → Cloud-Init / user-data field.
-#
-# >>> REPLACE the ssh key below with YOUR deploy PUBLIC key (contents of ~/.ssh/sealife_deploy.pub).
-
+# For a NEW server only. Replace the placeholder with a separate administrator's PUBLIC key
+# in a private copy and verify that a recovery console is available before provisioning.
+# No SSH key for application releases may belong to this account.
 users:
-  - name: deploy
+  - name: sealops
     groups: [sudo]
     shell: /bin/bash
-    lock_passwd: true                 # key-only login (no password)
-    sudo: "ALL=(ALL) NOPASSWD:ALL"    # passwordless sudo so CI/Ansible run non-interactively
+    lock_passwd: true
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
     ssh_authorized_keys:
-      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBIAuwMLQWe6O+yo6OfQqNJ4mDJBQa6s8+0nsXQKhuwp sealife-ci-deploy
+      - REPLACE_WITH_INFRASTRUCTURE_PUBLIC_KEY
 
 # Lock down SSH: no root login, key-only (no passwords).
 disable_root: true

@@ -66,6 +66,7 @@
 | [COMPLIANCE_EU_DE.md](COMPLIANCE_EU_DE.md) | EU/DE-комплаенс: Impressum, GDPR/TDDDG, DSA, AI Act |
 | [Резервная копия PostgreSQL](postgres-backup.md) | Ежедневный таймер, проверка восстановления и прав доступа (M0-T06) |
 | [media-delivery.md](media-delivery.md) | Обложки, варианты Sharp, зеркало Contabo и проверка CDN (M0-T04) |
+| [Секреты](secrets.md) | SOPS, права, окружения GitHub и ротация ключей (M0-T05) |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Хостинг (Contabo VPS), [Ручной выпуск из main](releases.md) (Next standalone → Caddy + systemd), окружения (Neon dev / self-hosted prod), частное QA, отключённая альфа игры. Инфра-конфиги — [`deploy/`](../deploy/) |
 | [Домены и прокси](domains.md) | Подготовка DNS, TLS, кэш и проверка Caddy (M0-T03) |
 | [INFRA.md](INFRA.md) | IaC-стратегия: day‑0 vs day‑2, слои (Terraform / cloud-init / Ansible / Actions / justfile), Postgres без reinstall, media на object storage, хостинг AI-агентов (OpenClaw), секреты, дорожная карта |

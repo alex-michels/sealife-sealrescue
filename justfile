@@ -11,15 +11,15 @@ default:
 
 # Dry-run the server config (no changes) — run this before `configure`
 configure-check:
-    cd {{ansible_dir}} && ansible-playbook site.yml --check --diff
+    cd {{ansible_dir}} && ansible-playbook -i inventory.ini.local site.yml --tags app --check
 
-# Apply the server config (idempotent; safe on a live box)
+# Apply the reviewed app role only. Full provisioning needs a separate infrastructure review.
 configure *ARGS:
-    cd {{ansible_dir}} && ansible-playbook site.yml {{ARGS}}
+    cd {{ansible_dir}} && ansible-playbook -i inventory.ini.local site.yml --tags app {{ARGS}}
 
 # Connectivity check to the box(es)
 ping:
-    cd {{ansible_dir}} && ansible all -m ping
+    cd {{ansible_dir}} && ansible -i inventory.ini.local all -m ping
 
 # Snapshot the VPS via Contabo before a risky change:  just snapshot <instanceId> "before postgres"
 snapshot id name:
@@ -29,6 +29,6 @@ snapshot id name:
 deploy:
     gh workflow run deploy.yml --ref main -f target=qa -f health_bootstrap=false
 
-# SSH in as deploy:  just ssh <host-or-ip>
+# SSH as the dedicated administrator:  just ssh <host-or-ip>
 ssh host:
-    ssh -i ~/.ssh/sealife_deploy deploy@{{host}}
+    ssh -i ~/.ssh/sealife_ops sealops@{{host}}

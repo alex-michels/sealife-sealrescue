@@ -184,6 +184,9 @@
 ---
 
 ## 3. Секреты и окружения
+
+[Установка SOPS, смена ключей и перенос со старой учётной записи](secrets.md).
+
 * Секреты — не в гите; `.env.example` без значений. Ключи: `DATABASE_URI`, `PAYLOAD_SECRET`,
   `SERVER_URL`, `NEXT_PUBLIC_PLAUSIBLE_SRC`.
 * `PAYLOAD_SECRET` на prod **должен отличаться** от dev (он же подписывает анти-чит play-token
@@ -235,10 +238,10 @@
 
 Бокс: **Contabo Cloud VPS 10 SSD** (4 vCPU / 8 GB / 150 GB, EU). Изначально есть только `root`.
 
-1. **Hardening.** Создать non-root `deploy` (sudo, вход по SSH-ключу); отключить вход root по SSH и
+1. **Hardening.** Создать отдельного администратора `sealops` (sudo, вход по SSH-ключу); отключить вход root по SSH и
    пароли; `ufw allow 22,80,443`; `fail2ban`; `unattended-upgrades`.
    Узкий sudo для деплоя — `/etc/sudoers.d/sealife`:
-   `deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife, /usr/bin/systemctl stop sealife`.
+   `deploy-sealife ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife, /usr/bin/systemctl stop sealife`.
 2. **Пакеты.** Node 24 LTS (совпадает с Node сборки в CI; Node 20 — EOL, Node 25 — нечётный/не-LTS,
    не использовать), Caddy (офиц. репозиторий). PostgreSQL на боксе **не нужен**, пока БД на Neon
    (см. ниже). Self-hosted Postgres ставим позже, перед prod-сайтами (§2, §7).
@@ -252,7 +255,7 @@
 7. **Начальные данные игр.** Если в новой БД есть только схема, при отправке очков лидерборд отвечает
    `unknown_game`, пока нет строки `games`. Перед заполнением сверьте целевую БД и список игр.
    * Проще всего — GitHub **Actions → «Seed database» → `baseline`** (`.github/workflows/seed.yml`;
-     бежит против секрета `DATABASE_URI`).
+     только тестовые данные, окружение `qa-data` и секрет `QA_DATABASE_URI`).
    * Или локально `npm run seed:baseline` на Node из `.nvmrc` с `DATABASE_URI` нужной БД.
    В обоих режимах `seedGames` создаёт либо обновляет игры по slug и ставит статус
    `published`. Повторный запуск может затереть изменения в текстах RU/EN и настройках
@@ -280,7 +283,8 @@
 [Подготовка окружений, сборка, репетиция восстановления схемы и откат](releases.md).
 Сборка Test и Deploy использует одноразовый PostGIS. Значения из GitHub Environments
 доступны только в шаге выпуска после согласования. Доступ к базе приложения в Deploy
-имеет процесс на VPS. Ручные операции Seed и Toggle с их настройками проверяйте отдельно.
+имеет процесс на VPS. Ручные операции Seed и Toggle из Actions ограничены окружением qa-data.
+Configure и Shutdown используют отдельный административный ключ из infrastructure.
 
 ## 7. Бэкапы
 
@@ -357,7 +361,7 @@ Payload пишет предупреждение в лог и молча игно
 5. **Закрыть/открыть standalone-игру («Coming soon», SH-14):** Actions → **Toggle game
    standalone** → mode `coming_soon`/`live` + игра (с game-only хоста админка недоступна —
    allowlist; workflow пишет флаг `games.standaloneComingSoon` прямо в БД из
-   `DATABASE_URI`, тот же паттерн, что Seed). Локальный эквивалент против нужной БД:
+   `QA_DATABASE_URI` в qa-data, как и Seed). Локальный эквивалент против нужной БД:
    `npm run game:standalone -- coming_soon seal-the-hunter`. Кэш конфига — до 60 с.
    iframe на sealife.info не затрагивается. Сиды флаг НЕ трогают и выбор не перетирают.
 

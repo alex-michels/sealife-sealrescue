@@ -1,30 +1,33 @@
 name: Configure VPS (Ansible)
 
-# Manually-triggered day-2 server configuration (idempotent). The frequent app deploys are
-# handled by deploy.yml; THIS runs the Ansible playbook (base/node/caddy/app, later postgres)
-# from a Linux runner so you don't need WSL. See infra/ansible/ + docs/INFRA.md.
-#
-# Required secrets (same as deploy.yml, plus the values written into the env file):
-#   SSH_HOST, SSH_USER, SSH_KEY, DATABASE_URI, PAYLOAD_SECRET
-# DATABASE_URI/PAYLOAD_SECRET are written into /etc/sealife/.env on first apply.
-#
-# Prereq: the `deploy` user (with passwordless sudo) + its public key already exist on the box —
-# provisioned by deploy/cloud-init.yaml (cntb reinstall) or a one-time manual root bootstrap.
-# (If you instead give `deploy` password-protected sudo, add a SUDO_PASSWORD secret and pass
-#  --extra-vars "ansible_become_password=${{ secrets.SUDO_PASSWORD }}" below.)
+# Manual infrastructure changes on main only, using a separate administrative identity.
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Apply only the app layout or all server roles, including firewall and SSH
+        type: choice
+        options: [app, full]
+        default: app
+        required: true
 
 concurrency:
-  group: configure-vps
+  group: deploy-main
   cancel-in-progress: false
 
 jobs:
   configure:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: infrastructure
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
@@ -36,20 +39,14 @@ jobs:
           python -m pip install ansible==15.1.0
           ansible-galaxy collection install -r infra/ansible/requirements.yml
 
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/sealife_deploy
-          chmod 600 ~/.ssh/sealife_deploy
-          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
-
-      - name: Run playbook
-        working-directory: infra/ansible
-        run: |
-          printf '[sealife]\n%s ansible_user=%s\n' \
-            "${{ secrets.SSH_HOST }}" "${{ secrets.SSH_USER }}" > /tmp/ci-inventory.ini
-          ansible-playbook site.yml \
-            -i /tmp/ci-inventory.ini \
-            --private-key ~/.ssh/sealife_deploy \
-            --extra-vars "database_uri=${{ secrets.DATABASE_URI }}" \
-            --extra-vars "payload_secret=${{ secrets.PAYLOAD_SECRET }}"
+      - name: Run the selected administrator playbook
+        env:
+          OPS_PROFILE: ${{ inputs.profile }}
+          RELEASE_PUBLIC_KEY: ${{ vars.RELEASE_PUBLIC_KEY }}
+          QA_RELEASE_PUBLIC_KEY: ${{ vars.QA_RELEASE_PUBLIC_KEY }}
+          OPS_HOST: ${{ secrets.OPS_SSH_HOST }}
+          OPS_USER: ${{ secrets.OPS_SSH_USER }}
+          OPS_KEY: ${{ secrets.OPS_SSH_KEY }}
+          OPS_KNOWN_HOSTS: ${{ secrets.OPS_KNOWN_HOSTS }}
+          OPS_ENV: ${{ vars.OPS_ENV }}
+        run: bash scripts/run-infrastructure.sh configure

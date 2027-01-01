@@ -82,6 +82,25 @@ jobs:
       - name: Validate Caddy profiles and offline DNS fixtures
         run: node --test tests/domains/*.test.mjs
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check deployment and QA playbook syntax
+        run: |
+          python -m pip install --quiet ansible==15.1.0
+          cd infra/ansible
+          for play in site.yml shutdown.yml secrets.yml; do ansible-playbook -i inventory.ini "$play" --syntax-check; done
+      - name: Verify SOPS runtime delivery in an isolated Linux container
+        run: |
+          bash -n scripts/run-infrastructure.sh
+          bash tests/secrets/ssh.sh
+          tools=$(mktemp -d "$RUNNER_TEMP/sea-fixture-XXXXXXXX")
+          curl --proto '=https' --proto-redir '=https' --retry 3 -fsSL -o "$tools/sops" https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64
+          curl --proto '=https' --proto-redir '=https' --retry 3 -fsSL -o "$tools/age.tar.gz" https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          docker run --rm --network none -e CREDENTIAL_TEST=synthetic \
+            -v "$tools:/tools:ro" -v "$PWD/scripts:/suite/scripts:ro" -v "$PWD/tests/secrets:/suite/tests/secrets:ro" \
+            -w /suite node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 \
+            bash -ec 'node --test tests/secrets/*.test.mjs; bash tests/secrets/provider.sh'
       - name: Test release activation and rollback without a VPS
         run: |
           for file in scripts/{prepare-release,rehearse-schema,send-release}.sh; do bash -n "$file"; done

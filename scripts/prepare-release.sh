@@ -10,7 +10,7 @@ if find "$dir" -maxdepth 1 -name '.env*' -print -quit | grep -q .; then
   exit 1
 fi
 mkdir "$dir/.release"
-cp scripts/release-schema.mjs scripts/release.mjs scripts/deploy-smoke.mjs "$dir/.release/"
+cp scripts/runtime-settings.mjs scripts/release-schema.mjs scripts/release.mjs scripts/deploy-smoke.mjs "$dir/.release/"
 node scripts/release-schema.mjs --write-reference "$dir/.release/schema.json"
 (
   cd "$dir"
