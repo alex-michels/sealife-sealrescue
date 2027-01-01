@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { buttonClasses } from '@/app/(frontend)/_components/ui/Button'
 import type { Locale } from '@/i18n/config'
@@ -70,6 +70,10 @@ export function SearchForm({ site, locale }: { site: SiteId; locale: Locale }) {
   } | null>(null)
   const button = buttonClasses('primary')
   const loading = state === 'loading'
+  useEffect(() => {
+    if (answer && state === 'ready') heading.current?.focus()
+  }, [answer, state])
+
   async function run(query: string, page: number) {
     if (pending.current) return
     pending.current = true
@@ -92,7 +96,6 @@ export function SearchForm({ site, locale }: { site: SiteId; locale: Locale }) {
       const data: SearchResponse = await response.json()
       setAnswer({ data, query, page })
       setState('ready')
-      requestAnimationFrame(() => heading.current?.focus())
     } catch {
       setState('error')
     } finally {

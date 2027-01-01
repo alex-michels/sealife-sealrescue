@@ -21,6 +21,7 @@ test('M4-T06 · submit by keyboard, isolate the search from URL history, recover
   await page.unroute('**/api/site-search')
   await input.fill('Центры')
   await input.press('Enter')
+  await expect(page.getByRole('heading', { name: /Результаты поиска/ })).toBeFocused()
   await expect(page.locator('main li a[href="/ru/rescue-centers"]')).toBeVisible()
 })
 
@@ -40,5 +41,6 @@ test('M4-T06 · find pages on the English site and expose no backend details', a
   expect(await page.content()).not.toContain('sl_public_v1_')
   await page.getByRole('searchbox').fill('unfindablestringfixture')
   await page.getByRole('searchbox').press('Enter')
+  await expect(page.getByRole('heading', { name: /Search results/ })).toBeFocused()
   await expect(page.getByText('No results. Try a different word.')).toBeVisible()
 })
