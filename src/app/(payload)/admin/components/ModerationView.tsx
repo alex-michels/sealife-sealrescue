@@ -6,6 +6,7 @@ import type { AdminViewServerProps, PayloadRequest } from 'payload'
 import { Suspense } from 'react'
 import { z } from 'zod'
 import type { Locale } from '@/i18n/config'
+import { publicLocation, reviewKind } from '@/report/location'
 import { validMessage } from '@/report/fields'
 import { ModerationActions } from './ModerationActions'
 
@@ -34,6 +35,8 @@ const copy = {
     correction: 'Correction',
     new_center: 'New center',
     report: 'Report',
+    notice: 'Content report',
+    appeal: 'Appeal',
     other: 'Other',
     hidden: 'Text hidden. Open the submission to review it.',
     submitted: 'Submitted',
@@ -68,6 +71,8 @@ const copy = {
     correction: 'Правка',
     new_center: 'Новый центр',
     report: 'Жалоба',
+    notice: 'Жалоба на материал',
+    appeal: 'Обжалование',
     other: 'Другое',
     hidden: 'Текст скрыт. Откройте карточку обращения для проверки.',
     submitted: 'Получено',
@@ -156,48 +161,60 @@ async function Queue({ req, language, page, url, status }: ListProps & { status:
       ...options(req, page),
       collection: 'user-submissions',
       where: { status: { equals: status } },
-      select: { submissionType: true, content: true, createdAt: true, updatedAt: true },
+      select: {
+        submissionType: true,
+        relatedCollection: true,
+        relatedId: true,
+        content: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     })
     .catch(() => null)
   if (!result) return <LoadError language={language} url={url} page={page} />
   return (
     <>
       {!result.docs.length && <p role="status">{t.empty}</p>}
-      {result.docs.map(({ id, submissionType, content, createdAt, updatedAt }) => (
-        <article
-          key={id}
-          aria-labelledby={`submission-${id}`}
-          style={{ borderTop: '1px solid var(--theme-border-color)', paddingBlock: '1rem' }}
-        >
-          <div style={links}>
-            <h2 id={`submission-${id}`} style={{ margin: 0, fontSize: '1.15rem' }}>
-              <Link
-                href={`/admin/collections/user-submissions/${id}`}
-                prefetch={false}
-                style={linkStyle}
-              >
-                {t.submission} #{id}
+      {result.docs.map(
+        ({ id, submissionType, relatedCollection, relatedId, content, createdAt, updatedAt }) => (
+          <article
+            key={id}
+            aria-labelledby={`submission-${id}`}
+            style={{ borderTop: '1px solid var(--theme-border-color)', paddingBlock: '1rem' }}
+          >
+            <div style={links}>
+              <h2 id={`submission-${id}`} style={{ margin: 0, fontSize: '1.15rem' }}>
+                <Link
+                  href={`/admin/collections/user-submissions/${id}`}
+                  prefetch={false}
+                  style={linkStyle}
+                >
+                  {t.submission} #{id}
+                </Link>
+              </h2>
+              <span>{t[reviewKind(relatedCollection) ?? submissionType]}</span>
+              {reviewKind(relatedCollection) && publicLocation(relatedId) && (
+                <span style={{ overflowWrap: 'anywhere' }}>{relatedId}</span>
+              )}
+              <Timestamp value={createdAt} language={language} />
+              <Link href={`${historyUrl}&submissionId=${id}`} prefetch={false} style={linkStyle}>
+                {t.viewHistory}
               </Link>
-            </h2>
-            <span>{t[submissionType]}</span>
-            <Timestamp value={createdAt} language={language} />
-            <Link href={`${historyUrl}&submissionId=${id}`} prefetch={false} style={linkStyle}>
-              {t.viewHistory}
-            </Link>
-          </div>
-          {/* Legacy and staff-created rows can predate validation on the public form. */}
-          <p dir="auto" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            {validMessage(content) ? content : t.hidden}
-          </p>
-          <ModerationActions
-            key={updatedAt}
-            language={language}
-            id={id}
-            status={status}
-            expectedUpdatedAt={updatedAt}
-          />
-        </article>
-      ))}
+            </div>
+            {/* Legacy and staff-created rows can predate validation on the public form. */}
+            <p dir="auto" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              {validMessage(content) ? content : t.hidden}
+            </p>
+            <ModerationActions
+              key={updatedAt}
+              language={language}
+              id={id}
+              status={status}
+              expectedUpdatedAt={updatedAt}
+            />
+          </article>
+        ),
+      )}
       <Pagination language={language} url={url} page={page} total={result.totalPages} />
     </>
   )

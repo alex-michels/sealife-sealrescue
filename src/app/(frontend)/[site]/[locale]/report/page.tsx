@@ -23,7 +23,7 @@ export default async function ReportPage({
   searchParams: SearchParams
 }) {
   const { locale, section } = await requireSection(params, SLUG)
-  const { center } = await searchParams
+  const { center, review } = await searchParams
   return (
     <SectionShell
       locale={locale}
@@ -33,6 +33,7 @@ export default async function ReportPage({
     >
       <ReportForm
         locale={locale}
+        review={review === '1'}
         center={typeof center === 'string' && centerSlug.test(center) ? center : undefined}
         challenge={reportChallenge()}
       />

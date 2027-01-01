@@ -2,12 +2,22 @@ import type { Access, Endpoint } from 'payload'
 import { z } from 'zod'
 import { isEditor } from '../access/roles'
 import { centerSlug, validHandle, validMessage } from '../report/fields'
+import { publicLocation } from '../report/location'
 import { verifyReportToken } from '../report/turnstile'
-import { createMinuteLimiter, readPublicJson } from './publicRequest'
+import { sites } from '../site/config'
+import { createMinuteLimiter, readPublicJson, sameOrigin } from './publicRequest'
 
 const retryAfter = createMinuteLimiter(5, 120)
 
 const reportInput = z.strictObject({
+  site: z.enum(['sealife', 'sealrescue']).default('sealrescue'),
+  review: z
+    .strictObject({
+      kind: z.enum(['notice', 'appeal']),
+      location: z.string().refine(publicLocation),
+      confirmed: z.literal(true),
+    })
+    .optional(),
   submissionType: z.enum(['correction', 'new_center', 'report']),
   message: z.string().trim().refine(validMessage),
   nick: z.string().trim().refine(validHandle).optional(),
@@ -41,8 +51,15 @@ export const submitReport: Endpoint = {
     if (json.status !== 200) return reply(json.status)
     const parsed = reportInput.safeParse(json.value)
     if (!parsed.success) return reply(400)
-    const { submissionType, message, nick, token, center } = parsed.data
-    const verification = await verifyReportToken(token)
+    const { submissionType, message, nick, token, center, review, site } = parsed.data
+    // Older rescue clients may still send an unstructured report. It always goes to review.
+    if (
+      (site === 'sealife' && !review) ||
+      (review && (submissionType !== 'report' || nick !== undefined || center !== undefined))
+    )
+      return reply(400)
+    if (review && !sameOrigin(req, sites[site].domain)) return reply(403)
+    const verification = await verifyReportToken(token, site)
     if (verification !== 'ok') return reply(verification === 'invalid' ? 403 : 503)
 
     try {
@@ -69,6 +86,7 @@ export const submitReport: Endpoint = {
           summary: message.split('\n')[0]!.slice(0, 100),
           content: message,
           contactHandle: nick || null,
+          ...(review && { relatedCollection: 'site-' + review.kind, relatedId: review.location }),
           ...(related && { relatedCollection: 'rescue-centers', relatedId: String(related.id) }),
           status: 'pending',
         },

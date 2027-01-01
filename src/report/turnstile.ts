@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { sites } from '../site/config'
+import { sites, type SiteId } from '../site/config'
 import { reportAction } from './fields'
 
 export type ReportChallenge =
@@ -18,14 +18,16 @@ export function reportChallenge(): ReportChallenge {
   return { mode: 'turnstile', siteKey }
 }
 
-const domain = sites.sealrescue.domain
 const verified = z.object({
   success: z.literal(true),
   action: z.literal(reportAction),
-  hostname: z.enum([domain, `www.${domain}`]),
+  hostname: z.string(),
 })
 
-export async function verifyReportToken(token?: string): Promise<'ok' | 'invalid' | 'unavailable'> {
+export async function verifyReportToken(
+  token: string | undefined,
+  site: SiteId = 'sealrescue',
+): Promise<'ok' | 'invalid' | 'unavailable'> {
   const { mode } = reportChallenge()
   if (mode === 'local') return 'ok'
   if (mode === 'unavailable') return 'unavailable'
@@ -42,7 +44,11 @@ export async function verifyReportToken(token?: string): Promise<'ok' | 'invalid
       signal: AbortSignal.timeout(6000),
     })
     if (!response.ok) return 'unavailable'
-    return verified.safeParse(await response.json()).success ? 'ok' : 'invalid'
+    const parsed = verified.safeParse(await response.json())
+    const domain = sites[site].domain
+    return parsed.success && [domain, 'www.' + domain].includes(parsed.data.hostname)
+      ? 'ok'
+      : 'invalid'
   } catch {
     return 'unavailable'
   }

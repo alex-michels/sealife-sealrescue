@@ -3,15 +3,29 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import type { Locale } from '@/i18n/config'
+import { publicLocation } from '@/report/location'
+import type { SiteId } from '@/site/config'
 import { reportCopy } from '@/i18n/report'
 import { handleLimit, messageLimit, reportAction, validHandle, validMessage } from '@/report/fields'
 import type { ReportChallenge } from '@/report/turnstile'
 import { Button } from '../ui/Button'
 import styles from './ReportForm.module.css'
 
-type Props = { locale: Locale; center?: string; challenge: ReportChallenge }
+type Props = {
+  locale: Locale
+  site?: SiteId
+  review?: boolean
+  center?: string
+  challenge: ReportChallenge
+}
 type Result =
-  'invalidHandle' | 'invalidMessage' | 'limited' | 'failed' | 'verificationError' | 'sent'
+  | 'invalidLocation'
+  | 'invalidHandle'
+  | 'invalidMessage'
+  | 'limited'
+  | 'failed'
+  | 'verificationError'
+  | 'sent'
 
 // Load the third-party script only after a deliberate action on this form.
 function Turnstile({
@@ -73,14 +87,21 @@ function Turnstile({
   return <div ref={container} />
 }
 
-export function ReportForm({ locale, center, challenge }: Props) {
+export function ReportForm({
+  locale,
+  center,
+  challenge,
+  site = 'sealrescue',
+  review = false,
+}: Props) {
   const c = reportCopy[locale]
-  const [type, setType] = useState('correction')
+  const [type, setType] = useState(review ? 'report' : 'correction')
   const [result, setResult] = useState<Result>()
   const [sending, setSending] = useState(false)
   // undefined = not requested, empty = loading, null = failed, otherwise a single-use token
   const [token, setToken] = useState<string | null>()
-  const related = type === 'new_center' ? undefined : center
+  const structured = type === 'report' || type === 'appeal'
+  const related = type === 'correction' ? center : undefined
   const needToken = challenge.mode === 'turnstile'
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -89,15 +110,21 @@ export function ReportForm({ locale, center, challenge }: Props) {
     const form = event.currentTarget
     const data = new FormData(form)
     const message = String(data.get('message') ?? '').trim()
-    const nick = String(data.get('nick') ?? '').trim()
+    const nick = structured ? undefined : String(data.get('nick') ?? '').trim()
+    const location = structured ? String(data.get('location') ?? '').trim() : undefined
+    if (structured && !publicLocation(location)) {
+      setResult('invalidLocation')
+      form.querySelector<HTMLInputElement>('#report-location')?.focus()
+      return
+    }
     if (!validMessage(message)) {
       setResult('invalidMessage')
       form.querySelector('textarea')?.focus()
       return
     }
-    if (!validHandle(nick)) {
+    if (nick !== undefined && !validHandle(nick)) {
       setResult('invalidHandle')
-      form.querySelector('input')?.focus()
+      form.querySelector<HTMLInputElement>('#report-nick')?.focus()
       return
     }
     setResult(undefined)
@@ -108,7 +135,23 @@ export function ReportForm({ locale, center, challenge }: Props) {
         credentials: 'omit',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ submissionType: type, message, nick, center: related, token }),
+        body: JSON.stringify({
+          site,
+          submissionType: structured ? 'report' : type,
+          message,
+          nick,
+          center: related,
+          token,
+          ...(structured
+            ? {
+                review: {
+                  kind: type === 'appeal' ? 'appeal' : 'notice',
+                  location,
+                  confirmed: data.get('confirmed') === 'on',
+                },
+              }
+            : {}),
+        }),
         signal: AbortSignal.timeout(20_000),
       })
       if (response.status === 201 && (await response.json()).accepted === true) setResult('sent')
@@ -125,13 +168,15 @@ export function ReportForm({ locale, center, challenge }: Props) {
 
   return (
     <form method="post" className="mt-4 max-w-xl space-y-4" onSubmit={onSubmit}>
-      <p className="rounded-card border border-border-cool bg-surface-info px-4 py-3 text-text">
-        {c.urgent}{' '}
-        <Link href={`/${locale}/what-to-do`} className="underline underline-offset-2">
-          {c.advice}
-        </Link>
-        .
-      </p>
+      {site === 'sealrescue' && (
+        <p className="rounded-card border border-border-cool bg-surface-info px-4 py-3 text-text">
+          {c.urgent}{' '}
+          <Link href={`/${locale}/what-to-do`} className="underline underline-offset-2">
+            {c.advice}
+          </Link>
+          .
+        </p>
+      )}
       <p className="text-sm">{c.privacy}</p>
       {challenge.mode === 'unavailable' ? (
         <p role="alert" className={styles.error}>
@@ -149,13 +194,42 @@ export function ReportForm({ locale, center, challenge }: Props) {
               className={styles.field}
               name="submissionType"
               value={type}
-              onChange={(e) => setType(e.target.value)}
+              onChange={(e) => {
+                setType(e.target.value)
+                setResult(undefined)
+              }}
             >
-              <option value="correction">{c.correction}</option>
-              <option value="new_center">{c.new_center}</option>
+              {site === 'sealrescue' && (
+                <>
+                  <option value="correction">{c.correction}</option>
+                  <option value="new_center">{c.new_center}</option>
+                </>
+              )}
               <option value="report">{c.report}</option>
+              <option value="appeal">{c.appeal}</option>
             </select>
           </label>
+          {structured && (
+            <div>
+              <label htmlFor="report-location" className="font-medium">
+                {c.location}
+              </label>
+              <p id="location-help" className="text-sm">
+                {c.locationHint}
+              </p>
+              <input
+                id="report-location"
+                name="location"
+                autoComplete="off"
+                type="url"
+                required
+                maxLength={512}
+                aria-describedby="location-help"
+                aria-invalid={result === 'invalidLocation'}
+                className={styles.field}
+              />
+            </div>
+          )}
           {related && (
             <p className="break-all text-sm">
               {c.related}{' '}
@@ -174,9 +248,11 @@ export function ReportForm({ locale, center, challenge }: Props) {
             <p className="text-sm" id="report-hint">
               {type === 'new_center'
                 ? c.newCenterHint
-                : type === 'report'
-                  ? c.reportHint
-                  : c.correctionHint}{' '}
+                : type === 'appeal'
+                  ? c.appealHint
+                  : type === 'report'
+                    ? c.reportHint
+                    : c.correctionHint}{' '}
               {c.avoid}
             </p>
             <textarea
@@ -190,24 +266,31 @@ export function ReportForm({ locale, center, challenge }: Props) {
               className={styles.field}
             />
           </div>
-          <div>
-            <label htmlFor="report-nick" className="font-medium">
-              {c.nick}
+          {structured ? (
+            <label key={type} className="flex items-start gap-3">
+              <input type="checkbox" className="size-6 shrink-0" name="confirmed" required />
+              <span>{c.statement}</span>
             </label>
-            <input
-              id="report-nick"
-              name="nick"
-              type="text"
-              autoComplete="off"
-              maxLength={handleLimit}
-              aria-describedby="report-nick-hint"
-              aria-invalid={result === 'invalidHandle'}
-              className={styles.field}
-            />
-            <p className="mt-1 text-sm" id="report-nick-hint">
-              {c.nickHint}
-            </p>
-          </div>
+          ) : (
+            <div>
+              <label htmlFor="report-nick" className="font-medium">
+                {c.nick}
+              </label>
+              <input
+                id="report-nick"
+                name="nick"
+                type="text"
+                autoComplete="off"
+                maxLength={handleLimit}
+                aria-describedby="report-nick-hint"
+                aria-invalid={result === 'invalidHandle'}
+                className={styles.field}
+              />
+              <p className="mt-1 text-sm" id="report-nick-hint">
+                {c.nickHint}
+              </p>
+            </div>
+          )}
           {challenge.mode === 'turnstile' && (
             <div className="space-y-2">
               <p className="text-sm">{c.verifyHint}</p>

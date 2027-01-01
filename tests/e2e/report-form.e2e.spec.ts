@@ -22,7 +22,7 @@ const BASE = 'http://localhost:3000'
 const REPORT = `${BASE}/en/report?site=sealrescue`
 const API = `${BASE}/api/user-submissions/submit`
 
-async function verify(page: Page) {
+async function verify(page: Page, life = false) {
   const button = page.getByRole('button', { name: /Cloudflare Turnstile/ })
   if (process.env.CI || process.env.PLAYWRIGHT_STANDALONE_DIR) await expect(button).toBeVisible()
   if (await button.isVisible()) {
@@ -32,7 +32,7 @@ async function verify(page: Page) {
         body: `window.turnstile = {
           render(node, options) {
             if (options.action === 'rescue_report' && options.sitekey === 'playwright-site') {
-              options.callback('playwright-response')
+              options.callback('${life ? 'playwright-life' : 'playwright-response'}')
             } else options['error-callback']()
             return 'test-widget'
           },
@@ -162,3 +162,64 @@ test.describe('Report form', () => {
     expect(response.status()).toBe(403)
   })
 })
+
+for (const site of ['sealife', 'sealrescue']) {
+  const life = site === 'sealife'
+  test('EU-10 · links reach a private review form for ' + site, async ({ page }) => {
+    test.setTimeout(120_000)
+    const payload = await getPayload({ config })
+    const message = 'EU-10 ' + randomUUID()
+    const location = 'https://sealife.info/en/article'
+    try {
+      for (const locale of ['ru', 'de', 'en']) {
+        const lang = locale === 'de' ? 'en' : locale
+        const path = '/' + lang + (life ? '/feedback' : '/report?review=1')
+        const response = await page.goto(BASE + '/' + locale + '/legal-notice?site=' + site)
+        expect(response?.status()).toBe(200)
+        const link = page.locator('main a[href="' + path + '"]')
+        await expect(link).toBeVisible()
+        if (locale === 'en') await link.click()
+      }
+      const form = page.locator('main form')
+      const choice = form.getByRole('combobox')
+      await expect(choice).toHaveValue('report')
+      await expect(form.locator('input[type=email], input[name=nick]')).toHaveCount(0)
+      await form.locator('input[name=location]').fill('https://sealife.info/en?tracking=test')
+      await form.locator('textarea').fill(message)
+      await form.getByRole('checkbox').check()
+      await verify(page, life)
+      const submit = form.getByRole('button', { name: 'Send for moderation' })
+      await submit.click()
+      await expect(form.getByRole('alert')).toContainText('public page address')
+      await form.locator('input[name=location]').fill(location)
+      await choice.selectOption('appeal')
+      await expect(form.getByRole('checkbox')).not.toBeChecked()
+      await form.getByRole('checkbox').check()
+      await submit.click()
+      await expect(form.getByRole('status')).toContainText('pre-moderation')
+      const where = { content: { equals: message } }
+      const result = await payload.find({ collection: 'user-submissions', where })
+      expect(result.docs).toMatchObject([
+        {
+          status: 'pending',
+          relatedId: location,
+          relatedCollection: 'site-appeal',
+          contactHandle: null,
+        },
+      ])
+      await expect(
+        payload.find({ collection: 'user-submissions', where, overrideAccess: false }),
+      ).rejects.toMatchObject({ name: 'Forbidden' })
+    } finally {
+      const removed = await payload.delete({
+        collection: 'user-submissions',
+        where: { content: { equals: message } },
+      })
+      if (removed.docs.length)
+        await payload.delete({
+          collection: 'moderation-events',
+          where: { submissionId: { in: removed.docs.map((d) => d.id) } },
+        })
+    }
+  })
+}

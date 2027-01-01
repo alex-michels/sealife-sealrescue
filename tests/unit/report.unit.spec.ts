@@ -14,6 +14,9 @@ function submit(body: unknown = valid, headers?: Record<string, string>) {
   const request = new Request('https://sealrescue.info/api/user-submissions/submit', {
     method: 'POST',
     headers: {
+      ...(typeof body === 'object' && body !== null && 'review' in body
+        ? { origin: 'https://sealife.info', host: 'sealife.info' }
+        : {}),
       'content-type': 'application/json; charset=utf-8',
       'x-forwarded-for': `192.0.2.${++counter}`,
       ...headers,
@@ -149,6 +152,59 @@ describe('M2-T14 — server-side Turnstile verification', () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }))
     expect((await submit({ ...valid, token: 'proof' })).status).toBe(503)
     expect(create).not.toHaveBeenCalled()
+  })
+})
+
+describe('EU-10 · public editorial review', () => {
+  const review = { location: 'https://sealife.info/en/article', kind: 'appeal', confirmed: true }
+  const request = {
+    site: 'sealife',
+    submissionType: 'report',
+    message: 'Please review this decision',
+    review,
+  }
+
+  it('records only the moderated public location, purpose and explanation', async () => {
+    expect((await submit(request)).status).toBe(201)
+    expect(create.mock.calls[0]![0].data).toEqual({
+      submissionType: 'report',
+      status: 'pending',
+      summary: request.message,
+      content: request.message,
+      contactHandle: null,
+      relatedCollection: 'site-appeal',
+      relatedId: review.location,
+    })
+  })
+  it.each([
+    { review: undefined },
+    { submissionType: 'correction' },
+    { center: 'a' },
+    { nick: 'test' },
+    { site: 'unknown' },
+    { review: { ...review, location: 'https://example.com/' } },
+    { review: { ...review, location: 'https://sealife.info/en?key=sensitive' } },
+    { review: { ...review, confirmed: false } },
+    { review: { ...review, kind: 'publish' } },
+    { review: { ...review, extra: 'data' } },
+  ])('rejects invalid parameters %# before writing', async (change) => {
+    expect((await submit({ ...request, ...change })).status).toBe(400)
+    expect(create).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+  it('rejects a review initiated by another origin', async () => {
+    expect((await submit(request, { origin: 'https://different.example' })).status).toBe(403)
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('binds the verification response to the selected host', async () => {
+    vi.stubEnv('TURNSTILE_SITE_KEY', 'site-key')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'secret')
+    fetchMock.mockResolvedValueOnce(Response.json(verified))
+    expect((await submit({ ...request, token: 'proof' })).status).toBe(403)
+    fetchMock.mockResolvedValueOnce(Response.json({ ...verified, hostname: 'www.sealife.info' }))
+    expect((await submit({ ...request, token: 'proof' })).status).toBe(201)
+    expect(create).toHaveBeenCalledTimes(1)
   })
 })
 
