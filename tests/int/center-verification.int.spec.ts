@@ -68,6 +68,18 @@ it('BIO-15 binds human checks to the saved value, locale and source URL', async 
     const read = async (locale: 'ru' | 'en') => (await readCenters(locale, slug))[0]
     expect((await read('en')).verifiedFields).toEqual(['emergencyPhone', 'serviceArea'])
     expect((await read('ru')).verifiedFields).toEqual(['emergencyPhone'])
+    // Reviewing a translation does not verify its source, or any of the shared contacts.
+    await expect(
+      payload.update({
+        collection: 'rescue-centers',
+        id,
+        locale: 'ru',
+        user: editor,
+        overrideAccess: false,
+        data: { serviceArea: 'Север', _status: 'published' },
+      }),
+    ).rejects.toThrow('Review the Russian translation')
+    expect((await read('ru')).verifiedFields).toEqual(['emergencyPhone'])
     await payload.update({
       collection: 'rescue-centers',
       id,
@@ -76,6 +88,7 @@ it('BIO-15 binds human checks to the saved value, locale and source URL', async 
       overrideAccess: false,
       data: {
         serviceArea: 'Север',
+        approveTranslation: true,
         emergencyPhone: '+1 555 0101',
         website: 'https://new.example/',
         fieldChecks: center.fieldChecks?.map((c) => ({ ...c, fingerprint: 'forged' })),
