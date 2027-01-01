@@ -40,7 +40,11 @@ test('M0-T13 · visible provenance links to the notice, without exposing reviewe
 }) => {
   await page.goto(origin + '/ru/generators')
   await expect(page.locator('[data-provenance]')).toHaveCount(2)
-  await page.getByRole('link', { name: 'Что означают метки?' }).click()
+  const link = page.getByRole('link', { name: /Что означает метка/ })
+  await expect(link).toHaveCount(2)
+  await link.first().focus()
+  await expect(link.first()).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.locator('#ai-transparency h2')).toBeVisible()
   await expect(page).toHaveURL(/\/ru\/legal-notice#ai-transparency$/)
 })

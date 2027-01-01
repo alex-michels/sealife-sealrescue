@@ -68,33 +68,29 @@ export function AiBadge({
   const marks = provenanceMarks(locale, provenance, aiGenerated)
   if (marks.length === 0) return null
 
+  const explain = locale === 'ru' ? 'Что означает метка?' : 'What does this label mean?'
   return (
-    <>
-      {' '}
-      <ul
-        aria-label={t(locale, 'provTitle')}
-        className={cx('mt-4 flex list-none flex-wrap items-center gap-2', className)}
-      >
-        {marks.map((mark) => (
-          <li
-            key={mark.key}
-            data-provenance={mark.key}
+    <ul
+      aria-label={t(locale, 'provTitle')}
+      className={cx('mt-4 flex list-none flex-wrap items-center gap-2', className)}
+    >
+      {marks.map((mark) => (
+        <li key={mark.key} data-provenance={mark.key} className="inline-flex">
+          <Link
+            href={`/${locale}/legal-notice#ai-transparency`}
+            aria-label={mark.label + ' — ' + explain}
+            title={explain}
+            prefetch={false}
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-btn border px-3 py-1 font-mono text-xs',
+              'inline-flex items-center gap-1.5 rounded-btn border underline-offset-2 hover:underline focus-visible:underline px-3 py-1 font-mono text-xs',
               toneClass[mark.tone],
             )}
           >
             <MarkIcon tone={mark.tone} />
             {mark.label}
-          </li>
-        ))}
-      </ul>
-      <Link
-        href={'/' + locale + '/legal-notice#ai-transparency'}
-        className="mt-1 inline-flex min-h-6 items-center text-sm text-link underline underline-offset-2"
-      >
-        {locale === 'ru' ? 'Что означают метки?' : 'What do these labels mean?'}
-      </Link>
-    </>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
