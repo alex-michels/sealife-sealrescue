@@ -24,6 +24,7 @@
 | Док | О чём |
 | --- | --- |
 | [Визуальная регрессия](visual-regression.md) | Проверка 24 эталонов в Chromium на Linux (QA-27) |
+| [niche.md](niche.md) | Профиль проекта и подготовка отдельной тематической сборки (M4-T08) |
 | [architecture.md](architecture.md) | Общая картина: два сайта на одном Payload-в-Next, жизненный цикл запроса, провенанс, инварианты |
 | [Тюль-бюро](generators.md) | Ежедневные генераторы и локальный тюлений переводчик (M1-T23) |
 | [share-cards.md](share-cards.md) | Карточки публикаций, квизов и игр в соцсетях, локальные шрифты и кеш PNG |
@@ -31,7 +32,6 @@
 | [data-model.md](data-model.md) | Все коллекции Payload: назначение, ключевые поля, связи, матрица доступа (RBAC) |
 | [api.md](api.md) | Endpoints (лидерборд), авто-REST/GraphQL Payload, какие маршруты публичны, route guards |
 | [Тюлень дня](daily-seal.md) | Выбор материалов, ответ и добровольная серия дней (M1-T24) |
-| [niche.md](niche.md) | Профиль проекта и подготовка отдельной тематической сборки (M4-T08) |
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |
 | [Переводчик EN → RU](agents/translator.md) | Локальная генерация перевода, глоссарий, проверка версии и цитат, ревью в Payload |
 | [Переводы в Payload](localization.md#сравнение-переводов-в-payload) | Сравнение EN и RU, версия оригинала, статусы и происхождение текста (M3-T12) |
