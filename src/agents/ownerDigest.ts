@@ -1,3 +1,4 @@
+import { privateTelegram } from './privateTelegram'
 import { z } from 'zod'
 
 const count = z.int().nonnegative()
@@ -27,20 +28,6 @@ const snapshot = z
       s.centers + s.translations <= s.proposals &&
       s.reports <= s.moderation,
   )
-
-const destination = z.object({
-  DIGEST_CHAT_ID: z
-    .string()
-    .regex(/^[1-9]\d{0,15}$/)
-    .transform(Number)
-    .pipe(
-      z
-        .int()
-        .positive()
-        .max(2 ** 52 - 1),
-    ),
-  DIGEST_BOT_TOKEN: z.string().regex(/^[1-9]\d{0,19}:[a-zA-Z0-9_-]{20,128}$/),
-})
 
 export interface DigestStore {
   summary(): Promise<unknown>
@@ -77,38 +64,6 @@ export class DigestFailure extends Error {
   }
 }
 
-function bot(
-  { DIGEST_CHAT_ID: chatId, DIGEST_BOT_TOKEN: token }: z.infer<typeof destination>,
-  transport: typeof fetch,
-) {
-  const privateChat = z.object({ id: z.literal(chatId), type: z.literal('private') })
-  async function post(method: 'getChat' | 'sendMessage', text?: string): Promise<unknown> {
-    const response = await transport(`https://api.telegram.org/bot${token}/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      redirect: 'error',
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        chat_id: chatId,
-        ...(text ? { text, protect_content: true } : {}),
-      }),
-    })
-    if (!response.ok) throw new Error()
-    return z.object({ ok: z.literal(true), result: z.unknown() }).parse(await response.json())
-      .result
-  }
-  return {
-    async check() {
-      privateChat.parse(await post('getChat'))
-    },
-    async send(text: string) {
-      z.object({ chat: privateChat, message_id: z.int().positive() }).parse(
-        await post('sendMessage', text),
-      )
-    },
-  }
-}
-
 // Never propagate DB errors, exception causes, tokens, chat metadata or request URLs.
 export async function runOwnerDigest(
   store: DigestStore,
@@ -120,7 +75,9 @@ export async function runOwnerDigest(
   try {
     const send = args.length === 1 && args[0] === '--send'
     if (args.length && !send && !(args.length === 1 && args[0] === '--dry-run')) throw new Error()
-    const telegram = send ? bot(destination.parse(env), transport) : null
+    const telegram = send
+      ? privateTelegram({ chat: env.DIGEST_CHAT_ID, token: env.DIGEST_BOT_TOKEN }, transport)
+      : null
 
     stage = 'summary'
     const s = snapshot.parse(await store.summary())
