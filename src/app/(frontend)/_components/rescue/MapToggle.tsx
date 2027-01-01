@@ -1,68 +1,73 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import type { Locale } from '@/i18n/config'
 import { t } from '@/i18n/ui'
+import type { Point } from '@/rescue/mapViewport'
+import type { CenterStatus } from '../ui/StatusDot'
 import { buttonClasses } from '../ui/Button'
 
-export type Marker = { slug: string; name: string; point: [number, number] }
+export type Marker = {
+  slug: string
+  name: string
+  place: string
+  point: Point
+  status: CenterStatus
+  verified: boolean
+  dispatchOnly: boolean
+}
+export type MapProps = { markers: Marker[]; locale: Locale }
 
-/** Local equirectangular map. The index remains usable for coincident coordinates. */
-export function MapToggle({ markers, locale }: { markers: Marker[]; locale: Locale }) {
+/** Keep both the interactive module and local map asset off the emergency list's critical path. */
+export function MapToggle({ markers, locale }: MapProps) {
   const [open, setOpen] = useState(false)
-  const [selected, select] = useState<string>()
+  const [Map, setMap] = useState<ComponentType<MapProps>>()
+  const [failed, setFailed] = useState(false)
+
+  async function load() {
+    setFailed(false)
+    try {
+      const { CenterMap } = await import('./CenterMap')
+      setMap(() => CenterMap)
+    } catch {
+      setFailed(true)
+    }
+  }
+
   if (!markers.length) return null
   return (
     <div className="mb-5">
       <button
         type="button"
-        className={buttonClasses('ghost', 'sm')}
+        id="center-map-toggle"
+        className={buttonClasses('ghost', 'md', 'scroll-mt-24')}
         aria-expanded={open}
         aria-controls="center-map"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open && !Map) void load()
+          setOpen(!open)
+        }}
       >
         {t(locale, open ? 'mapHide' : 'mapToggle')}
       </button>
       <div id="center-map" hidden={!open}>
-        {open && (
-          <figure className="mt-3">
-            <figcaption className="mb-2 text-sm">
-              {t(locale, 'mapLabel')} · {markers.length}
-            </figcaption>
-            <div
-              className="relative aspect-[2/1] overflow-hidden rounded-card border border-border bg-surface-info"
-              aria-hidden="true"
-            >
-              <div
-                className="absolute inset-0 bg-text opacity-20"
-                style={{ mask: 'url(/maps/land.svg) center / 100% 100% no-repeat' }}
-              />
-              {markers.map(({ slug, point: [lng, lat] }, i) => (
-                <span
-                  key={slug}
-                  className={`absolute flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-surface font-mono text-xs text-white ${selected === slug ? 'z-10 bg-critical' : 'bg-primary'}`}
-                  style={{ left: `${(lng + 180) / 3.6}%`, top: `${(90 - lat) / 1.8}%` }}
-                >
-                  {i + 1}
-                </span>
-              ))}
+        {open &&
+          (Map ? (
+            <Map key={markers.map((m) => m.slug).join('/')} markers={markers} locale={locale} />
+          ) : failed ? (
+            <div className="my-4" role="alert">
+              <p>
+                {locale === 'ru'
+                  ? 'Карта не загрузилась. Все контакты есть в списке выше.'
+                  : 'The map could not load. All contacts are listed above.'}
+              </p>
+              <button type="button" className={buttonClasses('ghost', 'md')} onClick={load}>
+                {t(locale, 'retry')}
+              </button>
             </div>
-            <ol className="mt-2 flex flex-wrap gap-x-4">
-              {markers.map(({ slug, name }, i) => (
-                <li key={slug}>
-                  <a
-                    href={`#center-${slug}`}
-                    className="inline-block min-h-8 py-1 text-link underline"
-                    onFocus={() => select(slug)}
-                    onMouseEnter={() => select(slug)}
-                  >
-                    {i + 1}. {name}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </figure>
-        )}
+          ) : (
+            <p role="status">{t(locale, 'loading')}</p>
+          ))}
       </div>
     </div>
   )

@@ -78,8 +78,21 @@ async function Directory({ locale, searchParams }: { locale: Locale; searchParam
   const matches = (status: (typeof statuses)[number]) =>
     subset.filter((c) => status === 'all' || c.status === status)
   const filtered = matches(active)
-  const markers = filtered.flatMap(({ slug, name, location }) =>
-    location ? [{ slug, name, point: location }] : [],
+  const markers = filtered.flatMap(
+    ({ slug, name, location, status, country, region, verifiedFields, dispatchOnly }) =>
+      location
+        ? [
+            {
+              slug,
+              name,
+              place: [countryName(country, locale), region].filter(Boolean).join(' · '),
+              point: location,
+              status,
+              verified: verifiedFields.includes('location'),
+              dispatchOnly: Boolean(dispatchOnly),
+            },
+          ]
+        : [],
   )
   const selector = 'block min-h-10 max-w-full rounded-btn border border-border bg-surface px-2'
   return (
@@ -164,8 +177,15 @@ async function Directory({ locale, searchParams }: { locale: Locale; searchParam
           )
         })}
       </nav>
-      <p role="status" className="my-4 text-sm text-muted">
-        {t(locale, 'resultsCount')} · {filtered.length}
+      <p className="my-4 text-sm text-muted">
+        <span role="status">
+          {t(locale, 'resultsCount')} · {filtered.length}
+        </span>
+        {markers.length > 0 && (
+          <a href="#center-map-toggle" className="ms-4 inline-block min-h-6 text-link underline">
+            {locale === 'ru' ? 'К карте' : 'Skip to map'} ↓
+          </a>
+        )}
       </p>
       {!filtered.length ? (
         <p>{t(locale, 'emptyFilter')}</p>

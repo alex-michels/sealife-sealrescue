@@ -3,6 +3,7 @@
 - [Content Admin](agents/content-admin.md) — редакционный черновик, ссылки и тексты для VK и Telegram
 - Researcher — [проверка центров](agents/researcher-verification.md), [новости](agents/researcher-news.md), [бюджет и cron](agents/researcher-budget.md)
 - [Инструкция и квест в CMS](rescue-guidance.md) и [проверка рекомендаций](rescue-guidance-sources.md)
+- [Карта центров и управление с клавиатуры](rescue-centers/map.md)
 - [Каталог и критерии проверки центров](rescue-centers/directory.md) и [кандидаты](rescue-centers/README.md)
 - [Форма обращений и Turnstile](reporting.md)
 - [Реакции, хранение выбора и миграция](reactions.md)
