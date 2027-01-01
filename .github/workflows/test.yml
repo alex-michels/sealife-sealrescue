@@ -185,6 +185,22 @@ jobs:
           PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
         run: npm run test:e2e
 
+      - name: Lighthouse on both homepages (QA-03)
+        id: performance
+        env:
+          DATABASE_URI_TEST: ${{ env.DATABASE_URI }}
+          PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
+        run: npm run test:performance
+
+      - name: Upload per-route Lighthouse reports
+        if: always() && steps.performance.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: performance-reports
+          path: performance-reports/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload traces/report on failure
         uses: actions/upload-artifact@v7
         if: failure()

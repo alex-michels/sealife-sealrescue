@@ -29,6 +29,7 @@
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts --project int",
     "test:visual": "node scripts/visual-test.mjs",
+    "test:performance": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.performance.config.ts",
     "test:unit": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts --project unit",
     "typecheck": "cross-env NODE_OPTIONS=--no-deprecation tsc --noEmit",
     "test:seal-run": "cross-env SEAL_RUN_STATIC=1 playwright test --config=playwright.seal-run.config.ts"
@@ -68,8 +69,10 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "jsdom": "31.3.0",
+    "lighthouse": "13.9.1",
     "postcss": "8.5.35",
     "prettier": "3.10.3",
+    "puppeteer-core": "26.3.0",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.18",
     "typescript": "6.0.3",

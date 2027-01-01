@@ -1887,7 +1887,7 @@ players (auth: true)
 * [x] **QA-01** Тесты access control (agent не может publish/delete). *[M]* — сделано в **QA-13**
   (2026-07-02, `tests/int/access-matrix.int.spec.ts`)
 * [x] **QA-02** E2E проверка ссылок (Playwright link checker). *[S]* → реализуется в **QA-37**
-* [ ] **QA-03** Lighthouse в CI. *[S]* → реализуется в **QA-36**
+* [x] **QA-03** [Lighthouse в CI](performance-ci.md) для обеих главных RU и EN. HTML-отчёты сохраняются в артефакте PR. *[S]*
 * [x] **QA-04** E2E-тест мультилокальных route guards (контент рендерится на `/ru` и `/en`; `/de` —
   только legal-роуты; неизвестная локаль/slug и любой контент под `/de` → 404). *[S]* — сделано в
   `tests/e2e/frontend.e2e.spec.ts` (PR #39 + real-404 fix
