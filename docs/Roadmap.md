@@ -133,13 +133,14 @@
   CDN/DDoS/кэш — позже.
 * [ ] **M0-T04** Media delivery: **Contabo Object Storage** (переплан с 2026-06-30, см. `INFRA.md` §4; было Hetzner+Bunny) + CDN Pull Zone + `assets.sealife.info` / `assets.sealrescue.info`; Sharp variants on upload; no provider URLs in CMS; AVIF/WebP/JPEG fallback; widths 320/640/960/1280/1920; game assets versioned; RU reachability test. *[M]* → PERF/SEO
 * [~] **M0-T05** Секреты в secret manager; `.env` в `.gitignore`. *[S]* → SEC — `.env`/`.env*.local` уже в `.gitignore` (готово); секрет-менеджер (Vault/SOPS/облачный) — не подключён, секреты сейчас в GitHub Repository secrets + `/etc/sealife/.env` на боксе (см. `INFRA.md` §6).
-* [ ] **M0-T06** Ежедневный бэкап Postgres + проверка восстановления. *[S]* → SEC — на alpha БД =
-  **Neon EU** (бэкапы покрывает PITR Neon; данные анонимны, без PII). Собственный `pg_dump`-бэкап —
-  **гейт перед self-hosted prod / любым PII** (DEPLOYMENT.md §7).
+* [~] **M0-T06** [Ежедневная копия Postgres и проверка восстановления](postgres-backup.md). *[S]* → SEC
+  Подготовлены таймер, зашифрованная копия и проверка восстановления с PostGIS в изоляции.
+  До запуска оператору нужно подтвердить отдельное хранилище в ЕС/ЕЭЗ, настроить права и расписание, восстановить копию на площадке.
 * [x] **M0-T07** CI на PR и push в `main` (`.github/workflows/test.yml`). *[M]* → QA
   Job `test` проверяет lint, `generate:types` с `git diff --exit-code -- src/payload-types.ts`,
   typecheck, unit и integration с порогами покрытия. Job `e2e` запускает Playwright на сервере,
-  собранном тем же скриптом, что и артефакт деплоя. Локального pre-commit хука нет.
+  собранном тем же скриптом, что и артефакт деплоя. Job `backup` проверяет восстановление
+  в одноразовых контейнерах (M0-T06). Локального pre-commit хука нет.
 
 ### Роутинг и i18n
 

@@ -48,8 +48,7 @@ Terraform/Ansible/`cntb`/`gh` — детали реализации под ни�
 ## 3. Postgres для prod — без переустановки
 
 1. `just snapshot` → `cntb create snapshot <id>` — точка отката (конфиг бокса; данные — отдельно).
-2. Ansible-роль `postgres` (install, тюнинг под 8 GB, БД/роль) + роль `backups` (ночной `pg_dump`
-   → Contabo Object Storage off-site — тот самый отложенный бэкап, см. DEPLOYMENT.md §7).
+2. Запланированы Ansible-роли `postgres` и `backups`. Для [резервного копирования](postgres-backup.md) уже есть отдельный скрипт, юниты systemd и проверка восстановления. До включения согласовать внешнее хранилище в ЕС/ЕЭЗ и провести репетицию на площадке.
 3. `just configure` → `ansible-playbook` **сходится на живом боксе**, приложение не падает.
    Миграция Neon → self-hosted = `pg_dump | pg_restore` + смена `DATABASE_URI` (DEPLOYMENT.md §2).
 

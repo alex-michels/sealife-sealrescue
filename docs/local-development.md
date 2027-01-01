@@ -336,9 +336,8 @@ npm run test:e2e      # затронутые спеки, если менял e2e
   и `test:coverage` (unit + int с порогами). Job `e2e` сначала создаёт схему через
   `scripts/push-dev-schema.mts`, затем выполняет `next build` и `scripts/assemble-standalone.sh`.
   Playwright запускает `node server.js` из `PLAYWRIGHT_STANDALONE_DIR` и гоняет весь
-  e2e-набор на chromium headless shell (трейсы/отчёт — артефакты при фейле). Обе джобы — против
-  ephemeral Postgres (PostGIS-образ; поле `point` требует расширение). Required check на `main`
-  пока только `test`; `e2e` добавить в protection после недели стабильности.
+  e2e-набор на chromium headless shell (трейсы/отчёт — артефакты при фейле). Оба задания используют временный PostGIS.
+  Отдельное задание `backup` [проверяет восстановление](postgres-backup.md#воспроизводимая-проверка) в контейнерах без сети с синтетическими данными. Настройки обязательных проверок задаются правилами GitHub.
 
 ```bash
 npm run test:int
