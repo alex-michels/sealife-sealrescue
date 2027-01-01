@@ -59,3 +59,4 @@ public/games/seal-hunt-v1/**/*-src.png
 
 # Local database backups / rehearsal artifacts may contain staff data.
 /.db-work/
+/performance-reports/

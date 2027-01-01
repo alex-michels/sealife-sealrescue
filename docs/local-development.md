@@ -88,6 +88,7 @@ CI зелёный — код не при чём.
 | `npm run test:int` | Vitest, integration (`tests/int/`, Payload + БД) |
 | `npm run test:coverage` | unit + int одним прогоном с coverage-гейтом (пороги в `vitest.config.mts`; так же гоняет CI) |
 | `npm run test:e2e` | Playwright (e2e) |
+| `npm run test:performance` | [Lighthouse в CI](performance-ci.md), локальный standalone-сервер |
 | `npm test` | `test:unit` + `test:int` + `test:e2e` подряд |
 
 ## База данных

@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   // (трассировка node_modules), systemd запускает `node server.js`. См. docs/DEPLOYMENT.md.
   // `public/` и `.next/static` Next в standalone НЕ копирует — это делает деплой-пайплайн.
   output: 'standalone',
+  // On Windows the traced Sharp addon also needs its sibling libvips DLLs.
+  ...(process.platform === 'win32' && {
+    outputFileTracingIncludes: {
+      '/*': [`./node_modules/@img/sharp-win32-${process.arch}/lib/libvips*.dll`],
+    },
+  }),
   outputFileTracingRoot: path.resolve(dirname),
   // QA-38. The public game iframe is served by the same origin as its parent.
   async headers() {
