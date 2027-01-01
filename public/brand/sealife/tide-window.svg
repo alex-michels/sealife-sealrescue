@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="1080" viewBox="0 0 900 1080" role="img" aria-labelledby="name">
+  <title id="name">Tide window · A spotted seal, an amber sun and a distant lighthouse</title>
+  <defs>
+    <clipPath id="window"><circle cx="450" cy="540" r="385"/></clipPath>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="450" cy="540" r="416" fill="#103A46"/>
+    <circle cx="450" cy="540" r="403" fill="none" stroke="#E9E1C5" stroke-width="5"/>
+    <g clip-path="url(#window)">
+      <path fill="#EDDFBB" d="M55 150H845V925H55z"/>
+      <circle cx="310" cy="365" r="131" fill="#E8753C"/>
+      <path stroke="#EDDFBB" stroke-width="10" d="M135 353h85m22 0h46m94 22h91M143 408h319m-339 21h361m-337 20h330"/>
+      <path stroke="#FEF4D6" stroke-width="8" d="M438 288h107m36 0h36m-118 22h143M114 328h115"/>
+      <path stroke="#103A46" stroke-width="8" fill="none" d="M377 241q24-9 38 11 8-24 34-27m-9 32q17-6 28 7 11-18 25-18"/>
+      <path fill="#719F9A" d="M32 460 87 411l64 12 53 24 61 10 54 28 151 20 163-67 194-35 42 160H40z"/>
+      <path fill="#103A46" d="m613 472 41-34 40-6 8-11 60-7 58-43 44 131H602z"/>
+      <g transform="translate(705 328)">
+        <path d="M-19 93 -10 8H12l12 85Z" fill="#FEF4D6" stroke="#103A46" stroke-width="7"/>
+        <path d="M-10 28H12l2 20h-27z" fill="#D75D32"/>
+        <path d="M-19 7H20M0-29v-7" stroke="#103A46" stroke-width="7"/>
+        <path d="M-11 4v-23h22V4" stroke="#103A46" stroke-width="6" fill="#ED9E44"/>
+        <path d="m-20-18 20-16 20 16z" fill="#103A46"/>
+      </g>
+      <path fill="#18757A" d="M30 479c140-16 219 9 385 4 131-5 310-2 431-16v483H30z"/>
+      <path stroke="#93C3B5" stroke-width="8" d="M34 517h91m27 0h30m24 0h178m315-9h121M60 559h107m526-14h68m28 0h61M61 655h118m534-55h92"/>
+      <path stroke="#F0B358" stroke-width="11" d="M187 490h156m-110 41h93m-129 25h125m-63 25h87"/>
+      <path fill="#103A46" d="M52 568q79-20 142 6t167 14l478 81v262H41z"/>
+      <path fill="#367F80" d="M36 627q73-54 165 0t161-6l468 94v238H50z"/>
+      <!-- Three-quarter portrait, with a cool shadow on the neck. -->
+      <path fill="#95B5AC" stroke="#103A46" stroke-width="14" d="M212 797c76-83 48-191 75-282 20-79 88-132 166-145 105-18 191 33 215 118 18 24 27 68 13 103-10 33-46 51-57 71-9 25 33 87 85 121l-163 131-237-31z"/>
+      <path fill="#D9DBC3" d="M677 574c-4 35-45 60-58 82-13 30 39 100 74 118l-85 76-153-16c11-53-1-112-23-156-41-83-95-167-17-249 64-65 182-66 233 28l16 40c11 19 18 48 13 77z"/>
+      <path fill="#F9ECC9" d="M493 640q58 35 113-7-24 81 72 163l-93 44q-8-111-92-200"/>
+      <path fill="#557E7B" d="M223 794q58-71 65-227 39 99 32 156t54 90z"/>
+      <g fill="#4B716F">
+        <ellipse cx="357" cy="462" rx="18" ry="11" transform="rotate(-42 357 462)"/>
+        <ellipse cx="403" cy="426" rx="16" ry="9" transform="rotate(-18 403 426)"/>
+        <ellipse cx="367" cy="498" rx="10" ry="8"/>
+        <ellipse cx="332" cy="523" rx="13" ry="23" transform="rotate(18 332 523)"/>
+        <ellipse cx="320" cy="582" rx="11" ry="17"/>
+        <ellipse cx="363" cy="606" rx="15" ry="11"/>
+        <ellipse cx="371" cy="644" rx="10" ry="15"/>
+        <ellipse cx="342" cy="686" rx="15" ry="21" transform="rotate(-19 342 686)"/>
+        <ellipse cx="406" cy="707" rx="16" ry="10"/>
+        <ellipse cx="393" cy="670" rx="8" ry="6"/>
+      </g>
+      <g transform="rotate(-10 516 512)">
+        <path d="M393 483q23-23 54-13m127-1q19-7 44 8" stroke="#527572" stroke-width="10" fill="none"/>
+        <g fill="#103A46">
+          <ellipse cx="429" cy="499" rx="23" ry="25"/>
+          <ellipse cx="609" cy="505" rx="18" ry="22"/>
+        </g>
+        <circle cx="435" cy="493" r="7" fill="#FEF4D6"/>
+        <circle cx="613" cy="499" r="6" fill="#FEF4D6"/>
+        <path fill="#F9ECC9" d="M558 536c-80-41-157 57-89 84 32 17 70-2 91-25 34 44 99 29 94-13-5-41-46-68-96-46z"/>
+        <path fill="#103A46" d="M515 528c11-22 67-22 81 1 4 13-25 35-39 36-16 0-48-25-42-37z"/>
+        <path stroke="#103A46" fill="none" stroke-width="8" d="M557 556c4 22-16 42-46 39m46-39q0 38 37 40"/>
+        <g fill="#517673">
+          <circle cx="489" cy="551" r="5"/><circle cx="504" cy="564" r="5"/><circle cx="481" cy="573" r="5"/>
+          <circle cx="614" cy="548" r="5"/><circle cx="628" cy="562" r="5"/><circle cx="611" cy="572" r="5"/>
+        </g>
+        <path d="M460 553q-83-30-138-15m139 35q-101-7-164 23m177-5q-78 14-132 65" stroke="#103A46" fill="none" stroke-width="7"/>
+        <defs><path id="whiskers" d="M637 547q58-23 104-5m-95 24q64-8 119 23m-121-3q60 13 95 59" fill="none"/></defs>
+        <use xlink:href="#whiskers" stroke="#F9ECC9" stroke-width="12"/>
+        <use xlink:href="#whiskers" stroke="#103A46" stroke-width="7"/>
+      </g>
+      <!-- Crossing swells and broken reflections. -->
+      <path fill="#103A46" d="M14 667c151 99 226-13 369 50 193 87 285-86 467-38l-8 263H14z"/>
+      <path fill="#8CC2B2" d="M27 713c133 77 218-20 344 36 228 100 294-77 480-38v240H27z"/>
+      <path fill="#18757A" d="M35 747c147 72 204-16 339 33 196 70 282-48 454-41v195H36z"/>
+      <path fill="#103A46" d="M70 819c124-52 204-30 297 0 155 47 250-41 450-25v154H81z"/>
+      <path d="M166 746q62-22 107-16m40 5q18 4 28 9m72 29q61 18 117-1m97-26q82-36 150-37" fill="none" stroke="#FEF4D6" stroke-width="8"/>
+      <path d="M318 841q97 51 228 10m35-8 33-9" stroke="#458285" stroke-width="10" fill="none"/>
+      <path d="M169 626q40 1 62 26m-86 14q38-15 60 0m501-28q38-20 83-7" stroke="#8CC2B2" stroke-width="9" fill="none"/>
+    </g>
+    <circle cx="450" cy="540" r="384" stroke="#103A46" stroke-width="7" fill="none"/>
+    <g fill="#EDDFBB" stroke="#103A46" stroke-width="6">
+      <circle cx="47" cy="540" r="11"/><circle cx="853" cy="540" r="11"/>
+      <circle cx="450" cy="137" r="11"/><circle cx="450" cy="943" r="11"/>
+    </g>
+  </g>
+</svg>
