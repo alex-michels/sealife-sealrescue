@@ -3,6 +3,9 @@ import type { ReactNode } from 'react'
 import type { Locale } from '@/i18n/config'
 import { sites } from '@/site/config'
 import { t } from '@/i18n/ui'
+import { BadgePocket, BadgeTrail, BeachMark } from './BadgeTrail'
+import { CoastalDivider } from './CoastalDivider'
+import { AiBadge } from '../content/AiBadge'
 import { Card } from '../ui/Card'
 import { Cover } from '../content/Cover'
 import { EqualCardGrid } from '../ui/EqualCardGrid'
@@ -45,11 +48,19 @@ export function SealifeHome({
 }) {
   const site = sites.sealife
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <BadgeTrail
+      key={locale}
+      locale={locale}
+      provenance={
+        <AiBadge locale={locale} provenance={{ aiAssisted: true, aiTranslated: locale === 'ru' }} />
+      }
+    >
       <section className="dapple rounded-card px-3 py-12 sm:px-6">
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
           {/* Анимированный маскот рядом с вордмарком (моргает / показывает язык) — только sealife (§5). */}
-          <SealMascot size={104} animated className="shrink-0" />
+          <BeachMark spot="seal">
+            <SealMascot size={104} animated />
+          </BeachMark>
           <div className="@container w-full min-w-0">
             {/*
               Кинетичный вордмарк: один проход блика по глифам, дальше покой (globals.css).
@@ -61,6 +72,7 @@ export function SealifeHome({
           </div>
         </div>
       </section>
+      <BadgePocket spot="seal" />
 
       <WhiskerDivider className="my-6" />
 
@@ -68,7 +80,7 @@ export function SealifeHome({
       <h2 className="mb-5 text-2xl">{t(locale, 'bentoToday')}</h2>
       {bento}
 
-      <WhiskerDivider className="my-8" />
+      <CoastalDivider spot="sail" />
 
       {/*
         Хаб разделов — вход во ВСЕ разделы, включая те, которых нет в §6a (articles).
@@ -91,13 +103,13 @@ export function SealifeHome({
         ))}
       </EqualCardGrid>
 
-      <WhiskerDivider className="my-8" />
+      <CoastalDivider spot="light" />
 
       <h2 className="mb-5 text-2xl">{t(locale, 'latest')}</h2>
       {feed}
 
       {/* Слот 8 §6a. Единственный блок страницы на тёплой паре sandbank + critical (M1-T04). */}
       <CrossLink locale={locale} variant="emergency" />
-    </div>
+    </BadgeTrail>
   )
 }
