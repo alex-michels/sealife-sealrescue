@@ -100,6 +100,16 @@ export function publicCenter(
   })
   return {
     ...center,
+    provenance: center.description?.root?.children?.length
+      ? {
+          aiAssisted: center.provenance?.aiAssisted === true,
+          aiTranslated: center.provenance?.aiTranslated === true,
+          aiChecked: center.provenance?.aiChecked === true,
+          humanReviewed: center.provenance?.humanReviewed === true,
+          reviewedAt: center.provenance?.humanReviewed ? center.provenance.reviewedAt : undefined,
+          sourceVerified: verifiedFields.includes('description'),
+        }
+      : undefined,
     fieldChecks: undefined,
     verifiedFields,
     status,

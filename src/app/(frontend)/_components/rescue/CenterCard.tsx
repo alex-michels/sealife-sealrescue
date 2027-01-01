@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { t } from '@/i18n/ui'
 import { directions, type PublicCenter } from '@/rescue/directory'
 import { buttonClasses } from '../ui/Button'
+import { AiBadge } from '../content/AiBadge'
 import { VerificationStamp } from '../ui/VerificationStamp'
 
 const operators = {
@@ -175,7 +176,9 @@ export function CenterCard({
       )}
       {detail && center.description?.root?.children?.length ? (
         <div className="mt-5">
+          <h2 className="text-lg font-semibold">{locale==='ru'?'Описание центра':'About the center'}</h2>
           <RichText data={center.description} />
+          <AiBadge locale={locale} provenance={center.provenance} />
         </div>
       ) : null}
       {detail && center.verificationScore != null && (

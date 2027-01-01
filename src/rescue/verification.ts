@@ -10,6 +10,7 @@ export const checkFields = [
   'location',
   'operatingHours',
   'serviceArea',
+  'description',
   'dispatchOnly',
   'operatorType',
   'email',
@@ -19,11 +20,25 @@ type Field = (typeof checkFields)[number]
 type Check = NonNullable<RescueCenter['fieldChecks']>[number]
 
 export function scopeFor(field: Field, locale: string) {
-  return field === 'serviceArea' || field === 'operatingHours' ? locale : 'shared'
+  return field === 'description' || field === 'serviceArea' || field === 'operatingHours'
+    ? locale
+    : 'shared'
 }
 
 export function sourceId(check: Check) {
   return typeof check.source === 'number' ? check.source : check.source?.id
+}
+
+// Postgres jsonb may reorder object keys. Preserve the order of Lexical children.
+function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical)
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, canonical((value as Record<string, unknown>)[key])]),
+    )
+  return value
 }
 
 // Ignore Payload row IDs. Bind a check to the center, its exact value, the evidence
@@ -33,13 +48,16 @@ export function fingerprint(center: Partial<RescueCenter>, check: Check, url: st
   const value =
     field === 'socialLinks'
       ? center.socialLinks?.map(({ platform, url }) => [platform, url])
-      : center[field]
+      : field === 'description'
+        ? canonical(center.description)
+        : center[field]
   const time = Date.parse(checkedAt)
   if (
     value == null ||
     (typeof value === 'string' && !value.trim()) ||
     (Array.isArray(value) && !value.length) ||
     !Number.isFinite(time) ||
+    (field === 'description' && !center.description?.root?.children?.length) ||
     (field === 'operatorType' && value === 'unknown')
   )
     return null
