@@ -27,6 +27,7 @@
 | [niche.md](niche.md) | Профиль проекта и подготовка отдельной тематической сборки (M4-T08) |
 | [architecture.md](architecture.md) | Общая картина: два сайта на одном Payload-в-Next, жизненный цикл запроса, провенанс, инварианты |
 | [Тюль-бюро](generators.md) | Ежедневные генераторы и локальный тюлений переводчик (M1-T23) |
+| [Поиск](search.md) | Meilisearch, обновление индекса, проверка и доступ к опубликованным материалам (M4-T06) |
 | [share-cards.md](share-cards.md) | Карточки публикаций, квизов и игр в соцсетях, локальные шрифты и кеш PNG |
 | [Недельный рейтинг квизов](quiz-ranking.md) | Участие, удаление и проверка баллов (M1-T28) |
 | [data-model.md](data-model.md) | Все коллекции Payload: назначение, ключевые поля, связи, матрица доступа (RBAC) |
@@ -35,12 +36,14 @@
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |
 | [Переводчик EN → RU](agents/translator.md) | Локальная генерация перевода, глоссарий, проверка версии и цитат, ревью в Payload |
 | [Переводы в Payload](localization.md#сравнение-переводов-в-payload) | Сравнение EN и RU, версия оригинала, статусы и происхождение текста (M3-T12) |
+| [Мониторинг](agents/sysadmin.md) | Доступность, ссылки, Lighthouse, очереди и закрытые уведомления об инцидентах (M4-T07) |
 | [Сводка владельцу](agents/owner-digest.md) | Итоги за сутки UTC и очереди модерации. Предпросмотр без отправки (M3-T05) |
 | [agents.md](agents.md) | RBAC-роли, очередь `agent-proposals`, audit `agent-runs`, хуки, human-in-the-loop, безопасность |
 | [agents/seo.md](agents/seo.md) | Проверка HTML, карты сайта и переводов, отчёт редактора в Payload |
 | [Модерация](reporting.md#очередь-и-журнал--m3-t07) | Очередь обращений в Payload, журнал и миграция M3-T07 |
 | [game-seal-hunter.md](game-seal-hunter.md) | Игра «Seal The Hunter»: структура, fairness, service worker, лидерборд, анти-чит, **статический бэкдроп + анимированная сцена**, финальный interstitial |
 | [game-seal-hunter-worklog.md](game-seal-hunter-worklog.md) | Журнал работ: full-screen + 2:1 clamp (PR #25), fairness-харнесс, prey-решение (PR #26), **визуал-цикл: leaderboard-фиксы (#28–31) + статический бэкдроп (#32)** |
+| [game-quiet-cove.md](game-quiet-cove.md) | Тихая бухта, механика, локали и тесты (M4-T05) |
 | [game-seal-run.md](game-seal-run.md) | Игра «Seal Run»: side-scroll Phaser 4-раннер, свободный Y + banded-контент, сид-детерминированная трасса, лидерборд, SR-01..SR-20 |
 | [game-seal-run-spec.md](game-seal-run-spec.md) | Нормативная спека механик Seal Run v1 (SR-01): единицы/детерминизм, физика free-Y, полосы, ярусы препятствий, автомат стамины, формат чанков + `generateCourse`, формула очков, серверные проверки |
 | [game-seal-run-expedition.md](game-seal-run-expedition.md) | Seal Run: пять биомов, арт-концепт, источники биологии, управление и мульти-раунды |

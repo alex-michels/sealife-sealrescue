@@ -7,7 +7,12 @@ import { sectionsForSite } from './sections'
 export function staticPages(siteId: SiteId): { path: string; locales: readonly RouteLocale[] }[] {
   return [
     { path: '', locales },
-    ...(siteId === 'sealife' ? [{ path: '/generators', locales }] : []),
+    ...(siteId === 'sealife'
+      ? [
+          { path: '/generators', locales },
+          { path: '/quiet-cove', locales },
+        ]
+      : []),
     // Включаем и разделы вне основного меню. Страницы с демонстрационными данными пропускаем.
     ...sectionsForSite(siteId)
       .filter((section) => !section.mockBacked)

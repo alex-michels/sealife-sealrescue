@@ -173,6 +173,11 @@ jobs:
         run: bash scripts/assemble-standalone.sh "$RUNNER_TEMP/sealife-app"
 
       # QA-27 requires the empty database, before any e2e fixtures.
+      - name: Check the local search engine and live search in Chromium
+        env:
+          DATABASE_URI_TEST: ${{ env.DATABASE_URI }}
+          PLAYWRIGHT_STANDALONE_DIR: ${{ runner.temp }}/sealife-app
+        run: npx --no-install tsx scripts/test-search.mts
       - name: Compare both sites against the Linux visual baselines
         env:
           DATABASE_URI_TEST: ${{ env.DATABASE_URI }}

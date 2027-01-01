@@ -11,6 +11,7 @@ import { publicCard } from '@/site/shareCardPath'
 import { findGameBySlug, gameLocales } from '@/app/(frontend)/_components/content/getGames'
 import { Cover } from '@/app/(frontend)/_components/content/Cover'
 import { friendScore } from '../../../../../../../public/games/seal-hunt-v1/core/hunt.js'
+import { reviewedFrame } from '@/games/reviewedFrame'
 import { HunterPlayer } from './HunterPlayer'
 
 type SlugParams = Promise<{ site: string; locale: string; slug: string }>
@@ -49,6 +50,7 @@ export default async function GameDetail({
   const game = await findGameBySlug(locale, slug)
   if (!game) notFound()
 
+  const frame = reviewedFrame(game.slug, game.embed)
   const cover = game.showCover && (
     <Cover image={game.coverImage} seed={game.coverSeed ?? 0} className="mt-6 rounded-card" />
   )
@@ -62,8 +64,8 @@ export default async function GameDetail({
     </>
   )
 
-  if (game.slug === 'seal-the-hunter' && game.embed) {
-    const hunter = `${game.embed}?lang=${locale}&game=${game.slug}`
+  if (game.slug === 'seal-the-hunter' && frame) {
+    const hunter = `${frame}?lang=${locale}&game=${game.slug}`
     const challenge = (await searchParams).s
     const target = typeof challenge === 'string' ? friendScore(challenge) : null
     return (
@@ -89,7 +91,7 @@ export default async function GameDetail({
   }
 
   // Играбельный фрейм — главное на странице → даём ему больше места.
-  const wide = Boolean(game.embed)
+  const wide = Boolean(frame)
 
   return (
     <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'} px-5 py-10`}>
@@ -109,9 +111,9 @@ export default async function GameDetail({
         {excerpt}
 
         {/* Встраиваемая статическая игра из /public, либо canvas-заглушка (DESIGN_BRIEF §13). */}
-        {game.embed ? (
+        {frame ? (
           <iframe
-            src={`${game.embed}?lang=${locale}&game=${game.slug}`}
+            src={`${frame}?lang=${locale}&game=${game.slug}`}
             title={game.title}
             className="mt-6 block h-[72vh] min-h-[460px] w-full rounded-card border border-border bg-surface-info"
             loading="lazy"
@@ -119,7 +121,7 @@ export default async function GameDetail({
           />
         ) : (
           <div className="mt-6 flex aspect-[16/9] items-center justify-center rounded-card border border-border bg-surface-info text-sm text-muted">
-            canvas (M1)
+            {locale==='ru'?'Игра пока недоступна.':'This game is currently unavailable.'}
           </div>
         )}
 

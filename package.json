@@ -16,6 +16,7 @@
     "niche:check": "tsx scripts/check-niche.mts",
     "review:check": "tsx scripts/review-pack.mts",
     "review:queue": "tsx scripts/review-pack.mts --queue",
+    "sysadmin:check": "tsx scripts/sysadmin.mts",
     "digest:run": "tsx scripts/owner-digest.mts",
     "content-admin:run": "tsx scripts/content-admin-run.mts",
     "researcher:run": "tsx scripts/researcher-run.mts",
