@@ -9,8 +9,23 @@ const blockedFields = [
   '[role=textbox]:not([readonly])',
 ]
 
-async function checkSurface(page: Page) {
-  await expect(page.locator(blockedFields.join(','))).toHaveCount(0)
+async function checkSurface(page: Page, bureau = false) {
+  const inputs = page.locator(blockedFields.join(','))
+  if (bureau) {
+    // The generator has one local phrase editor. Verify its exact identity and lack of form ownership.
+    await expect(inputs).toHaveCount(1)
+    await expect(inputs).toHaveAttribute('id', 'phrase')
+    await expect(inputs).toHaveAttribute('autocomplete', 'off')
+    expect(
+      await inputs.evaluate(
+        (el) =>
+          el instanceof HTMLTextAreaElement &&
+          el.form === null &&
+          !el.hasAttribute('name') &&
+          !el.spellcheck,
+      ),
+    ).toBe(true)
+  } else await expect(inputs).toHaveCount(0)
   for (const form of await page.locator('form').all()) {
     expect(await form.evaluate((node) => new URL((node as HTMLFormElement).action).origin)).toBe(
       origin,
@@ -46,7 +61,7 @@ for (const locale of ['ru', 'en']) {
         const response = await page.goto(origin + '/' + locale + '/' + path)
         expect(response?.status(), path).toBe(200)
         await expect(page.locator('main h1')).toBeVisible()
-        await checkSurface(page)
+        await checkSurface(page, path === 'generators')
       }
       expect([...external]).toEqual([])
     },
