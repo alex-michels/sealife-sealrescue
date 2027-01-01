@@ -6,6 +6,7 @@ import path from 'path'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { guardStaffStrategies } from './auth/staffAuthentication'
 import { Users } from './collections/Users'
 import { RescueCenters } from './collections/RescueCenters'
 import { Content } from './collections/Content'
@@ -98,6 +99,7 @@ const Media: CollectionConfig = {
 }
 
 export default buildConfig({
+  onInit: guardStaffStrategies,
   serverURL: process.env.SERVER_URL,
   plugins: [
     staffView('seoAudit', 'seo-audit', 'SeoAudit'),
