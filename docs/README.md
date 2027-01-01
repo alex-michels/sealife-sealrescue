@@ -64,6 +64,7 @@
 | [Реестр AVV/DPA](processor-register.md) | Поставщики, получатели, география, договоры и проверки оператора (M0-T14 и EU-09) |
 | [Карта данных](data-inventory.md) | Сбор, доступ, хранение и внешние сервисы (EU-01) |
 | [Запросы на доступ и удаление](data-requests.md) | Порядок действий оператора (EU-02) |
+| [legal-readiness.md](legal-readiness.md) | Проверки реквизитов и редакций правовых документов (EU-07) |
 | [COMPLIANCE_EU_DE.md](COMPLIANCE_EU_DE.md) | EU/DE-комплаенс: Impressum, GDPR/TDDDG, DSA, AI Act |
 | [Резервная копия PostgreSQL](postgres-backup.md) | Ежедневный таймер, проверка восстановления и прав доступа (M0-T06) |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Хостинг (Contabo VPS), CI-деплой из `main` (Next standalone → Caddy + systemd), окружения (Neon dev / self-hosted prod), публичный alpha игры. Инфра-конфиги — [`deploy/`](../deploy/) |
