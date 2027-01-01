@@ -12,7 +12,9 @@ import { describe, it, beforeAll, afterAll, expect } from 'vitest'
  *   - Forbidden  → доступ ЗАПРЕЩЁН (access-проверка идёт первой);
  *   - ValidationError (create с пустыми data) / NotFound (update/delete по id=0) →
  *     доступ РАЗРЕШЁН — операция прошла access и упала позже по данным.
- * Фикстуры нужны только для read-фильтра черновиков (readPublishedOrStaff) и хука
+ * Для delete по фильтру Payload возвращает Forbidden и при отсутствии записи. Для agent-runs
+ * проверяем реальное удаление обычного запуска. Прогоны compliance проверяются отдельно.
+ * Фикстуры нужны также для read-фильтра черновиков (readPublishedOrStaff) и хука
  * forceAgentDrafts — они создаются на `content` и чистятся в afterAll.
  */
 
@@ -165,6 +167,28 @@ describe('матрица create/update/delete (все коллекции × вс
             }),
           ),
         ).resolves.toBe(u)
+
+        if (collection === 'agent-runs') {
+          const run = await payload.create({
+            collection,
+            data: { agentName: 'researcher', status: 'success' },
+          })
+          try {
+            const remove = payload.delete({
+              collection,
+              id: run.id,
+              user: userFor(actor),
+              overrideAccess: false,
+            })
+            if (d === 'allowed') await expect(remove).resolves.toMatchObject({ id: run.id })
+            else await expect(remove).rejects.toMatchObject({ name: 'Forbidden' })
+            const rest = await payload.find({ collection, where: { id: { equals: run.id } } })
+            expect(rest.totalDocs).toBe(d === 'allowed' ? 0 : 1)
+          } finally {
+            await payload.delete({ collection, where: { id: { equals: run.id } } })
+          }
+          return
+        }
 
         await expect(
           attempt(() =>

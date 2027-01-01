@@ -279,13 +279,17 @@ Run score ≤494500 (API cap 500000); сортировка по score и created
 запрещено, применённая запись неизменяема. См. [процесс ревью](agents/proposal-review.md).
 
 ### `agent-runs` — audit log прогонов
-Аудит + бюджет-контроль. `agentName` (researcher/content_admin/translator/sysadmin/seo), `status`,
+Аудит + бюджет-контроль. `agentName` (researcher/content_admin/translator/sysadmin/seo/compliance), `status`,
 `startedAt`/`finishedAt`, `proposalsCreated`, `cost` (USD), `logs` (json). Audit-логи без public-user PII;
 секреты/тела запросов редактируются.
 При запуске Researcher с провайдерами стоимость рассчитывается по фактическим счётчикам и тарифам
 воркера. Если ответ потерян, стоимость остаётся пустой. [Бюджет](agents/researcher-budget.md)
 контролируют отдельные таблицы PostgreSQL в схеме `researcher_budget`. Изменение аудита в Payload
 не возвращает средства и не снимает защиту от повторного запуска.
+
+Для [аудита](agents/compliance.md) поле `complianceWindow` уникально по началу полумесяца UTC.
+Сохранение разрешено только выделенной учётной записи агента. Отчёт виден ей и редакции,
+изменение или удаление через API запрещено всем ролям.
 
 Для [SEO](agents/seo.md) действуют отдельные ограничения. Пока прогон выполняется, `logs` хранит
 ID служебной учётной записи. При завершении его заменяет отчёт, проверенный по `seoReportSchema`,
@@ -326,7 +330,7 @@ REST/GraphQL/local API, ни в админке: он виден один раз,
 | `user-submissions` | editor | editor³ | editor | editor |
 | `game-scores` | editor | editor¹ | editor¹ | editor |
 | `agent-proposals` | logged-in | +agent | editor² | editor |
-| `agent-runs` | logged-in, SEO только editor/admin | +agent | translator/+agent с ограничениями SEO | editor |
+| `agent-runs` | logged-in, SEO только редакции, compliance только редакции и выделенному агенту | +agent с ограничениями | translator/+agent с ограничениями SEO, кроме compliance | editor, кроме compliance |
 | `reactions` | public | editor | editor | editor |
 | `users` | self only (admin: все) | admin | admin | admin⁴ |
 

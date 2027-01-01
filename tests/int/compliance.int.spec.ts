@@ -23,6 +23,7 @@ it('M3-T04 · reserved writer, private immutable logs and a single DB slot for c
     const agent = await make('agent')
     const other = await make('agent')
     const editor = await make('editor')
+    const admin = await make('admin')
     const reader = await make('viewer')
     const logs = fixture()
     const write = (user: User, report: object = logs) =>
@@ -77,7 +78,7 @@ it('M3-T04 · reserved writer, private immutable logs and a single DB slot for c
         }),
       ).rejects.toThrow()
     }
-    for (const user of [agent, editor])
+    for (const user of [agent, editor, admin])
       await expect(
         payload.delete({ collection: 'agent-runs', id, user, overrideAccess: false }),
       ).rejects.toThrow()
