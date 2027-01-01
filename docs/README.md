@@ -30,7 +30,9 @@
 | [Недельный рейтинг квизов](quiz-ranking.md) | Участие, удаление и проверка баллов (M1-T28) |
 | [data-model.md](data-model.md) | Все коллекции Payload: назначение, ключевые поля, связи, матрица доступа (RBAC) |
 | [api.md](api.md) | Endpoints (лидерборд), авто-REST/GraphQL Payload, какие маршруты публичны, route guards |
+| [Добровольная поддержка](support.md) | Способы поддержки медиа и ограничения перед запуском |
 | [Тюлень дня](daily-seal.md) | Выбор материалов, ответ и добровольная серия дней (M1-T24) |
+| [Журнал решений](consent-log.md) | Выбор посетителя, отказы, сроки и проверка журнала EU-08 |
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |
 | [Переводчик EN → RU](agents/translator.md) | Локальная генерация перевода, глоссарий, проверка версии и цитат, ревью в Payload |
 | [Переводы в Payload](localization.md#сравнение-переводов-в-payload) | Сравнение EN и RU, версия оригинала, статусы и происхождение текста (M3-T12) |
@@ -63,6 +65,7 @@
 | [Реестр AVV/DPA](processor-register.md) | Поставщики, получатели, география, договоры и проверки оператора (M0-T14 и EU-09) |
 | [Карта данных](data-inventory.md) | Сбор, доступ, хранение и внешние сервисы (EU-01) |
 | [Запросы на доступ и удаление](data-requests.md) | Порядок действий оператора (EU-02) |
+| [legal-readiness.md](legal-readiness.md) | Проверки реквизитов и редакций правовых документов (EU-07) |
 | [COMPLIANCE_EU_DE.md](COMPLIANCE_EU_DE.md) | EU/DE-комплаенс: Impressum, GDPR/TDDDG, DSA, AI Act |
 | [Резервная копия PostgreSQL](postgres-backup.md) | Ежедневный таймер, проверка восстановления и прав доступа (M0-T06) |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Хостинг (Contabo VPS), CI-деплой из `main` (Next standalone → Caddy + systemd), окружения (Neon dev / self-hosted prod), публичный alpha игры. Инфра-конфиги — [`deploy/`](../deploy/) |

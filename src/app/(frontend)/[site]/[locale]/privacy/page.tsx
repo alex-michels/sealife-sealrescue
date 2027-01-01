@@ -1,3 +1,4 @@
+import { consentLogNotice } from '@/site/consentLogNotice'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { isRouteLocale, type RouteLocale } from '@/i18n/config'
@@ -36,5 +37,10 @@ export default async function PrivacyPage({
           sections: [...privacy.sections, reactionStorage[locale]],
         }
       : privacy
-  return <LegalArticle doc={doc} lang={locale} />
+  return (
+    <LegalArticle
+      doc={{ ...doc, updated: '2027-01-01', sections: [...doc.sections, consentLogNotice[locale]] }}
+      lang={locale}
+    />
+  )
 }

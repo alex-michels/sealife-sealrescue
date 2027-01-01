@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test'
  * Контракт:
  *  - до явного согласия скрипт Plausible НЕ запрашивается вовсе (network-ассерт);
  *  - «Принять» и «Отклонить» равнозначны (первый уровень, один стиль/размер);
- *  - выбор хранится ТОЛЬКО в consent-cookie `sl-consent` (versioned), НЕ в localStorage;
+ *  - текущий выбор хранится в consent-cookie `sl-consent` (versioned), НЕ в localStorage;
  *  - Accept подгружает скрипт сразу (без перезагрузки) и на каждой следующей загрузке;
  *  - отзыв так же прост, как согласие: страница Cookie-Settings из футера, отзыв
  *    выгружает уже загруженный скрипт (reload).
