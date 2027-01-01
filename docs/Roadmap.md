@@ -1007,11 +1007,11 @@ players (auth: true)
   `eslint-config-next` → `fast-glob` → `micromatch` (lint, dev): паттерны — наши собственные, внешнего
   ввода нет. Алерт закрыт как tolerable risk с этим обоснованием; вернуться, когда выйдет патч.
 
-* [x] **SEC-10** Обновление зависимостей и проверка совместимости 2026-12-17. *[M]*
-  [Payload 3.97.0](https://github.com/payloadcms/payload/releases/tag/v3.97.0) и
-  [Next.js 16.5.2](https://github.com/vercel/next.js/releases/tag/v16.5.2) включают
-  исправления безопасности. LangChain Core 1.5.6, React 19.3.1, Node 24 от 24.22.3.
-  Проверка peer-зависимостей включена. Корневой `npm audit` после обновления lockfile — 0 предупреждений.
+* [x] **SEC-10** Обновление зависимостей и проверка совместимости 2027-01-01. *[M]*
+  [Payload 3.97.0](https://github.com/payloadcms/payload/releases/tag/v3.97.0), [Next.js 16.5.3](https://www.npmjs.com/package/next/v/16.5.3), React 19.3.1, LangChain Core 1.5.7 и LangGraph 1.8.2.
+  Обновлены Vite, плагин React, tsx и Playwright вместе с образом визуальных тестов.
+  Для Node 24 от 24.22.3 проверены строгие требования пакетов. Версии драйвера Postgres и типов совпадают с версиями адаптера Payload.
+  Два отдельных PR Dependabot [№170](https://github.com/alex-michels/sealife-sealrescue/pull/170) и [№171](https://github.com/alex-michels/sealife-sealrescue/pull/171) устраняют предупреждения npm для minimatch, nonrecursive-glob-match и ws. При проверке учитывайте оба изменения lock-файла.
   До обновления зависимостей в `@esbuild-kit/core-utils`, `@lexical/headless` и `monaco-editor`
   действуют точечные overrides для esbuild, happy-dom и DOMPurify. При следующем обновлении
   проверять возможность их удаления. Подготовка VPS — `DEPLOYMENT.md` §1.
