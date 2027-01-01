@@ -1,3 +1,5 @@
+import { currentFunding } from '@/support/funding'
+import { FundingGoals } from '@/app/(frontend)/_components/content/FundingGoals'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -77,6 +79,7 @@ export default async function SupportPage({ params }: Props) {
           {labels.operator}
         </Link>
       </nav>
+      <FundingGoals locale={locale} report={currentFunding()} />
       {channels.length ? (
         <>
           <p className="text-sm text-muted">{labels.leaving}</p>
