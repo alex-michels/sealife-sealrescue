@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Locale } from '../i18n/config'
 import { type BotAPI, userId, starsAmount, orderId, chargeId } from './api'
+import { availableSales } from './classroom'
 import { privateChat } from './chat'
 import type { Launch } from './config'
 import type { OrderBook } from './orders'
@@ -56,8 +57,9 @@ export async function handleUpdate(
   input: unknown,
   api: BotAPI,
   book: OrderBook,
-  launch: Launch | null,
+  approved: Launch | null,
 ) {
+  const launch = availableSales(approved, api.classroom)
   const shape = z
     .object({
       pre_checkout_query: z.unknown().optional(),

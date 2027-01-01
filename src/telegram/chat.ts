@@ -76,6 +76,9 @@ export function privateChat(
         ...(launch?.support
           ? [tap(tr('Support with Stars · 18+', 'Поддержать звёздами · 18+'), 'donate')]
           : []),
+        ...(api.classroom
+          ? [tap(tr('Teacher kit · 18+', 'Набор для учителя · 18+'), 'classroom')]
+          : []),
         tap(tr('The soaked logbook · 18+', 'Промокший журнал · 18+'), 'quest'),
         tap(tr('Help and payments', 'Помощь и оплата'), 'help'),
         lang === 'en'
@@ -86,8 +89,8 @@ export function privateChat(
   const help = () =>
     send(
       tr(
-        'Use /en or /ru to switch languages. /quiz is free. Reopen a paid quest with /quest. For help, refunds, or privacy requests, use the operator contact in the legal notice and the purchase reference from your confirmation. Never send payment credentials or personal details here.',
-        'Выбор языка через /ru или /en. Бесплатный квиз открывает /quiz. Купленный квест можно снова открыть через /quest. По вопросам доступа, возврата или персональных данных используйте контакт оператора на странице правовой информации. Для покупки укажите её номер из подтверждения. Не присылайте сюда реквизиты или личные данные.',
+        'Use /en or /ru to switch languages. /quiz is free. Use /quest for the quest or /classroom for the teacher kit. For help, refunds, or privacy requests, use the operator contact in the legal notice and the purchase reference from your confirmation. Never send payment credentials or personal details here.',
+        'Выбор языка через /ru или /en. Бесплатный квиз открывает /quiz. Квест открывает /quest, набор для учителя открывает /classroom. По вопросам доступа, возврата или персональных данных используйте контакт оператора на странице правовой информации. Для покупки укажите её номер из подтверждения. Не присылайте сюда реквизиты или личные данные.',
       ) +
         '\n\n' +
         notices(lang),
@@ -155,7 +158,14 @@ export function privateChat(
     // Recheck the entitlement after sending the durable contract.
     const current = await book.access(user, access.product)
     if (!current || current.ref !== access.ref) throw Error('Payment requires review')
-    await play('quest', 0, undefined, current.ref)
+    if (current.product === 'classroom') {
+      if (!api.classroom || api.classroom.revision !== current.edition) {
+        await paused()
+        return
+      }
+      for (const file of api.classroom.files[lang]) await api.file(user, file.name, file.blob)
+    } else if (current.product === 'quest') await play('quest', 0, undefined, current.ref)
+    else throw Error('Unknown product')
     if (!current.delivered) await book.delivered(user, current.ref)
   }
   const open = async (product: Product) => {
@@ -198,6 +208,7 @@ export function privateChat(
     if (name === 'donate' || name === 'start support') return support()
     if (['help', 'support', 'paysupport', 'terms', 'privacy'].includes(name)) return help()
     if (name === 'quiz') return play('quiz', 0)
+    if (name === 'classroom' || name === 'start classroom') return open('classroom')
     if (name === 'quest' || name === 'start quest') return open('quest')
     const guess = /^(quiz|quest):([0-9])(?::([01]))?$/.exec(name)
     if (guess)

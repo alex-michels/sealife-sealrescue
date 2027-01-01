@@ -13,8 +13,15 @@ export const immediateNotice = both(
   'I expressly request immediate access before the withdrawal period ends. I understand that I lose my right of withdrawal when delivery starts with my consent.',
   'Прошу начать предоставление цифрового контента сразу, до окончания срока отказа от договора. Я понимаю, что с началом предоставления с моего согласия я утрачиваю право на отказ.',
 )
+const classroom = {
+  title: both('Who left the trail?', 'Чей это след?'),
+  description: both(
+    'An English and Russian classroom kit. Six A4 pages in each PDF, eight clue cards, a worksheet and teacher notes. Plain text included. Use /en or /ru to switch versions.',
+    'Учебный комплект на двух языках. В каждом PDF шесть страниц А4, восемь карточек, рабочий лист и материалы учителю. Есть текстовая версия. Для выбора языка используйте /en или /ru.',
+  ),
+}
 export const revision = createHash('sha256')
-  .update(JSON.stringify([contentRevision, termsNotice, immediateNotice]))
+  .update(JSON.stringify([contentRevision, termsNotice, immediateNotice, classroom]))
   .digest('hex')
 
 const review = z.strictObject({
@@ -40,17 +47,31 @@ const review = z.strictObject({
       taxesReviewed: z.literal(true),
       disputesStaffed: z.literal(true),
       deliveryTested: z.literal(true),
-      questStars: z.int().min(1).max(10000),
+      questStars: z.int().min(1).max(10000).optional(),
+      classroom: z
+        .strictObject({
+          stars: z.int().min(1).max(10000),
+          revision: z.string().regex(/^[0-9a-f]{64}$/),
+          rightsReviewed: z.literal(true),
+          filesReviewed: z.literal(true),
+        })
+        .optional(),
     })
+    .refine((info) => !!info.questStars || !!info.classroom)
     .optional(),
 })
 export type Launch = z.infer<typeof review>
 export const products = {
+  classroom,
   quest: { title: questName, description: questDescription },
 }
 export type Product = keyof typeof products
+export function edition(launch: Launch, sku: Product) {
+  return sku === 'classroom' ? launch.sales?.classroom?.revision : launch.contentRevision
+}
 export function price(launch: Launch, sku: Product) {
   if (sku === 'quest') return launch.sales?.questStars
+  if (sku === 'classroom') return launch.sales?.classroom?.stars
 }
 
 export function readLaunch(
@@ -106,6 +127,7 @@ export function contract(
     '/paysupport',
     launch.legalRevision,
     launch.contentRevision,
+    ...(sku === 'classroom' ? [edition(launch, sku)] : []),
     ...details,
   ].join('\n\n')
 }
