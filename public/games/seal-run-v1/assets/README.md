@@ -146,8 +146,9 @@ player models use corresponding eight-frame paddle geometry; Atlantis retains it
 Two frames each of the v4 northern orca and Galapagos shark accidentally included a small
 part of the left neighbour's tail during atlas slicing. Their v5 exports inset the right
 column by 12 (orca) or 22 (shark) source pixels before compositing, without painting, masking, shifting or
-cropping the intended animal. Frames 0 and 2 are byte-identical copies; frames 1 and 3
-are re-extracted from the original generated RGBA atlases. The four other predator atlases
+cropping the intended animal. The v4 and v5 manifests share one copy of frames 0 and 2 under the v5 filenames.
+The original v4 exports of those four files were byte-identical. Frames 1 and 3
+were re-extracted from the original generated RGBA atlases and retain both versions. The four other predator atlases
 passed the same complete-alpha scan. The browser regression now detects detached opaque
 fragments larger than two pixels, beyond checking only transparent corners.
 
@@ -191,4 +192,4 @@ Coastal, Hawaiian monk and ringed players have updated code-native Canvas faces.
 
 Built-in imagegen produced the artwork. Rejected checkerboard outputs are not shipped. The accepted solid green source is keyed/despilled and sliced by [prepare-faces.mjs](../tools/prepare-faces.mjs); disconnected resampling specks are removed before packing. All generated player and predator alpha planes are checked for detached fragments, and every body covers its unchanged collision circle. Source registration and physical anatomy remain subject to visual review.
 
-[Provenance](prompts-v7.json), [exact selected prompts](prompts-v7-generation.json), [five-player preview](../../../../docs/images/seal-run-players-v7.png). Run prepare-faces.mjs then pack-art.mjs to rebuild delivery files. Original v4/v5/v6 files are preserved.
+[Provenance](prompts-v7.json), [exact selected prompts](prompts-v7-generation.json), [five-player preview](../../../../docs/images/seal-run-players-v7.png). Run prepare-faces.mjs then pack-art.mjs to rebuild delivery files. All unique v4/v5/v6 source frames are preserved.
