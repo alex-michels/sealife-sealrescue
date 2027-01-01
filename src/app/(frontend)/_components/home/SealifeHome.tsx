@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { projectSupport } from '@/support/channels'
 import type { ReactNode } from 'react'
 import type { Locale } from '@/i18n/config'
 import { sites } from '@/site/config'
@@ -95,6 +96,17 @@ export function SealifeHome({
 
       <h2 className="mb-5 text-2xl">{t(locale, 'latest')}</h2>
       {feed}
+
+      {projectSupport().enabled && (
+        <div className="my-8">
+          <Link
+            className="inline-flex min-h-8 items-center text-link underline underline-offset-2"
+            href={'/' + locale + '/support'}
+          >
+            {locale === 'ru' ? 'Поддержать проект' : 'Support the project'}
+          </Link>
+        </div>
+      )}
 
       {/* Слот 8 §6a. Единственный блок страницы на тёплой паре sandbank + critical (M1-T04). */}
       <CrossLink locale={locale} variant="emergency" />
