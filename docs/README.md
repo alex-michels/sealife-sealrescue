@@ -36,6 +36,7 @@
 | [Переводы в Payload](localization.md#сравнение-переводов-в-payload) | Сравнение EN и RU, версия оригинала, статусы и происхождение текста (M3-T12) |
 | [Сводка владельцу](agents/owner-digest.md) | Итоги за сутки UTC и очереди модерации. Предпросмотр без отправки (M3-T05) |
 | [agents.md](agents.md) | RBAC-роли, очередь `agent-proposals`, audit `agent-runs`, хуки, human-in-the-loop, безопасность |
+| [Контроль безопасности и требований](agents/compliance.md) | Полумесячные сверки источников, публичных страниц и пакетов (M3-T04) |
 | [agents/seo.md](agents/seo.md) | Проверка HTML, карты сайта и переводов, отчёт редактора в Payload |
 | [Модерация](reporting.md#очередь-и-журнал--m3-t07) | Очередь обращений в Payload, журнал и миграция M3-T07 |
 | [game-seal-hunter.md](game-seal-hunter.md) | Игра «Seal The Hunter»: структура, fairness, service worker, лидерборд, анти-чит, **статический бэкдроп + анимированная сцена**, финальный interstitial |

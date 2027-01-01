@@ -963,10 +963,14 @@ export interface AgentProposal {
  */
 export interface AgentRun {
   id: number;
-  agentName: 'researcher' | 'content_admin' | 'translator' | 'sysadmin' | 'seo';
+  agentName: 'researcher' | 'content_admin' | 'translator' | 'sysadmin' | 'seo' | 'compliance';
   status?: ('running' | 'success' | 'failed') | null;
   startedAt?: string | null;
   finishedAt?: string | null;
+  /**
+   * M3-T04 · начало полумесяца UTC
+   */
+  complianceWindow?: string | null;
   proposalsCreated?: number | null;
   /**
    * Стоимость прогона, USD (бюджет-контроль AI API).
@@ -1526,6 +1530,7 @@ export interface AgentRunsSelect<T extends boolean = true> {
   status?: T;
   startedAt?: T;
   finishedAt?: T;
+  complianceWindow?: T;
   proposalsCreated?: T;
   cost?: T;
   logs?: T;

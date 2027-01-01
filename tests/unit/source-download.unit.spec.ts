@@ -7,21 +7,29 @@ vi.mock('@/agents/sourcePolicy', async (original) => ({
   ...(await original<typeof import('@/agents/sourcePolicy')>()),
   resolvePublicSource: mocks.resolve,
 }))
-import { downloadSource } from '@/agents/sourceFetcher'
+import { downloadAuditDocument, downloadSource } from '@/agents/sourceFetcher'
 
 beforeEach(() => {
   mocks.request.mockReset()
   mocks.resolve.mockResolvedValue({ address: '93.184.216.34', family: 4 })
 })
-function response(status = 200, type = 'text/html', content = '<p>Contact</p>', encoding?: string) {
+function response(
+  status = 200,
+  type = 'text/html',
+  content: string | Buffer = '<p>Contact</p>',
+  encoding?: string,
+) {
   mocks.request.mockImplementation((_options, callback) => {
     const req = new EventEmitter() as EventEmitter & { end: () => void }
     req.end = () =>
       callback(
-        Object.assign(Readable.from([Buffer.from(content)]), {
-          statusCode: status,
-          headers: { 'content-type': type, 'content-encoding': encoding },
-        }),
+        Object.assign(
+          Readable.from([typeof content === 'string' ? Buffer.from(content) : content]),
+          {
+            statusCode: status,
+            headers: { 'content-type': type, 'content-encoding': encoding },
+          },
+        ),
       )
     return req
   })
@@ -83,4 +91,17 @@ it('does not connect if DNS is rejected', async () => {
     'source_address_forbidden',
   )
   expect(mocks.request).not.toHaveBeenCalled()
+})
+
+it('decodes the published German statute encoding without relaxing other origins', async () => {
+  const text =
+    '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"><p>§ 25 für Geräte</p>'
+  response(200, 'text/html', Buffer.from(text, 'latin1'))
+  const law = new URL('https://www.gesetze-im-internet.de/ttdsg/__25.html')
+  await expect(downloadAuditDocument(law)).resolves.toMatchObject({ html: text, headers: {} })
+  await expect(
+    downloadAuditDocument(new URL('https://www.gesetze-im-internet.de.example/')),
+  ).rejects.toThrow('source_download_failed')
+  response(200, 'text/html; charset=utf-8', Buffer.from(text, 'latin1'))
+  await expect(downloadAuditDocument(law)).rejects.toThrow('source_download_failed')
 })
