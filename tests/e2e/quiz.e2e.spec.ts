@@ -190,6 +190,7 @@ test.describe('Квиз: прохождение', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${RUN} Seal basics`)
     // Группы radio — нативные, по одной на вопрос (клавиатура и скринридер бесплатно).
     await expect(page.locator('fieldset')).toHaveCount(2)
+    await expect(page.locator('main textarea, main [contenteditable=true], main input:not([type=hidden],[type=radio],[type=submit])')).toHaveCount(0)
     await expect(page.locator('input[type=radio][name="q0"]')).toHaveCount(3)
     await expect(page.locator('input[type=radio][name="q1"]')).toHaveCount(2)
     // Прямой заход не должен выглядеть как «0 из 2»: результата ещё нет.
