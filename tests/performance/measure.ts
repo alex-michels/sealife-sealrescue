@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, type Browser } from '@playwright/test'
 import type { Browser as Chrome } from 'puppeteer-core'
+import { observeAssets } from './assets'
 import lighthouse, { desktopConfig } from 'lighthouse'
 import { assess, budgets, sample, type Sample } from './budgets'
 
@@ -20,6 +21,7 @@ type MetricsWindow = Window & {
 // This observer exists only in Playwright. No analytics, consent override or production script.
 async function interaction(browser: Browser, url: string, target: Target) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const checkAssets = observeAssets(page)
   try {
     const response = await page.goto(url)
     expect(response?.status()).toBe(200)
@@ -51,13 +53,15 @@ async function interaction(browser: Browser, url: string, target: Target) {
       timeout: 5000,
     })
     // Wait for the last Event Timing entries, including the keyboard interaction.
-    return await page.evaluate(async () => {
+    const inp = await page.evaluate(async () => {
       await new Promise<void>((done) =>
         requestAnimationFrame(() => requestAnimationFrame(() => done())),
       )
       await new Promise<void>((done) => requestIdleCallback(() => done(), { timeout: 1000 }))
       return (window as MetricsWindow).inpMs ?? NaN
     })
+    await checkAssets(target.lang)
+    return inp
   } finally {
     await page.close()
   }
