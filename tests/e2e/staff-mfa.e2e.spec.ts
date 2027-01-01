@@ -79,9 +79,20 @@ test('M0-T15 · isolated staff login, dashboard and token refresh on the release
     await page.getByRole('button', { name: /sign in to payload|вход в payload/i }).click()
     expect((await response).status()).toBe(200)
     await expect(page).toHaveURL(origin + '/admin')
-    const me = await page.request.get(origin + '/api/users/me')
-    expect((await me.json()).user.id).toBe(admin.id)
-    expect((await page.request.post(origin + '/api/users/refresh-token')).status()).toBe(200)
+    await expect(page.locator('span[title="Dashboard"]')).toBeVisible()
+    // Use real browser same-origin requests. Payload checks Origin / Sec-Fetch-Site for cookies.
+    const me = () =>
+      page.evaluate(async () => {
+        const res = await fetch('/api/users/me?depth=0', { cache: 'no-store' })
+        const json = (await res.json()) as { user?: { id: number } | null }
+        return json.user?.id ?? null
+      })
+    expect(await me()).toBe(admin.id)
+    const refreshed = await page.evaluate(
+      async () => (await fetch('/api/users/refresh-token', { method: 'POST' })).status,
+    )
+    expect(refreshed).toBe(200)
+    expect(await me()).toBe(admin.id)
     expect(
       (await page.request.post(endpoint, { data: { email, password, otp: code } })).status(),
     ).toBe(401)
