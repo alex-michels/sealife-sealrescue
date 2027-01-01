@@ -1,0 +1,70 @@
+---
+# Opt in explicitly using public keys for a separate, unprivileged user.
+- name: Create QA service group
+  ansible.builtin.group:
+    name: deploy-qa
+
+- name: Create QA service user without production groups
+  ansible.builtin.user:
+    name: deploy-qa
+    group: deploy-qa
+    groups: ""
+    shell: /bin/bash
+    create_home: true
+
+- name: Authorize reviewed staging keys
+  ansible.posix.authorized_key:
+    user: deploy-qa
+    key: "{{ qa_deploy_authorized_keys | join('\n') }}"
+    state: present
+    exclusive: true
+
+- name: Create separate QA release and upload directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: deploy-qa
+    group: deploy-qa
+    mode: "0750"
+  loop:
+    - /opt/sealife-qa
+    - /opt/sealife-qa/releases
+    - /opt/sealife-qa/shared
+    - /opt/sealife-qa/shared/media
+
+- name: QA configuration directory
+  ansible.builtin.file:
+    path: /etc/sealife-qa
+    state: directory
+    owner: root
+    group: deploy-qa
+    mode: "0750"
+
+- name: Scaffold a separate QA configuration only once
+  ansible.builtin.copy:
+    content: |
+      DEPLOY_TARGET=qa
+      DATABASE_URI=CHANGEME
+      PAYLOAD_SECRET=CHANGEME
+      SERVER_URL=http://127.0.0.1:3001
+      MEDIA_DIR=/opt/sealife-qa/shared/media
+      NEXT_PUBLIC_PLAUSIBLE_SRC=
+    dest: /etc/sealife-qa/.env
+    owner: root
+    group: deploy-qa
+    mode: "0640"
+    force: false
+
+- name: Allow QA service restart and failed first release stop
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/sealife-qa
+    mode: "0440"
+    content: "deploy-qa ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife-qa, /usr/bin/systemctl stop sealife-qa\n"
+    validate: "visudo -cf %s"
+
+- name: Install private QA service without starting it
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../deploy/sealife-qa.service"
+    dest: /etc/systemd/system/sealife-qa.service
+    mode: "0644"
+  notify: reload systemd

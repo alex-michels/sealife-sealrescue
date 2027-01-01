@@ -82,6 +82,10 @@ jobs:
       - name: Validate Caddy profiles and offline DNS fixtures
         run: node --test tests/domains/*.test.mjs
 
+      - name: Test release activation and rollback without a VPS
+        run: |
+          for file in scripts/{prepare-release,rehearse-schema,send-release}.sh; do bash -n "$file"; done
+          node --test tests/release/*.test.mjs
       - name: Lint
         run: npm run lint
 
@@ -168,10 +172,16 @@ jobs:
       - name: Prepare DB schema (drizzle push on empty Postgres)
         run: npx tsx scripts/push-dev-schema.mts
 
+      - name: Rehearse a schema-only restore on an empty database
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash scripts/rehearse-schema.sh
       - name: Build (production)
         run: npm run build
 
       - name: Assemble the deployable standalone server
+        env:
+          VERIFY_RELEASE: '1'
         run: bash scripts/assemble-standalone.sh "$RUNNER_TEMP/sealife-app"
 
       # QA-27 requires the empty database, before any e2e fixtures.

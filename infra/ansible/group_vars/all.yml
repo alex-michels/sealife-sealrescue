@@ -17,6 +17,8 @@ server_url: https://sealife.info
 # отказывается активировать релиз, если путь пуст, относителен или ведёт внутрь releases/.
 media_dir: /opt/sealife/shared/media
 
-# Public keys allowed to log in as `deploy` (same keypair as the CI SSH_KEY secret).
+# Public keys allowed to log in as `deploy` (production RELEASE_SSH_KEY).
 # Paste one or more "ssh-ed25519 AAAA... comment" lines.
 deploy_authorized_keys: []
+# Separate, reviewed keys enable the private QA layout. Keep empty until requested.
+qa_deploy_authorized_keys: []

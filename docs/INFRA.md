@@ -31,7 +31,7 @@
 | Облачные ресурсы | **Terraform** (провайдеры Contabo + Namecheap) ⚠️ *(planned — `infra/terraform/` пока не создан)* | `infra/terraform/` | VPS, **DNS**, object-storage бакеты, позже agent-VPS |
 | Первый boot | **cloud-init** (минимальный) | `deploy/cloud-init.yaml` | users + SSH-ключи + python → передать управление Ansible |
 | Конфиг (day‑2) | **Ansible** | `infra/ansible/` | хардненинг, Node 24, Caddy, app systemd/env, **позже Postgres**, бэкапы, media |
-| Деплой приложения | **GitHub Actions** (готово) | `.github/workflows/` | build → rsync → симлинк → systemd restart |
+| Деплой приложения | **GitHub Actions** (готово) | `.github/workflows/` | [build → SSH → проверка схемы → systemd → smoke](releases.md) |
 | Обвязка | **`justfile`/Makefile** | корень репо | `just provision / configure / deploy / snapshot / ssh` |
 
 `justfile` — это и есть «один проект, не переключать инструменты»: запускаешь команды репозитория, а
@@ -76,16 +76,12 @@ Terraform/Ansible/`cntb`/`gh` — детали реализации под ни�
 * OpenClaw на текущем боксе — **избегать** для prod (always-on агент + широкие интеграции рядом с
   данными); ок только на одноразовом боксе для экспериментов.
 
-## 6. Секреты (GitHub Actions)
+## 6. Секреты GitHub Actions
 
-* **Repository secrets** — выбор для **alpha**: просто, работает сразу; workflow и так триггерится
-  только на push в `main`; fork-PR секреты не получают. Текущий выбор.
-* **Environment secrets** (`production` environment) — позже: branch-rule «только `main`», опц.
-  required-reviewer (ручной gate), узкий scope под deploy-джобы. Требует `environment: production` в
-  джобах workflow.
-* Прод-секреты приложения (`DATABASE_URI` prod, `PAYLOAD_SECRET` prod) живут в `/etc/sealife/.env` на
-  боксе, **не** в CI. В CI — только `SSH_*` и build-time `DATABASE_URI`/`PAYLOAD_SECRET`. См.
-  DEPLOYMENT.md §6.
+[Ручной выпуск](releases.md) использует два защищённых GitHub Environments с разными
+SSH-ключами и фиксированным ключом хоста. Сборка использует только одноразовую БД.
+Секреты приложения принадлежат конкретному окружению на сервере.
+Другие операции с инфраструктурой и данными проверяйте отдельно перед запуском.
 
 ## 7. Дорожная карта (now / next / later)
 

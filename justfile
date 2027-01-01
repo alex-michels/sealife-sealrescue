@@ -25,9 +25,9 @@ ping:
 snapshot id name:
     cntb create snapshot {{id}} --name "{{name}}"
 
-# Trigger the deploy workflow manually (normally automatic on push to main)
+# Request a private QA release. Production requires an explicit selection in Actions.
 deploy:
-    gh workflow run "Deploy (main → VPS)"
+    gh workflow run deploy.yml --ref main -f target=qa -f health_bootstrap=false
 
 # SSH in as deploy:  just ssh <host-or-ip>
 ssh host:

@@ -1,0 +1,26 @@
+[Unit]
+Description=Private SeaLife QA
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy-qa
+Group=deploy-qa
+EnvironmentFile=/etc/sealife-qa/.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3001
+WorkingDirectory=/opt/sealife-qa/current
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+InaccessiblePaths=-/etc/sealife -/opt/sealife
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
