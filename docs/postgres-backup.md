@@ -108,7 +108,7 @@ systemctl list-timers sealife-pg-backup.timer
 [Интеграционный тест](../tests/backup/restore_test.py) использует только отдельные одноразовые контейнеры локального Docker Engine, без опубликованных портов, сети, подключённых директорий и рабочих секретов. Репозиторий restic в тесте размещён в tmpfs. В [CI](../.github/workflows/test.yml) отдельное задание `backup` получает образы по хешам и запускает эту проверку для PR и при обновлении `main`. Для локального запуска образы нужно скачать заранее.
 
 ```sh
-docker pull postgis/postgis@sha256:c4a1cca6bb0bc00169f4956a5b67e89d209babb43fab1771c3a8dffdfc7155f8
+docker pull postgis/postgis@sha256:ff98c115b17f2291395442fc1f376e20591a3e64f3c10758624532c4f2e2d7a6
 docker pull restic/restic@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
 python3 -I -B tests/backup/restore_test.py -v
 ```
