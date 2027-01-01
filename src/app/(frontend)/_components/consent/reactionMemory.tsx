@@ -1,8 +1,9 @@
 'use client'
 
-import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { reactionEmojis, reactionKey, type ReactionEmoji } from '@/content/reactions'
 import type { Locale } from '@/i18n/config'
+import { choiceError, decide } from './decide'
 import { hasReactionConsent, REACTION_MAX_AGE, writeReactionConsent } from './consent'
 
 export const MEMORY_KEY = 'sl-reaction-memory'
@@ -177,7 +178,31 @@ export function useReactionMemory(contentId: number) {
   return { remembered, remember }
 }
 
-export function ReactionMemorySetting({ locale }: { locale: Locale }) {
+export function chooseReactionMemory(
+  enabled: boolean,
+  method: 'settings' | 'reaction' | 'reject_all',
+) {
+  return decide('reactions', enabled ? 'granted' : 'denied', method, () =>
+    setReactionMemoryEnabled(enabled),
+  )
+}
+
+export function ReactionMemorySetting({
+  locale,
+  settings = false,
+}: {
+  locale: Locale
+  settings?: boolean
+}) {
+  const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const change = async (active: boolean) => {
+    setPending(active)
+    setFailed(false)
+    const ok = await chooseReactionMemory(active, settings ? 'settings' : 'reaction')
+    setPending(false)
+    setFailed(!ok)
+  }
   const { enabled, blocked } = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
   return (
     <div className="text-sm text-muted">
@@ -185,13 +210,15 @@ export function ReactionMemorySetting({ locale }: { locale: Locale }) {
         <input
           type="checkbox"
           className="size-5 shrink-0 accent-link"
-          checked={enabled}
-          onChange={(event) => setReactionMemoryEnabled(event.currentTarget.checked)}
+          checked={enabled || pending}
+          aria-busy={pending}
+          onChange={(event) => void change(event.currentTarget.checked)}
         />
         {locale === 'ru'
           ? 'Запоминать мои реакции на этом устройстве 30 дней'
           : 'Remember my reactions on this device for 30 days'}
       </label>
+      {failed && <p role="alert">{choiceError(locale)}</p>}
       {blocked && (
         <p role="status">
           {locale === 'ru'
