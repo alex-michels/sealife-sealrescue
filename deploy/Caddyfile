@@ -46,9 +46,13 @@
 
 # import public_sites
 
-# SR-12: enable only with the canonical sealife.info launch (same-origin game storage).
-# sealrun.sealife.info {
-#     @russian path /ru /ru/*
-#     redir @russian https://sealife.info/ru/games/seal-run 301
-#     redir https://sealife.info/en/games/seal-run 301
-# }
+# SR-12. Use together with the canonical site. Do not serve the game under a second origin.
+(sealrun_redirect) {
+	sealrun.sealife.info {
+		@russian path /ru /ru/*
+		redir @russian https://sealife.info/ru/games/seal-run 301
+		redir https://sealife.info/en/games/seal-run 301
+	}
+}
+
+# import sealrun_redirect
