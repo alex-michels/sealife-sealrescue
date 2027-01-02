@@ -18,6 +18,7 @@ node scripts/release-schema.mjs --write-reference "$dir/.release/schema.json"
   node .release/release.mjs --schema-only
 )
 if [[ "${CHECK_RESTORE:-}" == 1 ]]; then
+  node scripts/check-standalone.mjs "$dir"
   (
     cd "$dir"
     DATABASE_URI=postgres://postgres:postgres@localhost:5432/release_check node .release/release.mjs --schema-only
