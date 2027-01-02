@@ -41,6 +41,7 @@
 | [Контроль безопасности и требований](agents/compliance.md) | Полумесячные сверки источников, публичных страниц и пакетов (M3-T04) |
 | [agents/seo.md](agents/seo.md) | Проверка HTML, карты сайта и переводов, отчёт редактора в Payload |
 | [Модерация](reporting.md#очередь-и-журнал--m3-t07) | Очередь обращений в Payload, журнал и миграция M3-T07 |
+| [Пасхалки и значки](easter-eggs.md) | Три находки на главной SeaLife и скачивание значков SVG |
 | [game-seal-hunter.md](game-seal-hunter.md) | Игра «Seal The Hunter»: структура, fairness, service worker, лидерборд, анти-чит, **статический бэкдроп + анимированная сцена**, финальный interstitial |
 | [game-seal-hunter-worklog.md](game-seal-hunter-worklog.md) | Журнал работ: full-screen + 2:1 clamp (PR #25), fairness-харнесс, prey-решение (PR #26), **визуал-цикл: leaderboard-фиксы (#28–31) + статический бэкдроп (#32)** |
 | [game-seal-run.md](game-seal-run.md) | Игра «Seal Run»: side-scroll Phaser 4-раннер, свободный Y + banded-контент, сид-детерминированная трасса, лидерборд, SR-01..SR-20 |

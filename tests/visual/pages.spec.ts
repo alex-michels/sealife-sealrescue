@@ -76,11 +76,14 @@ for (const viewport of viewports) {
             } else if (view === 'missing') {
               await expect(title).toHaveText(t(locale, 'notFoundTitle'))
             } else if (site === 'sealife') {
-              // Wait for both streamed sections before capturing the empty homepage.
+              // Wait for both streamed sections and the three hydrated (but closed) discoveries.
               const tiles = main.locator('.bento > li[data-slot]')
               await expect(tiles).toHaveCount(6)
               await expect(tiles.getByText(t(locale, 'bentoOpen') + ' →')).toHaveCount(6)
               await expect(main.getByText(t(locale, 'empty'), { exact: true })).toBeVisible()
+              await expect(
+                main.locator('button[aria-controls^="shore-"][aria-expanded="false"]'),
+              ).toHaveCount(3)
             } else {
               await expect(
                 main.locator('section > a[href="/' + locale + '/rescue-centers"]'),
