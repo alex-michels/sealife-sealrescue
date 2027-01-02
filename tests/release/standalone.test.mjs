@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { verifyUnit } from '../../scripts/check-standalone.mjs'
+import { verifyCredentialUnit, verifyUnit } from '../../scripts/check-standalone.mjs'
 
 for (const [service, port] of [
   ['sealife', 3000],
@@ -15,6 +15,21 @@ for (const [service, port] of [
         'utf8',
       )
       verifyUnit(unit, port)
+      const template = await readFile(
+        new URL('../../infra/ansible/templates/40-sops.conf.j2', import.meta.url),
+        'utf8',
+      )
+      verifyCredentialUnit(template, service)
+      for (const broken of [
+        template.replace('--dns-result-order=ipv4first ', ''),
+        template.replace('ipv4first', 'verbatim'),
+        template.replace(/^ExecStart=\r?\n/m, ''),
+        template.replace('EnvironmentFile=', 'EnvironmentFile=/etc/other/.env'),
+        template.replace('credentials-{{ release_service }}', 'credentials-wrong'),
+        template + '\nEnvironment=HOSTNAME=0.0.0.0',
+        template + '\nExecStartPre=',
+      ])
+        assert.throws(() => verifyCredentialUnit(broken, service), /Unexpected credential service/)
       for (const broken of [
         unit.replace('HOSTNAME=localhost', 'HOSTNAME=127.0.0.1'),
         unit.replace('HOSTNAME=localhost', 'HOSTNAME=0.0.0.0'),
