@@ -16,13 +16,13 @@
       "sourceIds": ["cameras"]
     },
     {
-      "en": "Now suppose one photograph shows only the left flank and the other only the right. Counting two animals could count the same seal twice. In one study researchers used right-side photographs for their analysis to avoid just that trap.",
-      "ru": "А если на первом снимке виден только левый бок, а на втором только правый? Записав двух животных, легко посчитать одну нерпу дважды. Чтобы этого избежать, в одном исследовании для анализа отобрали фотографии правого бока.",
-      "sourceIds": ["cameras"]
+      "en": "What if one picture shows the left side and the next shows only the right? The rings on the two sides of a single seal can look different. In a mark–recapture study published in 2019, researchers compared right flanks and left out photos where the pattern was unclear.",
+      "ru": "А если на первом снимке виден левый бок, а на втором только правый? Даже у одной нерпы кольца по бокам расположены по-разному. В исследовании 2019 года учёные сопоставляли снимки правого бока и исключали кадры, на которых узор плохо различим.",
+      "sourceIds": ["estimate"]
     },
     {
-      "en": "Between 2010 and 2014, camera traps and other cameras produced about 220,000 seal images for the team. From that enormous album the researchers identified 164 individual seals. Some returned to the cameras in later years.",
-      "ru": "С 2010 по 2014 год с помощью фотоловушек и обычных камер команда собрала около 220 тысяч снимков нерп. В этом огромном альбоме исследователи различили 164 особи. Некоторых из них камеры встречали снова в следующие годы.",
+      "en": "In an earlier study, camera traps and other cameras produced about 220,000 seal images between 2010 and 2014. From that enormous album the researchers identified 164 individual seals. Some returned to the cameras in later years.",
+      "ru": "В более раннем исследовании с 2010 по 2014 год фотоловушки и обычные камеры сделали около 220 тысяч снимков нерп. В этом огромном альбоме исследователи различили 164 особи. Некоторых из них камеры встречали снова в следующие годы.",
       "sourceIds": ["cameras"]
     },
     {
@@ -36,14 +36,14 @@
       "id": "cameras",
       "title": "Koivuniemi et al. · Camera traps for Saimaa ringed seals, Endangered Species Research (2016), fig. 2",
       "url": "https://www.int-res.com/articles/esr2016/30/n030p029.pdf#page=1",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "estimate",
       "title": "Koivuniemi et al. · Photo identification and mark–recapture estimates on Lake Saimaa (2019)",
       "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0214269",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     }
   ]

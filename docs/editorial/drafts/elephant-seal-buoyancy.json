@@ -21,9 +21,9 @@
       "sourceIds": ["anatomy", "experiments"]
     },
     {
-      "en": "Researchers following female northern elephant seals on feeding trips have recorded that very switch. Early in the journey the animals sank as they drifted. Later, as they built up their reserves, the direction reversed.",
-      "ru": "Именно такую перемену зафиксировали у самок северного морского слона во время походов за кормом. В начале путешествия при дрейфе они опускались глубже. Позже, когда самки пополнили запасы, направление сменилось.",
-      "sourceIds": ["tracking", "experiments"]
+      "en": "For a look at how this plays out at sea, one team fitted 71 adult female northern elephant seals with satellite tags and depth recorders. Early in the feeding trip the seals sank as they drifted. Later, as they built up their reserves, the direction reversed.",
+      "ru": "Чтобы проследить за дрейфом в море, учёные снабдили 71 взрослую самку северного морского слона спутниковыми метками и датчиками глубины. В начале похода за кормом во время дрейфа самки опускались глубже. Позже, когда они пополнили запасы, направление сменилось.",
+      "sourceIds": ["tracking"]
     },
     {
       "en": "Try reading a dive graph with depth increasing down the page. A gently rising drift segment means the animal is getting shallower. Compare many such segments over a trip and you can follow changes in body condition between visits to land.",
@@ -36,21 +36,21 @@
       "id": "tracking",
       "title": "UC Santa Cruz · Dive records and buoyancy during northern elephant seal migration (2021)",
       "url": "https://news.ucsc.edu/2021/03/elephant-seal-migration/",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "anatomy",
       "title": "UC Santa Cruz · Phocid integument and blubber",
       "url": "https://mmapl.ucsc.edu/phocid-normal-anatomy/phocic-integumentary-system",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "experiments",
-      "title": "Effects of buoyancy on the diving behavior of northern elephant seals (1998)",
+      "title": "Effects of buoyancy on the diving behavior of northern elephant seals · experiment with 13 juveniles (1998)",
       "url": "https://pubmed.ncbi.nlm.nih.gov/9679097/",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     }
   ]

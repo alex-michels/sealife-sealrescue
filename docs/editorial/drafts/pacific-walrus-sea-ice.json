@@ -34,16 +34,16 @@
   "sources": [
     {
       "id": "usgs",
-      "title": "USGS · Pacific Walrus Population Research",
-      "url": "https://pubs.usgs.gov/fs/2026/3017/fs20263017.pdf#page=1",
-      "checkedAt": "2026-12-15",
+      "title": "Beatty & Trukhanova · Pacific Walrus Population Research, USGS Fact Sheet 2026–3017",
+      "url": "https://pubs.usgs.gov/publication/fs20263017",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "metabolism",
       "title": "USGS · Metabolic measurements in adult Pacific walruses, 2022",
       "url": "https://www.usgs.gov/publications/subsurface-swimming-and-stationary-diving-are-metabolically-cheap-adult-pacific",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     }
   ]
