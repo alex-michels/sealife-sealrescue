@@ -207,6 +207,49 @@ class BackupTest(unittest.TestCase):
             sql("""GRANT USAGE ON SCHEMA owner_digest TO sealife_backup;
                    GRANT SELECT ON owner_digest.deliveries TO sealife_backup""")
 
+            # New non-public tables are not covered by grants on public. Install the real
+            # migrations in the disposable cluster and demonstrate a pre-upload failure.
+            migrations = migration.parent
+            sql((migrations / "M0-T15-staff-mfa.sql").read_text("utf-8"))
+            sql("""
+                INSERT INTO staff_auth.second_factor (user_id, key_version, last_step, sessions)
+                VALUES (1, repeat('a',64), 123, ARRAY['test-session']);
+            """)
+            with self.assertRaisesRegex(job.Failure, "^dump$"):
+                attempt()
+            self.assertNotIn("upload", stages)
+            self.assertEqual(snapshots(), set())
+            sql("""GRANT USAGE ON SCHEMA staff_auth TO sealife_backup;
+                   GRANT SELECT ON staff_auth.second_factor TO sealife_backup""")
+
+            sql("""
+                CREATE ROLE ledger_owner NOLOGIN;
+                CREATE ROLE ledger_worker NOLOGIN;
+                GRANT CREATE ON DATABASE sealife TO ledger_owner;
+                SET ROLE ledger_owner;
+            """ + (migrations / "M2-T10-researcher-ledger.sql").read_text("utf-8") + """
+                GRANT USAGE ON SCHEMA researcher_budget TO sealife_backup, ledger_worker;
+                GRANT SELECT ON researcher_budget.days, researcher_budget.jobs TO sealife_backup;
+                GRANT EXECUTE ON FUNCTION researcher_budget.reserve(text,bigint,bigint),
+                      researcher_budget.settle(date,text,bigint) TO ledger_worker;
+                INSERT INTO researcher_budget.days VALUES ('2020-03-01',1000);
+                INSERT INTO researcher_budget.jobs VALUES ('2020-03-01',repeat('b',64),250,NULL);
+            """)
+            # Monitoring has a view only. Its reader needs no privileges on CMS tables.
+            sql("""
+                ALTER TABLE user_submissions ADD COLUMN created_at timestamptz;
+                ALTER TABLE agent_runs ADD COLUMN started_at timestamptz,
+                    ADD COLUMN finished_at timestamptz, ADD COLUMN updated_at timestamptz;
+                CREATE ROLE monitor_owner NOLOGIN;
+                CREATE ROLE monitor_reader NOLOGIN;
+                GRANT CREATE ON DATABASE sealife TO monitor_owner;
+                GRANT SELECT ON agent_runs, agent_proposals, user_submissions TO monitor_owner;
+                SET ROLE monitor_owner;
+            """ + (migrations / "M4-T07-operations.sql").read_text("utf-8") + """
+                GRANT USAGE ON SCHEMA sealife_monitor TO monitor_reader;
+                GRANT SELECT ON sealife_monitor.health TO monitor_reader;
+            """)
+
             # Two old synthetic copies plus another tag demonstrate actual scoped rotation.
             def seed(day, tag):
                 log = subprocess.check_output([
@@ -233,6 +276,33 @@ class BackupTest(unittest.TestCase):
                            check=True)
             subprocess.run([*pg, "pg_restore", "-U", "postgres", "-d", "acl_check",
                             "--exit-on-error", "--single-transaction"], input=archive, check=True)
+            self.assertEqual(sql("""
+                SELECT (SELECT count(*) FROM staff_auth.second_factor
+                         WHERE user_id=1 AND last_step=123 AND sessions=ARRAY['test-session'])=1
+                   AND (SELECT count(*) FROM researcher_budget.jobs JOIN researcher_budget.days USING(day)
+                         WHERE limit_micros=1000 AND reserved_micros=250 AND actual_micros IS NULL)=1
+                   AND NOT EXISTS (
+                     SELECT FROM unnest(ARRAY['staff_auth.second_factor', 'researcher_budget.days',
+                                               'researcher_budget.jobs']) AS tables(rel)
+                     WHERE NOT has_table_privilege('sealife_backup',rel,'SELECT')
+                        OR has_any_column_privilege('sealife_backup',rel,'INSERT,UPDATE,REFERENCES')
+                        OR has_table_privilege('sealife_backup',rel,'DELETE,TRUNCATE,TRIGGER,MAINTAIN')
+                   )
+                   AND NOT has_function_privilege('sealife_backup',
+                        'researcher_budget.reserve(text,bigint,bigint)','EXECUTE')
+                   AND NOT has_function_privilege('sealife_backup',
+                        'researcher_budget.settle(date,text,bigint)','EXECUTE')
+                   AND NOT has_schema_privilege('ledger_worker','staff_auth','USAGE')
+                   AND NOT has_table_privilege('monitor_reader','user_submissions','SELECT');
+            """, "acl_check"), b"t")
+            self.assertEqual(sql("""
+                SET ROLE monitor_reader;
+                SELECT snapshot->>'reports' FROM sealife_monitor.health;
+            """, "acl_check"), b"0")
+            self.assertEqual(sql("""
+                SET ROLE ledger_worker;
+                SELECT researcher_budget.settle('2020-03-01',repeat('b',64),70);
+            """, "acl_check"), b"settled")
             self.assertEqual(sql("""
                 SELECT (SELECT count(*) FROM owner_digest.deliveries
                         WHERE report_day = '2020-03-01') = 1
