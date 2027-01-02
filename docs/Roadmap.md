@@ -1873,8 +1873,7 @@ players (auth: true)
 
 #### QA-F — Перф, SEO, ссылки, прод-смоук
 
-* [ ] **QA-36** Lighthouse CI с бюджетами (расширяет **QA-03**): perf ≥ 90, a11y ≥ 95, LCP/CLS/INP
-  бюджеты на главных + деталях обоих сайтов; отчёт как артефакт PR. *[M]*
+* [x] **QA-36** [Пороги Lighthouse и INP](performance-ci.md) для восьми страниц двух сайтов. Performance ≥ 90, Accessibility ≥ 95, LCP ≤ 2,5 с, CLS ≤ 0,1 и лабораторный INP ≤ 200 мс. HTML и JSON в артефакте PR. *[M]*
 * [x] **QA-37** Link checker (реализует **QA-02**): обход по sitemap + навигации, включая
   hreflang-альтернаты и футер-ссылки; битые внутренние ссылки = fail; внешние — warning. *[S]*
 * [x] **QA-38** После ручного деплоя GitHub Actions проверяет
