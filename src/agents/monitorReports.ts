@@ -8,14 +8,29 @@ export const labels = siteIds.flatMap((site) =>
   locales.flatMap((lang) => ['home', 'detail'].map((view) => [site, lang, view].join('-'))),
 )
 const stamp = z.string().regex(/^[a-f0-9]{40}$/)
-const receipt = z.object({
+const identity = z.object({
   headSha: stamp,
+  databaseId: z.int().positive(),
+  attempt: z.int().positive(),
+})
+
+// Keep local results useful for debugging without mistaking them for measurements from CI.
+export function workflowIdentity(env: Record<string, string | undefined>) {
+  if (env.GITHUB_ACTIONS !== 'true') return null
+  return identity.parse({
+    headSha: env.GITHUB_SHA,
+    databaseId: Number(env.GITHUB_RUN_ID),
+    attempt: Number(env.GITHUB_RUN_ATTEMPT),
+  })
+}
+
+const receipt = identity.extend({
   headBranch: z.literal('main'),
   event: z.literal('push'),
   workflowName: z.literal('Test'),
   createdAt: z.iso.datetime(),
   status: z.literal('completed'),
-  conclusion: z.string(),
+  conclusion: z.string().min(1),
 })
 const score = z.int().min(0).max(100)
 const nonnegative = z.number().finite().nonnegative()
@@ -28,6 +43,7 @@ const metric = z.strictObject({
 })
 const metrics = ['performance', 'accessibility', 'lcpMs', 'cls', 'inpMs'] as const
 const report = z.object({
+  source: identity,
   label: z.string(),
   samples: z.array(metric).length(3),
   median: metric,
@@ -36,9 +52,9 @@ const report = z.object({
 
 export interface PerformanceSummary {
   routes: number
-  failures: number
+  failures: number | null
   ciFailed: boolean
-  measuredAt: string
+  measuredAt: string | null
 }
 export async function inspectReports(
   sha: string,
@@ -49,19 +65,29 @@ export async function inspectReports(
   const age = now - Date.parse(run.createdAt)
   if (run.headSha !== stamp.parse(sha) || !Number.isFinite(age) || age < 0)
     throw Error('Missing current release measurements')
-  return {
-    ...(await inspectMetrics(read)),
-    ciFailed: run.conclusion !== 'success',
-    measuredAt: run.createdAt,
+  const ciFailed = run.conclusion !== 'success'
+  try {
+    return { ...(await inspectMetrics(read, run)), ciFailed, measuredAt: run.createdAt }
+  } catch (error) {
+    // Failed runs can stop before Lighthouse or leave only a subset of the eight files.
+    // Preserve the independently validated CI result without inventing performance numbers.
+    if (!ciFailed) throw error
+    return { routes: 0, failures: null, ciFailed, measuredAt: null }
   }
 }
 
-export async function inspectMetrics(read: (name: string) => Promise<unknown>) {
+async function inspectMetrics(
+  read: (name: string) => Promise<unknown>,
+  run: z.infer<typeof identity>,
+) {
   let failures = 0
   for (const label of labels) {
     const row = report.parse(await read(label + '/results.json'))
     if (
       row.label !== label ||
+      row.source.headSha !== run.headSha ||
+      row.source.databaseId !== run.databaseId ||
+      row.source.attempt !== run.attempt ||
       metrics.some(
         (key) => row.median[key] !== row.samples.map((m) => m[key]).sort((a, b) => a - b)[1],
       )

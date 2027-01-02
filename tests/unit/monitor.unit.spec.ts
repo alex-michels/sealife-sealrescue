@@ -9,15 +9,16 @@ import {
   type MonitorDependencies,
 } from '../../src/agents/monitor'
 import { pageAddress, type SiteSnapshot } from '../../src/agents/monitorPages'
-import { inspectReports, labels } from '../../src/agents/monitorReports'
+import { inspectReports, labels, workflowIdentity } from '../../src/agents/monitorReports'
 import { withLedger } from '../../src/agents/monitorState'
 import { siteIds } from '../../src/site/config'
 
 const now = '2026-12-01T10:00:00Z'
 const sha = 'a'.repeat(40)
 const sample = { performance: 95, accessibility: 100, cls: 0, lcpMs: 620, inpMs: 45 }
+const source = { headSha: sha, databaseId: 4201, attempt: 2 }
 const receipt = {
-  headSha: sha,
+  ...source,
   headBranch: 'main',
   workflowName: 'Test',
   event: 'push',
@@ -26,6 +27,7 @@ const receipt = {
   conclusion: 'success',
 }
 const report = (file: string) => ({
+  source,
   label: file.split('/')[0],
   samples: [sample, sample, sample],
   median: sample,
@@ -125,6 +127,75 @@ it('requires a completed main Test report for the target SHA with eight named me
   )
   expect(result).toMatchObject({ failures: 1, ciFailed: true })
 })
+it('binds every measurement to its push, run and attempt without storing the environment', async () => {
+  const env = {
+    GITHUB_ACTIONS: 'true',
+    GITHUB_RUN_ID: String(source.databaseId),
+    GITHUB_RUN_ATTEMPT: String(source.attempt),
+    GITHUB_SHA: sha,
+    GITHUB_TOKEN: 'never-copy-a-token',
+  }
+  expect(workflowIdentity(env)).toEqual(source)
+  expect(workflowIdentity({})).toBeNull()
+  expect(() => workflowIdentity({ ...env, GITHUB_RUN_ID: 'not-an-id' })).toThrow()
+  expect(() => workflowIdentity({ ...env, GITHUB_RUN_ATTEMPT: '0' })).toThrow()
+  for (const other of [
+    null,
+    undefined,
+    { ...source, headSha: 'b'.repeat(40) },
+    { ...source, databaseId: source.databaseId - 1 },
+    { ...source, attempt: source.attempt - 1 },
+  ]) {
+    const read = async (file: string) =>
+      file === labels.at(-1) + '/results.json' ? { ...report(file), source: other } : valid(file)
+    await expect(inspectReports(sha, read)).rejects.toThrow()
+    expect(
+      (await collectHealth({ ...good, performance: () => inspectReports(sha, read) })).codes,
+    ).toEqual(['lighthouse'])
+  }
+})
+
+it('preserves a failed release even when CI stopped before or during Lighthouse', async () => {
+  const failed = { ...receipt, conclusion: 'failure' }
+  for (const available of [0, 3]) {
+    const read = async (file: string) => {
+      if (file === 'run.json') return failed
+      if (labels.slice(0, available).includes(file.split('/')[0])) return report(file)
+      throw Error('unavailable/private-path')
+    }
+    const result = await collectHealth({ ...good, performance: () => inspectReports(sha, read) })
+    expect(result.codes).toEqual(['ci', 'lighthouse'])
+    expect(result.lighthouse).toEqual({
+      ciFailed: true,
+      routes: 0,
+      failures: null,
+      measuredAt: null,
+    })
+    expect(JSON.stringify(result)).not.toContain('private-path')
+    const { ledger, transport } = harness()
+    expect(await notifyOwner(result, ledger, env, transport)).toBe('sent')
+    expect(transport.mock.calls[1][1]?.body).toContain('GitHub Actions')
+    expect(transport.mock.calls[1][1]?.body).toContain('Lighthouse')
+    expect(await notifyOwner(result, ledger, env, transport)).toBe('unchanged')
+  }
+})
+
+it('does not attribute another branch or release failure to the active build', async () => {
+  for (const update of [
+    { headSha: 'b'.repeat(40) },
+    { headBranch: 'feature' },
+    { event: 'pull_request' },
+    { status: 'in_progress' },
+    { workflowName: 'Other' },
+    { attempt: 0 },
+  ]) {
+    const read = vi.fn(async () => ({ ...receipt, conclusion: 'failure', ...update }))
+    const result = await collectHealth({ ...good, performance: () => inspectReports(sha, read) })
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(result.codes).toEqual(['lighthouse'])
+  }
+})
+
 it('isolates missing checks, unusual aggregates and unhealthy routes from private errors', async () => {
   expect((await collectHealth(good)).codes).toEqual([])
   const result = await collectHealth({

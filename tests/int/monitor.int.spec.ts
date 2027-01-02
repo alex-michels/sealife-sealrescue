@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { Client } from 'pg'
 import { getPayload } from 'payload'
@@ -66,6 +67,23 @@ it.skipIf(!isolated)(
         "SELECT grantee FROM information_schema.role_table_grants WHERE table_schema='sealife_monitor' AND grantee='PUBLIC'",
       )
       expect(grants.rowCount).toBe(0)
+
+      // Rehearse the documented worker grants. The role and all grants roll back with the view.
+      const role = 'monitor_test_' + randomUUID().replaceAll('-', '')
+      await client.query(`CREATE ROLE ${role} NOLOGIN`)
+      await client.query(`GRANT USAGE ON SCHEMA sealife_monitor TO ${role}`)
+      await client.query(`GRANT SELECT ON sealife_monitor.health TO ${role}`)
+      await client.query(`SET LOCAL ROLE ${role}`)
+      expect(await read()).toEqual(after)
+      const unexpected = await client.query(`
+        SELECT FROM unnest(ARRAY['public.agent_runs','public.agent_proposals','public.user_submissions']) AS inputs(rel)
+        WHERE has_any_column_privilege(rel, 'SELECT,INSERT,UPDATE,REFERENCES')
+           OR has_table_privilege(rel, 'DELETE,TRUNCATE,TRIGGER')
+      `)
+      expect(unexpected.rowCount).toBe(0)
+      await expect(
+        client.query('SELECT content FROM public.user_submissions LIMIT 0'),
+      ).rejects.toMatchObject({ code: '42501' })
     } finally {
       await client.query('ROLLBACK')
       await client.end()
