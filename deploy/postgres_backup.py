@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 
-POSTGIS = "postgis/postgis:18-3.7-alpine@sha256:c4a1cca6bb0bc00169f4956a5b67e89d209babb43fab1771c3a8dffdfc7155f8"
+POSTGIS = "postgis/postgis:18-3.7-alpine@sha256:ff98c115b17f2291395442fc1f376e20591a3e64f3c10758624532c4f2e2d7a6"
 HOST = "sealife-prod"
 TAG = "m0-t06-postgres"
 ARCHIVE = "sealife.dump"

@@ -15,6 +15,16 @@
 - **Postgres с PostGIS** (поле `rescue-centers.location` использует `geometry`).
   Локально доступен Docker Compose, для облачной БД выбирайте регион EU/EEA.
 
+## SEC-11
+
+Проверка 01.01.2027 по [реестру npm](https://www.npmjs.com/), [требованиям Payload](https://payloadcms.com/docs/getting-started/installation), [срокам поддержки Node](https://nodejs.org/en/about/previous-releases) и [образам PostGIS](https://github.com/postgis/docker-postgis).
+
+- Для Node 24 LTS актуальна 24.24.0, минимальная версия проекта остаётся 24.22.3. Сборка, пример Docker и Ansible используют одну ветку. На VPS фактический runtime требует отдельной проверки перед развёртыванием.
+- GraphQL 16.16.0 соответствует диапазону `^16.8.1` у Payload. GraphQL 17 в этот диапазон не входит. Для Monaco закреплён DOMPurify 3.5.3. Пересмотрите override при обновлении Monaco. Встроенный Phaser в Seal Run уже на 4.3.0.
+- В отдельной сборке Seal Hunt используются Wrangler 4.177.0 и rimraf 6.1.7. Для Miniflare закреплён ws 8.23.4. Перепроверьте это ограничение при переходе на новую версию Wrangler через npm audit в отдельной копии игры. Проверяйте `npm run build` в чистой временной копии папки игры. Не устанавливайте пакеты внутрь каталога, который отдаёт публичный сервер. Команда deploy при проверке версий не нужна.
+- Контейнер проверки восстановления закреплён по новому digest PostGIS 18/3.7 Alpine. Перед эксплуатацией загрузите его по инструкции [резервного копирования](postgres-backup.md). Версия хранилища БД не меняется.
+- Проверка `npm run test:unit -- stack-compatibility` сверяет связанные версии, текущую линию Node и образы восстановления. Для контрольной установки используйте `npm ci --strict-peer-deps --engine-strict`. Повторите `npm audit` и `npm audit --omit=dev` после объединения с исправлениями Dependabot.
+
 ## ENV (`.env`)
 ```
 DATABASE_URI=postgres://user:password@127.0.0.1:5432/sealife-sealrescue   # или полный URI Neon/Supabase (EU)
