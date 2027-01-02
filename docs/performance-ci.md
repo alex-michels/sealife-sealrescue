@@ -28,6 +28,11 @@ Workflow [Test](../.github/workflows/test.yml) запускает `npm run test:
 
 Артефакт GitHub Actions `performance-reports` доступен семь дней. Каталог каждой страницы содержит три HTML-отчёта Lighthouse и `results.json` с измерениями, медианами и нарушениями. При прерывании сбора доступны уже записанные отчёты.
 
+В GitHub Actions поле `source` в каждом JSON содержит SHA, номер запуска и номер
+попытки. Вне Actions оно равно `null`. Локальные измерения подходят для отладки.
+Для [проверки выпуска](agents/sysadmin.md) нужны результаты одной попытки Test
+после push в main. Старые отчёты без метаданных не подтверждают замеры выпуска.
+
 На Windows [конфигурация Next.js](../next.config.ts) включает в standalone библиотеки `libvips*.dll` для архитектуры сборки. Без них сервер не может загрузить Sharp при первом запросе к Payload. См. [правила включения файлов в Next.js](https://nextjs.org/docs/app/api-reference/config/next-config-js/output). На Linux используется обычная трассировка зависимостей.
 
 Для локального запуска нужны чистая тестовая БД с PostGIS, Node из `.nvmrc`, установленный Google Chrome, Chromium Playwright и собранный standalone. В `DATABASE_URI` и `DATABASE_URI_TEST` укажите один и тот же адрес локальной БД с именем, оканчивающимся на `_test`. Параметры подключения через строку запроса запрещены. Используйте исключительно отдельную базу для тестов. Задайте временный `PAYLOAD_SECRET` и `SERVER_URL=http://localhost:3000`.

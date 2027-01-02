@@ -5,6 +5,7 @@ import type { Browser as Chrome } from 'puppeteer-core'
 import { observeAssets } from './assets'
 import lighthouse, { desktopConfig } from 'lighthouse'
 import { assess, budgets, sample, type Sample } from './budgets'
+import { workflowIdentity } from '../../src/agents/monitorReports'
 
 type Target = {
   site: 'sealife' | 'sealrescue'
@@ -98,7 +99,15 @@ export async function auditRoute(browser: Browser, chrome: Chrome, target: Targe
     samples.push(sample(lhr, inp))
   }
   const { median, failures } = assess(samples)
-  const report = { label, url, budgets, samples, median, failures }
+  const report = {
+    label,
+    url,
+    source: workflowIdentity(process.env),
+    budgets,
+    samples,
+    median,
+    failures,
+  }
   await writeFile(join(dir, 'results.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(label, median)
   expect(failures, label + ' performance budgets').toEqual([])

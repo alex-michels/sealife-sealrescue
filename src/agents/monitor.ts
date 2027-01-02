@@ -73,11 +73,9 @@ export async function collectHealth(deps: MonitorDependencies) {
   else
     for (const key of ['overdue', 'reports', 'stuck', 'failed'] as const)
       if (queues[key] > 0) add(key)
-  if (!perf) add('lighthouse')
-  else {
-    if (perf.failures) add('performance')
-    if (perf.ciFailed) add('ci')
-  }
+  if (!perf || perf.failures === null) add('lighthouse')
+  if (perf?.failures) add('performance')
+  if (perf?.ciFailed) add('ci')
   return {
     at: new Date().toISOString(),
     sites: pages,

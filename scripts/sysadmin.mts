@@ -31,12 +31,23 @@ async function readQueue() {
     await client.end()
   }
 }
+async function readRelease() {
+  const dir = process.env.MONITOR_LIGHTHOUSE_DIR
+  if (!dir || !isAbsolute(dir)) throw Error()
+  return releaseReports(dir, process.env.MONITOR_RELEASE_SHA ?? '')
+}
 async function main() {
   const args = process.argv.slice(2)
   if (args.length === 0 || args.join(' ') === '--help') {
     console.log(
-      'Use --live for a read-only preview. Add --send only for reviewed private notifications.',
+      'Use --release to check local CI results or --live for all checks. Add --send to --live only for reviewed private notifications.',
     )
+    return
+  }
+  if (args.length === 1 && args[0] === '--release') {
+    const release = await readRelease()
+    console.log(JSON.stringify(release))
+    if (release.ciFailed || release.failures !== 0) process.exitCode = 2
     return
   }
   const send = args.length === 2 && args[1] === '--send'
@@ -45,11 +56,7 @@ async function main() {
   const health = await collectHealth({
     sites: liveSites,
     queues: readQueue,
-    performance: async () => {
-      const dir = env.MONITOR_LIGHTHOUSE_DIR
-      if (!dir || !isAbsolute(dir)) throw Error()
-      return releaseReports(dir, env.MONITOR_RELEASE_SHA ?? '')
-    },
+    performance: readRelease,
   })
   console.log(JSON.stringify(health))
   if (send) {
