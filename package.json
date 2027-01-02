@@ -18,6 +18,7 @@
     "review:queue": "tsx scripts/review-pack.mts --queue",
     "sysadmin:check": "tsx scripts/sysadmin.mts",
     "digest:run": "tsx scripts/owner-digest.mts",
+    "bot:telegram": "tsx scripts/telegram-bot.mts",
     "content-admin:run": "tsx scripts/content-admin-run.mts",
     "compliance:audit": "tsx scripts/compliance-audit.mts",
     "researcher:run": "tsx scripts/researcher-run.mts",
