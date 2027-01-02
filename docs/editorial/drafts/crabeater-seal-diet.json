@@ -28,7 +28,7 @@
     {
       "en": "Try this as a second identification puzzle. Another Antarctic seal has teeth with extra lobes and can strain out krill, yet also hunts penguins. That versatile neighbour is the leopard seal.",
       "ru": "Вот вам вторая загадка. Ещё один антарктический тюлень умеет отцеживать криль зубами с дополнительными выступами, а заодно охотится на пингвинов. Узнали соседа? Это морской леопард.",
-      "sourceIds": ["museum"]
+      "sourceIds": ["museum", "leopard"]
     }
   ],
   "sources": [
@@ -36,21 +36,28 @@
       "id": "seal",
       "title": "Australian Antarctic Program · Crabeater seal",
       "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/crabeater-seal/",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "krill",
       "title": "Australian Antarctic Program · Antarctic krill",
       "url": "https://www.antarctica.gov.au/about-antarctica/animals/krill/",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "museum",
       "title": "Natural History Museum, London · Pinnipeds and their teeth",
       "url": "https://www.nhm.ac.uk/discover/what-is-a-seal.html",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
+      "confidence": 0.95
+    },
+    {
+      "id": "leopard",
+      "title": "Australian Antarctic Program · Leopard seal",
+      "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/leopard-seal/",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     }
   ]

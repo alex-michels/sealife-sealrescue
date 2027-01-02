@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import type { AgentProposal } from '@/payload-types'
+import { ArticleComparison, previewArticle } from './ArticleComparison'
 
 const copy = {
   en: {
@@ -17,6 +18,9 @@ const copy = {
     after: 'Proposed',
     field: 'Field',
     changes: 'Proposed changes',
+    rawChanges: 'Original proposal data',
+    stalePack:
+      'This proposal differs from the current release or its sources. Reject it and request an updated draft.',
     evidence: 'Sources and evidence',
     news: 'English news draft. Read the original report and check the event date before approval.',
     approvedNews:
@@ -57,6 +61,9 @@ const copy = {
     after: 'Предложено',
     field: 'Поле',
     changes: 'Предлагаемые изменения',
+    rawChanges: 'Исходные данные предложения',
+    stalePack:
+      'Предложение расходится с текущей версией или источниками. Отклоните его и запросите новый черновик.',
     evidence: 'Источники и доказательства',
     news: 'Черновик новости на английском. Прочитайте оригинал и проверьте дату события перед одобрением.',
     approvedNews:
@@ -225,6 +232,9 @@ function ProposalCard({
   }))
   const evidence = record(doc.evidence)
   const pack = doc.proposalType === 'other' && evidence.format === 'editorial-v1'
+  const articlePack = pack && doc.targetCollection === 'content'
+  const article = articlePack ? previewArticle(doc) : null
+  const outdated = articlePack && !article
   const news = doc.proposalType === 'news_draft'
   const sources = Array.isArray(evidence.sources) ? evidence.sources.map(record) : []
   const claims = Array.isArray(evidence.claims) ? evidence.claims.map(record) : []
@@ -255,11 +265,13 @@ function ProposalCard({
       const data = await response.json()
       if (!response.ok) {
         setMessage(
-          ['proposal_changed', 'target_changed'].includes(data.error)
-            ? t.conflict
-            : response.status === 422
-              ? t.invalid
-              : t.failed,
+          pack && ['invalid_editorial_entry', 'source_changed'].includes(data.error)
+            ? t.stalePack
+            : ['proposal_changed', 'target_changed'].includes(data.error)
+              ? t.conflict
+              : response.status === 422
+                ? t.invalid
+                : t.failed,
         )
         return
       }
@@ -331,31 +343,42 @@ function ProposalCard({
           </a>
         </p>
       )}
-      <div style={{ overflowX: 'auto' }}>
-        <table>
-          <caption>{t.changes}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t.field}</th>
-              <th scope="col">{translation ? 'EN' : t.before}</th>
-              <th scope="col">{translation ? 'RU' : t.after}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {changes.map((change) => (
-              <tr key={change.field}>
-                <th scope="row">{change.field}</th>
-                <td>
-                  <pre style={{ whiteSpace: 'pre-wrap' }}>{json(change.from)}</pre>
-                </td>
-                <td>
-                  <pre style={{ whiteSpace: 'pre-wrap' }}>{json(change.to)}</pre>
-                </td>
+      {article && <ArticleComparison entry={article} language={language} />}
+      {outdated && (doc.status === 'pending' || doc.status === 'approved') && (
+        <p role="alert">{t.stalePack}</p>
+      )}
+      {articlePack ? (
+        <details>
+          <summary>{t.rawChanges}</summary>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{json(doc.diff)}</pre>
+        </details>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <caption>{t.changes}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t.field}</th>
+                <th scope="col">{translation ? 'EN' : t.before}</th>
+                <th scope="col">{translation ? 'RU' : t.after}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {changes.map((change) => (
+                <tr key={change.field}>
+                  <th scope="row">{change.field}</th>
+                  <td>
+                    <pre style={{ whiteSpace: 'pre-wrap' }}>{json(change.from)}</pre>
+                  </td>
+                  <td>
+                    <pre style={{ whiteSpace: 'pre-wrap' }}>{json(change.to)}</pre>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {translation && Array.isArray(evidence.hints) && evidence.hints.length > 0 && (
         <details>
           <summary>
@@ -382,30 +405,34 @@ function ProposalCard({
           ))}
         </details>
       )}
-      <h3>{t.evidence}</h3>
-      <ul>
-        {sources.map((source, index) => (
-          <li key={index}>
-            {typeof source.url === 'string' && /^https?:\/\//.test(source.url) && (
-              <a href={source.url} target="_blank" rel="noopener noreferrer">
-                {source.url}
-              </a>
-            )}
-            {typeof source.checkedAt === 'string' && (
-              <p>
-                <time dateTime={source.checkedAt}>{source.checkedAt}</time>
-              </p>
-            )}
-            {claims
-              .filter((claim) => claim.sourceId === source.sourceId)
-              .map((claim, claimIndex) => (
-                <blockquote key={claimIndex}>
-                  {typeof claim.quote === 'string' ? claim.quote : ''}
-                </blockquote>
-              ))}
-          </li>
-        ))}
-      </ul>
+      {!articlePack && (
+        <>
+          <h3>{t.evidence}</h3>
+          <ul>
+            {sources.map((source, index) => (
+              <li key={index}>
+                {typeof source.url === 'string' && /^https?:\/\//.test(source.url) && (
+                  <a href={source.url} target="_blank" rel="noopener noreferrer">
+                    {source.url}
+                  </a>
+                )}
+                {typeof source.checkedAt === 'string' && (
+                  <p>
+                    <time dateTime={source.checkedAt}>{source.checkedAt}</time>
+                  </p>
+                )}
+                {claims
+                  .filter((claim) => claim.sourceId === source.sourceId)
+                  .map((claim, claimIndex) => (
+                    <blockquote key={claimIndex}>
+                      {typeof claim.quote === 'string' ? claim.quote : ''}
+                    </blockquote>
+                  ))}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <details>
         <summary>{t.raw}</summary>
         <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{json(doc.evidence)}</pre>
@@ -455,17 +482,17 @@ function ProposalCard({
               </button>
             </details>
           )}
-          {doc.status === 'pending' && (
+          {!outdated && doc.status === 'pending' && (
             <button className={buttonClass} onClick={() => void act('approve')}>
               {t.approve}
             </button>
           )}{' '}
-          {doc.status === 'approved' && (
+          {!outdated && doc.status === 'approved' && (
             <button className={buttonClass} onClick={() => void act('apply')}>
               {t.apply}
             </button>
           )}{' '}
-          {(doc.status === 'pending' || (news && doc.status === 'approved')) && (
+          {(doc.status === 'pending' || ((pack || news) && doc.status === 'approved')) && (
             <button className={buttonClass} onClick={() => void act('reject')}>
               {t.reject}
             </button>

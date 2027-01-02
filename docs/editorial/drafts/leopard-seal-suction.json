@@ -16,8 +16,8 @@
       "sourceIds": ["program", "study"]
     },
     {
-      "en": "The female darted her head forward. The male often eased up and touched the fish with his lips. Both got extremely close. In these trials suction began within five centimetres of the box.",
-      "ru": "Самка резко выбрасывала голову вперёд. Самец часто подплывал неторопливо и касался рыбы губами. Оба оказывались совсем рядом с добычей. В этих опытах тюлени начинали втягивать воду с расстояния до пяти сантиметров от ящика.",
+      "en": "The female darted her head forward. The male often eased up and touched the fish with his lips. Both seals got close to the box before they started to suck, within about five centimetres in these trials.",
+      "ru": "Самка резко выбрасывала голову вперёд. Самец часто подплывал неторопливо и касался рыбы губами. В этих опытах оба тюленя начинали втягивать воду совсем близко к ящику, примерно в пяти сантиметрах или ближе.",
       "sourceIds": ["study"]
     },
     {
@@ -36,14 +36,14 @@
       "id": "program",
       "title": "Australian Antarctic Program · Leopard seal",
       "url": "https://www.antarctica.gov.au/about-antarctica/animals/seals/leopard-seal/",
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     },
     {
       "id": "study",
       "title": "Hocking et al. · Suction and filtering in leopard seals, Polar Biology (2013), figs. 3–5",
-      "url": "https://users.monash.edu.au/~arevans/pdf/Hocking_et_al2013PolarBiol.pdf",
-      "checkedAt": "2026-12-15",
+      "url": "https://link.springer.com/article/10.1007/s00300-012-1253-9",
+      "checkedAt": "2027-01-02",
       "confidence": 0.95
     }
   ]
