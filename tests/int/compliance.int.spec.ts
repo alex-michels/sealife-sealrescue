@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { expect, it, vi } from 'vitest'
 import type { User } from '@/payload-types'
-import { fixture } from '../fixtures/compliance'
+import { fixture, historicalFixture } from '../fixtures/compliance'
 import { halfMonth } from '@/agents/complianceReport'
 
 it('M3-T04 · reserved writer, private immutable logs and a single DB slot for concurrent runs', async () => {
@@ -44,6 +44,7 @@ it('M3-T04 · reserved writer, private immutable logs and a single DB slot for c
     vi.stubEnv('COMPLIANCE_AGENT_USER_ID', String(agent.id))
     await expect(write(other)).rejects.toThrow()
     await expect(write(editor)).rejects.toThrow()
+    await expect(write(agent, historicalFixture())).rejects.toThrow()
     await expect(write(agent, { ...logs, body: 'private' })).rejects.toThrow()
     await expect(write(agent, { ...logs, dependencies: null, complete: false })).rejects.toThrow()
     await expect(write(agent, fixture('2001-01-01T00:00:00.000Z'))).rejects.toThrow()

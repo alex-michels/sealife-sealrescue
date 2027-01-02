@@ -1,18 +1,33 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 import { AgentCMSClient } from '@/agents/cmsClient'
-import { auditPages, complianceReport, coverage, halfMonth } from '@/agents/complianceReport'
+import {
+  auditPages,
+  authorities,
+  complianceReport,
+  complianceHistory,
+  coverage,
+  halfMonth,
+} from '@/agents/complianceReport'
 import { parseNpmReport, recordCompliance, summary } from '@/agents/complianceAudit'
-import { counts, fixture } from '../fixtures/compliance'
+import { counts, fixture, historicalFixture } from '../fixtures/compliance'
 
 describe('M3-T04 · bounded worker report', () => {
-  it('covers homes, legal pages and rescue reporting without adding a content locale', () => {
-    expect(auditPages).toHaveLength(30)
-    expect(new Set(auditPages.map((p) => p.url)).size).toBe(30)
+  it('covers homes, legal pages and both complaint paths without adding a content locale', () => {
+    expect(auditPages).toHaveLength(34)
+    expect(new Set(auditPages.map((p) => p.url)).size).toBe(34)
     expect(auditPages.filter((p) => p.locale === 'de')).toHaveLength(8)
-    expect(auditPages.filter((p) => p.slug === 'report').map((p) => p.site)).toEqual([
-      'sealrescue',
-      'sealrescue',
+    expect(auditPages.filter((p) => p.slug === 'report' && !p.review)).toHaveLength(2)
+    expect(
+      auditPages
+        .filter((p) => p.review)
+        .map((p) => new URL(p.url).pathname + new URL(p.url).search),
+    ).toEqual(['/ru/feedback', '/en/feedback', '/ru/report?review=1', '/en/report?review=1'])
+    expect(authorities).toHaveLength(11)
+    expect(new Set(authorities.map((a) => a.url)).size).toBe(11)
+    expect(authorities.slice(9).map((a) => new URL(a.url).hostname)).toEqual([
+      'digital-strategy.ec.europa.eu',
+      'www.gesetze-im-internet.de',
     ])
     expect(halfMonth('2026-12-14T23:59:59Z')).toBe('2026-12-01')
     expect(halfMonth('2026-12-15T00:00:00Z')).toBe('2026-12-15')
@@ -76,6 +91,52 @@ describe('M3-T04 · bounded worker report', () => {
       ['unavailable', 1],
     ] as const)
       expect(parseNpmReport(text, code)).toBeNull()
+  })
+  it('accepts only exact v1 inventories for history and never as a new record', () => {
+    const old = historicalFixture()
+    expect(complianceHistory.safeParse(old).success).toBe(true)
+    expect(complianceReport.safeParse(old).success).toBe(false)
+    expect(complianceReport.safeParse({ ...old, version: 2 }).success).toBe(false)
+    expect(complianceHistory.safeParse({ ...fixture(), version: 1 }).success).toBe(false)
+    expect(complianceHistory.safeParse({ ...old, version: 3 }).success).toBe(false)
+    expect(complianceHistory.safeParse({ ...old, notes: 'private' }).success).toBe(false)
+    old.pages[0].url = 'https://off-list.invalid/'
+    expect(complianceHistory.safeParse(old).success).toBe(false)
+    const changed = fixture()
+    changed.pages[changed.pages.length - 1].url += '&unexpected=1'
+    expect(complianceReport.safeParse(changed).success).toBe(false)
+  })
+
+  it('keeps the existing v1 slot partial and starts new comparisons only where evidence exists', async () => {
+    const client = new AgentCMSClient('https://cms.example', 'fixture')
+    vi.spyOn(client, 'authenticate').mockResolvedValue(71)
+    const history = (when?: string) => ({ docs: [{ id: 12, logs: historicalFixture(when) }] })
+    const request = vi.spyOn(client, 'request').mockResolvedValue(history())
+    const create = vi.spyOn(client, 'create').mockResolvedValue(13)
+    const collect = vi.fn(async () => fixture())
+    await expect(recordCompliance(client, '71', collect)).resolves.toMatchObject({
+      id: 12,
+      version: 1,
+      reused: true,
+      coverage: 'partial',
+      uncheckedSources: authorities.slice(9).map((s) => s.url),
+      uncheckedPages: auditPages.slice(30).map((p) => p.url),
+    })
+    expect(collect).not.toHaveBeenCalled()
+    expect(create).not.toHaveBeenCalled()
+    request.mockResolvedValue(history('2001-01-15T00:00:00.000Z'))
+    const result = await recordCompliance(client, '71', collect)
+    expect(result).toMatchObject({
+      id: 13,
+      version: 2,
+      reused: false,
+      coverage: 'complete',
+      uncheckedSources: [],
+      uncheckedPages: [],
+    })
+    expect(result.sources.slice(0, 9).every((s) => s.status === 'unchanged')).toBe(true)
+    expect(result.sources.slice(9).map((s) => s.status)).toEqual(['baseline', 'baseline'])
+    expect(create).toHaveBeenCalledTimes(1)
   })
   it('pins the service identity and reuses the same half month without a new scan', async () => {
     const row = fixture()

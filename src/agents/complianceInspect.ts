@@ -38,7 +38,8 @@ export async function inspectPublicPage(
       if (
         t.slug &&
         t.slug !== 'report' &&
-        (text.includes(draft) || /\[.+?\]|@example\.(?:org|com)/i.test(text))
+        t.slug !== 'feedback' &&
+        ((draft.trim() && text.includes(draft)) || /\[.+?\]|@example\.(?:org|com)/i.test(text))
       )
         problems.push('draft')
       if (
@@ -62,12 +63,34 @@ export async function inspectPublicPage(
         )
       )
         problems.push('email')
-      if (
-        t.slug === 'report' &&
-        (!d.querySelector('main form[method=post i] textarea[name=message]') ||
-          !d.querySelector('main a[href="/' + t.locale + '/legal-notice"]'))
-      )
-        problems.push('reporting')
+      if (t.slug === 'legal-notice') {
+        // With no German submission route, Impressum must point to the English form.
+        const locale = t.locale === 'de' ? 'en' : t.locale
+        const href = '/' + locale + (t.site === 'sealife' ? '/feedback' : '/report?review=1')
+        if (!main?.querySelector('a[href="' + href + '"]')?.textContent?.trim())
+          problems.push('reporting')
+      }
+      if (t.slug === 'report' || t.slug === 'feedback') {
+        const form = main?.querySelector('form[method=post i]')
+        const type = form?.querySelector<HTMLSelectElement>('select[name=submissionType]:enabled')
+        const notice = type?.querySelector('option[value=report]:enabled')
+        const appeal = type?.querySelector('option[value=appeal]:enabled')
+        if (
+          !notice?.textContent?.trim() ||
+          !appeal?.textContent?.trim() ||
+          !form?.querySelector('textarea[name=message][required]:enabled') ||
+          !form.querySelector('button[type=submit]')?.textContent?.trim() ||
+          !main?.querySelector('a[href="/' + t.locale + '/legal-notice"]')?.textContent?.trim() ||
+          (t.review &&
+            (type?.value !== 'report' ||
+              !form.querySelector('input[type=url][name=location][required]:enabled') ||
+              !form.querySelector(
+                'input[type=checkbox][name=confirmed][required]:enabled:not(:checked)',
+              ) ||
+              !!form.querySelector('[name=nick]')))
+        )
+          problems.push('reporting')
+      }
       return problems
     },
     { source: html, t: target, slugs: legalSlugs, draft: draftNote[target.locale] },

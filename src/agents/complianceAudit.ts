@@ -10,6 +10,8 @@ import {
   auditPages,
   authorities,
   complianceReport,
+  complianceHistory,
+  type ComplianceHistory,
   coverage,
   dependencySchema,
   halfMonth,
@@ -105,7 +107,7 @@ export async function scanCompliance(
   }
   const rows = { sources, pages, dependencies: await dependencies().catch(() => null) }
   return complianceReport.parse({
-    version: 1,
+    version: 2,
     startedAt,
     checkedAt: new Date().toISOString(),
     ...rows,
@@ -138,17 +140,28 @@ const advice = [
   'Сопоставить затронутые версии Next.js с зафиксированной версией.',
   'Сопоставить уведомления Payload с версиями серверных пакетов проекта.',
   'Сравнить установленную версию Node.js с исправленными выпусками.',
-]
+  'Сверить новые разъяснения Комиссии с редакционными метками и применимыми сроками.',
+  'Проверить применимость требований к доступности и исключения для услуг микропредприятия.',
+] as const satisfies { readonly length: typeof authorities.length } & readonly string[]
 
-export function summary(data: ComplianceReport, prior?: ComplianceReport) {
-  const report = complianceReport.parse(data)
+export function summary(data: ComplianceHistory, prior?: ComplianceHistory) {
+  const report = complianceHistory.parse(data)
+  // V2 extends each fixed inventory. Report the exact gaps when reusing an old slot.
+  const uncheckedSources = authorities.slice(report.sources.length).map((rule) => rule.url)
+  const uncheckedPages = auditPages.slice(report.pages.length).map((target) => target.url)
   return {
+    version: report.version,
     checkedAt: report.checkedAt,
-    coverage: report.complete ? 'complete' : 'partial',
+    uncheckedSources,
+    uncheckedPages,
+    coverage:
+      report.complete && !uncheckedPages.length && !uncheckedSources.length
+        ? 'complete'
+        : 'partial',
     review:
       'Требуется проверка человеком. Изменение страницы источника само по себе не подтверждает изменение обязанностей. До решения редактора или юриста ничего не снимать.',
     sources: report.sources.map(({ url, digest }, i) => {
-      const previous = prior?.sources[i]?.digest
+      const previous = prior?.sources.find((source) => source.url === url)?.digest
       const status = !digest
         ? 'unknown'
         : !previous
@@ -190,7 +203,7 @@ export async function recordCompliance(
   if (!/^[1-9]\d*$/.test(workerId) || String(await client.authenticate()) !== workerId)
     throw new AgentError('compliance_identity')
   const latest = z.object({
-    docs: z.array(z.object({ id: z.int().positive(), logs: complianceReport })).max(1),
+    docs: z.array(z.object({ id: z.int().positive(), logs: complianceHistory })).max(1),
   })
   const result = latest.safeParse(
     await client.request(
