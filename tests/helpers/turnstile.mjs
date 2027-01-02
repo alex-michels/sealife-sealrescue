@@ -10,6 +10,6 @@ globalThis.fetch = async (input, init) => {
   const success =
     request.method === 'POST' &&
     body.get('secret') === 'playwright-secret' &&
-    body.get('response') === 'playwright-response'
-  return Response.json({ success, hostname: 'sealrescue.info', action: 'rescue_report' })
+    ['playwright-response', 'playwright-life'].includes(body.get('response'))
+  return Response.json({ success, hostname: body.get('response') === 'playwright-life' ? 'sealife.info' : 'sealrescue.info', action: 'rescue_report' })
 }

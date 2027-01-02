@@ -47,7 +47,7 @@ for (const site of ['sealife', 'sealrescue'] as const) {
     missing: `/en/missing-${slug}`,
     styleguide: '/en/styleguide',
     'styleguide-ru': '/ru/styleguide',
-    ...(rescue && { report: '/ru/report' }),
+    report: rescue ? '/ru/report' : '/ru/feedback',
   }
 
   for (const [view, path] of Object.entries(routes)) {
