@@ -26,6 +26,8 @@ Workflow [Test](../.github/workflows/test.yml) запускает `npm run test:
 
 ## Отчёты и локальный запуск
 
+Собирайте сервер через `scripts/assemble-standalone.sh`. Он [исключает локальные файлы настроек](secrets.md#сборка-без-файлов-окружения) из копии. В исходной `.next/standalone` они могут оставаться после `next build`.
+
 Артефакт GitHub Actions `performance-reports` доступен семь дней. Каталог каждой страницы содержит три HTML-отчёта Lighthouse и `results.json` с измерениями, медианами и нарушениями. При прерывании сбора доступны уже записанные отчёты.
 
 На Windows [конфигурация Next.js](../next.config.ts) включает в standalone библиотеки `libvips*.dll` для архитектуры сборки. Без них сервер не может загрузить Sharp при первом запросе к Payload. См. [правила включения файлов в Next.js](https://nextjs.org/docs/app/api-reference/config/next-config-js/output). На Linux используется обычная трассировка зависимостей.
