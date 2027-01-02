@@ -3,6 +3,7 @@ import { isEditor, isEditorField, canCreateContent, canUpdateContent } from '../
 import { translationEndpoints } from '../endpoints/translation'
 import { guardTranslation, guardTranslatorRun } from '../hooks/translationAgent'
 import { guardSeoRun } from '../hooks/seoRun'
+import { guardComplianceRun, isComplianceWorker } from '../hooks/complianceRun'
 import { guardProposalLifecycle } from '../hooks/proposalLifecycle'
 import { proposalReview } from '../endpoints/proposalReview'
 
@@ -91,7 +92,7 @@ export const AgentProposals: CollectionConfig = {
  */
 export const AgentRuns: CollectionConfig = {
   slug: 'agent-runs',
-  hooks: { beforeChange: [guardSeoRun, guardTranslatorRun] },
+  hooks: { beforeChange: [guardComplianceRun, guardSeoRun, guardTranslatorRun] },
   admin: {
     useAsTitle: 'agentName',
     defaultColumns: ['agentName', 'status', 'startedAt', 'proposalsCreated', 'cost'],
@@ -100,11 +101,12 @@ export const AgentRuns: CollectionConfig = {
     read: ({ req: { user } }) => {
       if (!user) return false
       if (user.role === 'editor' || user.role === 'admin') return true
-      return { agentName: { not_equals: 'seo' } }
+      if (isComplianceWorker(user)) return { agentName: { equals: 'compliance' } }
+      return { agentName: { not_in: ['seo', 'compliance'] } }
     },
     create: canCreateContent,
     update: canUpdateContent,
-    delete: isEditor,
+    delete: async (args) => (await isEditor(args)) ? { agentName: { not_equals: 'compliance' } } : false,
   },
   fields: [
     {
@@ -117,6 +119,7 @@ export const AgentRuns: CollectionConfig = {
         { label: 'Translator', value: 'translator' },
         { label: 'SysAdmin', value: 'sysadmin' },
         { label: 'SEO', value: 'seo' },
+        { label: 'Security and Compliance', value: 'compliance' },
       ],
     },
     {
@@ -132,6 +135,7 @@ export const AgentRuns: CollectionConfig = {
         { name: 'finishedAt', type: 'date' },
       ],
     },
+    { name: 'complianceWindow', type: 'text', unique: true, admin: { readOnly: true, description: 'M3-T04 · начало полумесяца UTC' } },
     { name: 'proposalsCreated', type: 'number', defaultValue: 0 },
     { name: 'cost', type: 'number', admin: { description: 'Стоимость прогона, USD (бюджет-контроль AI API).' } },
     {
@@ -140,7 +144,8 @@ export const AgentRuns: CollectionConfig = {
       access: {
         read: ({ req: { user }, doc }) =>
           user?.role === 'admin' || user?.role === 'editor' ||
-          (Boolean(doc?.agentName) && doc?.agentName !== 'seo'),
+          (Boolean(doc?.agentName) && doc?.agentName !== 'seo' &&
+            (doc?.agentName !== 'compliance' || isComplianceWorker(user))),
       },
     },
   ],
