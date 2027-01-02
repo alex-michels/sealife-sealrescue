@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { Client } from 'pg'
+import { supportLinks } from '@/support/channels'
 import { ClosedChat, telegram } from '@/telegram/api'
 import { orders, orderSecrets } from '@/telegram/orders'
 import { handleUpdate } from '@/telegram/bot'
@@ -11,6 +12,37 @@ const key = Buffer.alloc(32, 13).toString('base64url')
 const book = orders(new Client(), key)
 const launch = (changes: Record<string, unknown> = {}) =>
   readLaunch(JSON.stringify({ ...review, ...changes }), review.legalRevision, '2027-01-14')
+
+it('M3-T08 · the website deep link opens the approved reaction post without an invoice or a sale', async () => {
+  const links = supportLinks(
+    'ru',
+    JSON.stringify({
+      revision: review.legalRevision,
+      operatorApproved: true,
+      checkedOn: review.checkedOn,
+      validThrough: review.validThrough,
+      providers: [{ provider: 'stars', bot: review.bot }],
+    }),
+    review.legalRevision,
+    review.checkedOn,
+  )
+  const target = new URL(links[0].href)
+  expect(target.origin + target.pathname).toBe('https://t.me/' + review.bot)
+  expect([...target.searchParams]).toEqual([['start', 'support']])
+  const update = command('/start ' + target.searchParams.get('start'))
+  const { api, calls } = capture()
+  await handleUpdate(update, api, book, launch({ sales: undefined }))
+  expect(calls.map((c) => c.method)).toEqual(['sendMessage'])
+  expect(calls[0].params.text).toContain('для совершеннолетних')
+  expect(calls[0].params.text).toContain('видимости')
+  expect(calls[0].params.reply_markup).toMatchObject({
+    inline_keyboard: [[{ url: 'https://t.me/SeaLifeExample/73' }], [{ callback_data: 'ru:menu' }]],
+  })
+  await handleUpdate(update, api, book, launch({ support: undefined }))
+  expect(calls.map((c) => c.method)).toEqual(['sendMessage', 'sendMessage'])
+  expect(calls[1].params.text).toContain('недоступно')
+  expect(JSON.stringify(calls[1])).not.toContain('t.me/')
+})
 
 describe('M4-T01 · reviewed private Telegram chat', () => {
   it('starts closed and invalidates approvals on changes', () => {

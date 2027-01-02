@@ -18,7 +18,12 @@ it('M3-T08 · displays a reviewed link with local terms and no embedded provider
       operatorApproved: true,
       checkedOn: '2026-01-01',
       validThrough: '2099-12-31',
-      providers: [{ provider: 'boosty', account: 'fixture-editor' }],
+      providers: [
+        { provider: 'boosty', account: 'fixture-editor' },
+        { provider: 'vk', community: '123456789' },
+        { provider: 'stars', bot: 'fixture_test_bot' },
+        { provider: 'yookassa', invoice: 'fixture-invoice', reusable: true },
+      ],
     }),
   )
   vi.stubEnv('SUPPORT_EN_JSON', '')
@@ -27,11 +32,20 @@ it('M3-T08 · displays a reviewed link with local terms and no embedded provider
   expect(markup).toContain('href="/ru/privacy"')
   expect(markup).toContain('href="/ru/legal-notice"')
   expect(markup).toContain('href="https://boosty.to/fixture-editor"')
-  expect(markup).toContain('noreferrer noopener nofollow')
+  expect(markup).toContain('href="https://vk.com/club123456789"')
+  expect(markup).toContain('href="https://t.me/fixture_test_bot?start=support"')
+  expect(markup).toContain('href="https://yookassa.ru/my/i/fixture-invoice"')
+  expect(markup).toContain('по подписке может продлеваться автоматически')
+  expect(markup).toContain('Для совершеннолетних')
+  expect(markup).toContain('платную реакцию Stars')
+  expect(markup).toContain('видимость своего имени')
+  expect(markup).toContain('Многоразовая ссылка на счёт')
+  expect(markup.match(/noreferrer noopener nofollow/g)).toHaveLength(4)
+  expect(markup.match(/referrerpolicy="no-referrer"/gi)).toHaveLength(4)
   expect(markup).not.toMatch(/<(?:form|iframe|input|script|img)\b/i)
   const english = renderToStaticMarkup(await SupportPage(props('en')))
   expect(english).toContain('href="/ru/support"')
-  expect(english).not.toContain('boosty.to')
+  expect(english).not.toMatch(/boosty\.to|vk\.com|t\.me\/|yookassa\.ru/)
   expect((await generateMetadata(props('ru'))).robots).toEqual({ index: false, follow: false })
   expect(await generateMetadata(props('ru', 'sealrescue'))).toEqual({})
   await expect(SupportPage(props('ru', 'sealrescue'))).rejects.toThrow()
