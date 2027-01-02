@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { Secret, TOTP } from 'otpauth'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
@@ -28,6 +29,7 @@ afterEach(() => {
 })
 
 it('M0-T15 · missing, malformed, duplicated or incomplete enrollment fails closed', () => {
+  vi.stubEnv('STAFF_MFA_POLICY', undefined)
   vi.stubEnv('STAFF_MFA_REQUIRED', '')
   vi.stubEnv('STAFF_MFA_KEYS', '')
   expect(mfaEnabled()).toBe(false)
@@ -52,6 +54,28 @@ it('M0-T15 · missing, malformed, duplicated or incomplete enrollment fails clos
     expect(mfaEnabled()).toBe(true)
     expect(staffKey(20)).toBeUndefined()
   }
+})
+
+it('M0-T15 · independent unit policy keeps enforcement on throughout interrupted provisioning', async () => {
+  const unit = await readFile('deploy/50-staff-mfa.conf', 'utf8')
+  expect(unit.split(/\r?\n/).filter((line) => line && !line.startsWith('#'))).toEqual([
+    '[Service]',
+    'Environment=STAFF_MFA_POLICY=required',
+  ])
+  vi.stubEnv('STAFF_MFA_POLICY', 'required')
+  for (const missing of [undefined, '']) {
+    vi.stubEnv('STAFF_MFA_REQUIRED', missing)
+    vi.stubEnv('STAFF_MFA_KEYS', missing)
+    expect(mfaEnabled()).toBe(true)
+    expect(staffKey(20)).toBeUndefined()
+    vi.stubEnv('STAFF_MFA_KEYS', JSON.stringify([user]))
+    expect(staffKey(20)).toBeUndefined()
+  }
+  vi.stubEnv('STAFF_MFA_REQUIRED', '1')
+  expect(staffKey(20)).toBe(seed)
+  vi.stubEnv('STAFF_MFA_POLICY', 'unexpected')
+  expect(mfaEnabled()).toBe(true)
+  expect(staffKey(20)).toBeUndefined()
 })
 
 it('M0-T15 · requires six digits and allows a one-step clock drift', () => {

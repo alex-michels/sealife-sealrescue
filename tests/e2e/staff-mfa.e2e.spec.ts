@@ -57,6 +57,7 @@ test('M0-T15 · isolated staff login, dashboard and token refresh on the release
       HOSTNAME: '127.0.0.1',
       PORT: String(port),
       SERVER_URL: origin,
+      STAFF_MFA_POLICY: 'required',
       STAFF_MFA_REQUIRED: '1',
       STAFF_MFA_KEYS: JSON.stringify([{ id: admin.id, secret }]),
     },

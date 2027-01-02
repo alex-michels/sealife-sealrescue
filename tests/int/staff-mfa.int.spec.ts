@@ -25,6 +25,7 @@ it.skipIf(!testDb)(
     const serviceKey = randomUUID()
     await pool.query(await readFile('docs/migrations/M0-T15-staff-mfa.sql', 'utf8'))
     try {
+      vi.stubEnv('STAFF_MFA_POLICY', undefined)
       vi.stubEnv('STAFF_MFA_REQUIRED', '')
       vi.stubEnv('STAFF_MFA_KEYS', '')
       const create = async (role: 'admin' | 'agent', apiKey: string) => {
@@ -50,6 +51,7 @@ it.skipIf(!testDb)(
       expect(await auth('JWT ' + before.token)).toMatchObject({ id: admin.id })
       expect(await auth('users API-Key ' + key)).toMatchObject({ id: admin.id })
 
+      vi.stubEnv('STAFF_MFA_POLICY', 'required')
       vi.stubEnv('STAFF_MFA_REQUIRED', '1')
       vi.stubEnv('STAFF_MFA_KEYS', JSON.stringify([{ id: admin.id, secret }]))
       expect(await auth('JWT ' + before.token)).toBeNull()
@@ -74,6 +76,18 @@ it.skipIf(!testDb)(
       const result = await login(code)
       expect(await auth('JWT ' + result.token)).toMatchObject({ id: admin.id })
       await expect(login(code)).rejects.toThrow()
+      // A replacement credentials file loses both fields at once. The service policy remains.
+      vi.stubEnv('STAFF_MFA_KEYS', undefined)
+      vi.stubEnv('STAFF_MFA_REQUIRED', undefined)
+      await expect(login()).rejects.toThrow()
+      expect(await auth('JWT ' + result.token)).toBeNull()
+      expect(await auth('JWT ' + before.token)).toBeNull()
+      expect(await auth('users API-Key ' + key)).toBeNull()
+      expect(await auth('users API-Key ' + serviceKey)).toMatchObject({
+        id: agent.id,
+        role: 'agent',
+      })
+      vi.stubEnv('STAFF_MFA_REQUIRED', '1')
       vi.stubEnv('STAFF_MFA_KEYS', 'malformed')
       expect(await auth('JWT ' + result.token)).toBeNull()
       const replacement = new Secret({ size: 20 }).base32

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { parseEnv } from 'node:util'
 import { formatEnvironment } from '../../scripts/prepare-credentials.mjs'
-import { activeEnvironment, secretLocation } from '../../scripts/runtime-settings.mjs'
+import { activeEnvironment, runtimeEnv, secretLocation } from '../../scripts/runtime-settings.mjs'
 
 const qa = {
   PAYLOAD_SECRET: 'x'.repeat(32),
@@ -42,6 +42,16 @@ test('M0-T05 · no startup flags, index keys, external provider credentials, or 
   ])
     assert.throws(() => formatEnvironment('sealife-qa', { ...qa, ...bad }))
 })
+test('M0-T15 · only the service manager supplies the staff MFA policy', () => {
+  const legacy = formatEnvironment('sealife-qa', qa)
+  for (const value of ['', '0', 'required']) {
+    assert.throws(() => formatEnvironment('sealife-qa', { ...qa, STAFF_MFA_POLICY: value }))
+    assert.throws(() =>
+      runtimeEnv(legacy + 'STAFF_MFA_POLICY=' + value + '\n', secretLocation('sealife-qa')),
+    )
+  }
+})
+
 test('M0-T05 · an enabled profile never falls back to the legacy file', async () => {
   const where = secretLocation('sealife-qa')
   const attrs = (mode, uid = 0) => ({ mode, uid, isFile: () => true })

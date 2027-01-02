@@ -40,6 +40,8 @@ export function runtimeEnv(text, where) {
     'NODE_OPTIONS',
     'LD_PRELOAD',
     'LD_LIBRARY_PATH',
+    // Independent of the secrets file so that rotating it cannot switch off staff MFA.
+    'STAFF_MFA_POLICY',
   ]) {
     if (Object.hasOwn(env, key)) throw Error('Use the service unit for runtime defaults')
   }
