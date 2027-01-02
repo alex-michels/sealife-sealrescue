@@ -19,6 +19,7 @@ import { GameScores } from './collections/GameScores'
 import { Sources } from './collections/Sources'
 import { Glossary } from './collections/Glossary'
 import { AgentProposals, AgentRuns } from './collections/Agents'
+import { ConsentEvents } from './collections/ConsentEvents'
 import { UserSubmissions, Reactions } from './collections/Community'
 import { RescueGuidance } from './globals/RescueGuidance'
 import { SectionContent } from './globals/SectionContent'
@@ -142,6 +143,7 @@ export default buildConfig({
     UserSubmissions,
     ModerationEvents,
     Reactions,
+    ConsentEvents,
     Media,
   ],
   globals: [SectionContent, RescueGuidance],
