@@ -141,8 +141,18 @@ it('an editor can apply only the exact bilingual editorial entry, once and priva
             status: 'needs_check',
             sources: ids,
             name: entry.name,
+            phone: entry.phone,
+            provenance: {
+              aiAssisted: true,
+              aiChecked: true,
+              aiTranslated: locale === 'ru',
+              humanReviewed: false,
+            },
           })
           expect(draft.verifiedByHumanAt).toBeFalsy()
+          expect(draft.provenance?.reviewedAt).toBeFalsy()
+          expect(draft.provenance?.reviewedBy).toBeFalsy()
+          expect(draft.fieldChecks ?? []).toHaveLength(0)
           expect(JSON.stringify(draft.description)).toContain(
             entry.description[locale].slice(0, 20),
           )

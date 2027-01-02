@@ -20,8 +20,8 @@ export function externalURL(value?: string | null): URL | null {
 
 export function phoneLink(value?: string | null): string | null {
   if (!value || !/^\+?[\d ()-]+$/.test(value.trim())) return null
-  // A local trunk prefix in brackets may not be dialled from abroad.
-  if (value.trim().startsWith('+') && value.includes('(0)')) return null
+  // Both + and 00 can introduce international numbers. Never guess whether to dial (0).
+  if (/\( *0 *\)/.test(value)) return null
   const number = value.trim().replace(/[ ()-]/g, '')
   return /^\+?\d{5,15}$/.test(number) ? 'tel:' + number : null
 }

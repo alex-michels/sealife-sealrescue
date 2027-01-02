@@ -141,7 +141,16 @@ describe('M2-T02 · published directory projection', () => {
       'https://localhost',
     ])
       expect(externalURL(url)).toBeNull()
-    for (const phone of [null, '', 'call', '+44 (0) 123456', '12345;456', '12345 / 23456'])
+    for (const phone of [
+      null,
+      '',
+      'call',
+      '+44 (0) 123456',
+      '0031 (0)88 27 47 780',
+      '+31 ( 0 )88 27 47 780',
+      '12345;456',
+      '12345 / 23456',
+    ])
       expect(phoneLink(phone)).toBeNull()
     expect(phoneLink('020 1234-5678')).toBe('tel:02012345678')
     expect(phoneLink('+1 (555) 123-4567')).toBe('tel:+15551234567')
