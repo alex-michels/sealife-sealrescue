@@ -24,9 +24,10 @@ WorkingDirectory=/opt/sealife/current
 EnvironmentFile=/etc/sealife/.env
 Environment=NODE_ENV=production
 Environment=PORT=3000
-# Bind to localhost only — Caddy is the public entrypoint (HTTPS + path allowlist).
-Environment=HOSTNAME=127.0.0.1
-ExecStart=/usr/bin/node server.js
+# Keep the rewrite origin stable in Next.js and the socket on Caddy's IPv4 loopback.
+Environment=HOSTNAME=localhost
+ExecStartPre=/usr/bin/node --dns-result-order=ipv4first -e 'require("node:dns").lookup("localhost",(err,ip)=>process.exit(err||ip!=="127.0.0.1"?1:0))'
+ExecStart=/usr/bin/node --dns-result-order=ipv4first server.js
 Restart=always
 RestartSec=3
 
