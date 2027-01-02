@@ -1,0 +1,351 @@
+{
+  "guide": {
+    "title": {
+      "en": "Who left the trail?",
+      "ru": "Чей это след?"
+    },
+    "intro": {
+      "en": "Read the clues. Test an idea. Explain what you would need to see next.",
+      "ru": "Прочитайте улики. Проверьте догадку. Объясните, что ещё нужно увидеть."
+    },
+    "aim": {
+      "en": "Pupils learn to separate an observation from a conclusion and name a fact that supports their choice.",
+      "ru": "Ученики учатся отличать наблюдение от вывода и находить факт в поддержку своей версии."
+    },
+    "steps": [
+      {
+        "minutes": 4,
+        "label": {
+          "en": "Open the logbook",
+          "ru": "Откройте журнал"
+        },
+        "note": {
+          "en": "Read card 01 aloud. Use a finger to trace a turning path. Ask which part of the story the observer saw and which part we still have to work out.",
+          "ru": "Прочтите карточку 01. Покажите пальцем путь с поворотом. Спросите, что наблюдатель видел сам и о чём нам ещё предстоит догадаться."
+        }
+      },
+      {
+        "minutes": 12,
+        "label": {
+          "en": "Trade evidence",
+          "ru": "Обменяйтесь уликами"
+        },
+        "note": {
+          "en": "Give each pair two cards. One partner reads, the other marks a choice and writes a reason on page 4. Swap roles for the second card. Exchange cards if time allows.",
+          "ru": "Раздайте парам по две карточки. Один читает, другой отмечает ответ и пишет обоснование на стр. 4. Для второй карточки поменяйтесь ролями. Если останется время, обменяйтесь карточками."
+        }
+      },
+      {
+        "minutes": 8,
+        "label": {
+          "en": "Check the claim",
+          "ru": "Проверьте вывод"
+        },
+        "note": {
+          "en": "Compare with page 5. Ask pairs to cite one source from page 6, revise a guess and share a question that the evidence leaves open.",
+          "ru": "Сверьтесь со стр. 5. Попросите каждую пару назвать источник со стр. 6, уточнить догадку и задать вопрос, на который пока нет ответа."
+        }
+      }
+    ],
+    "print": {
+      "en": "Print A4 at 100%, single-sided. Cut pages 2 and 3 along the dashed lines. Give each pair page 4 and a ruler. Keep pages 5 and 6 for the class discussion.",
+      "ru": "Печать на А4 с одной стороны, масштаб 100%. Разрежьте стр. 2 и 3 по пунктиру. Каждой паре понадобятся стр. 4 и линейка. Оставьте стр. 5 и 6 для обсуждения."
+    },
+    "assess": {
+      "en": "Look for a choice, a relevant fact and a limit to the conclusion. Give one point for each. Revisit the weakest part together.",
+      "ru": "Проверьте ответ, подходящий факт и границу вывода. Дайте по одному баллу за каждый пункт. Вместе доработайте то, что получилось хуже."
+    },
+    "prompts": [
+      {
+        "en": "Which detail supports your answer?",
+        "ru": "Какая деталь поддерживает ваш ответ?"
+      },
+      {
+        "en": "What else would you need to observe?",
+        "ru": "Что ещё вам нужно увидеть?"
+      }
+    ],
+    "exit": {
+      "en": "Write one observation. Below it, write a conclusion that the observation alone cannot prove.",
+      "ru": "Запишите одно наблюдение. Ниже напишите вывод, который нельзя доказать только этим наблюдением."
+    },
+    "sourceNote": {
+      "en": "Numbers match the cards. Open a link to check the observation in context. The tasks and illustrations are original. The links lead to external sites in English.",
+      "ru": "Номера совпадают с карточками. По ссылкам можно проверить контекст наблюдений. Задания и рисунки авторские. Ссылки ведут на внешние сайты на английском."
+    }
+  },
+  "cards": [
+    {
+      "source": "harbour",
+      "title": {
+        "en": "A bend in the trail",
+        "ru": "След с поворотом"
+      },
+      "question": {
+        "en": "A model submarine turns, then stops. Two trained harbour seals search blindfolded. What did they do at the bend?",
+        "ru": "Модель подлодки свернула и остановилась. Два обученных тюленя искали её с повязками на глазах. Что они сделали на повороте?"
+      },
+      "options": [
+        {
+          "en": "Cut straight across",
+          "ru": "Срезали угол"
+        },
+        {
+          "en": "Turned along the wake",
+          "ru": "Повторили поворот"
+        },
+        {
+          "en": "Waited for the motor",
+          "ru": "Ждали запуска мотора"
+        }
+      ],
+      "answer": 1,
+      "detail": {
+        "en": "The seals turned where the model had turned. A wake is a trail of moving water. Covering the whiskers stopped the seals from finding the submarine in this experiment.",
+        "ru": "Тюлени повернули вслед за лодкой. В воде остался след от её движения. Когда в этом опыте усы закрывали, тюлени не могли найти лодку."
+      },
+      "activity": {
+        "en": "Sketch the path of the water.",
+        "ru": "Нарисуйте след на воде."
+      }
+    },
+    {
+      "source": "seaLion",
+      "title": {
+        "en": "The side view",
+        "ru": "Вид сбоку"
+      },
+      "question": {
+        "en": "You have two photos, a sea lion and a true seal. One animal can turn its hind flippers under its body. What else should you see on this animal?",
+        "ru": "На двух фото морской лев и настоящий тюлень. Один из них умеет поворачивать задние ласты под тело. Что ещё можно увидеть у него?"
+      },
+      "options": [
+        {
+          "en": "Small ear flaps",
+          "ru": "Ушные раковины"
+        },
+        {
+          "en": "A dorsal fin",
+          "ru": "Спинной плавник"
+        },
+        {
+          "en": "Only ear openings",
+          "ru": "Только слуховые отверстия"
+        }
+      ],
+      "answer": 0,
+      "detail": {
+        "en": "The sea lion can put its hind flippers under its body to move on land. The external ear flaps are a second clue. A true seal has small ear openings.",
+        "ru": "Морской лев подводит задние ласты под тело и может на них опираться. Его выдают и ушные раковины. У настоящего тюленя видны слуховые отверстия."
+      },
+      "activity": {
+        "en": "Label two clues on one sketch.",
+        "ru": "Отметьте две подсказки на рисунке."
+      }
+    },
+    {
+      "source": "ringed",
+      "title": {
+        "en": "A roof on the ice",
+        "ru": "Крыша на льду"
+      },
+      "question": {
+        "en": "Late winter in the Arctic. A ringed seal nurses a pup in a shelter on the sea ice. Which material usually forms the roof?",
+        "ru": "В Арктике заканчивается зима. В укрытии на морском льду кольчатая нерпа кормит детёныша. Из чего обычно сделана крыша?"
+      },
+      "options": [
+        {
+          "en": "Driftwood",
+          "ru": "Из веток"
+        },
+        {
+          "en": "Seaweed",
+          "ru": "Из водорослей"
+        },
+        {
+          "en": "Snow",
+          "ru": "Из снега"
+        }
+      ],
+      "answer": 2,
+      "detail": {
+        "en": "Ringed seals usually give birth and nurse in lairs under the snow. The ice is the floor. “Usually” matters because one kind of shelter cannot describe every birth.",
+        "ru": "Нерпы обычно рожают и кормят малышей в снежных укрытиях на льду. Лёд под ними служит полом. Слово «обычно» оставляет место для исключений."
+      },
+      "activity": {
+        "en": "Draw the floor and the roof.",
+        "ru": "Нарисуйте пол и крышу."
+      }
+    },
+    {
+      "source": "bearded",
+      "title": {
+        "en": "A very long beard",
+        "ru": "Длинная борода"
+      },
+      "question": {
+        "en": "A bearded seal sweeps its long white whiskers over the seabed. Which observation would support the idea that they help it feed?",
+        "ru": "Морской заяц проводит длинными белыми усами по дну. Какое наблюдение подкрепило бы догадку, что усы помогают ему питаться?"
+      },
+      "options": [
+        {
+          "en": "A cloud moves overhead",
+          "ru": "Над морем плывёт облако"
+        },
+        {
+          "en": "It locates food in the sand",
+          "ru": "Он находит пищу в песке"
+        },
+        {
+          "en": "An iceberg drifts by",
+          "ru": "Мимо проплывает айсберг"
+        }
+      ],
+      "answer": 1,
+      "detail": {
+        "en": "Bearded seals use sensitive whiskers to find food on the seafloor. Finding prey there fits this idea. One observation alone cannot tell us which sense did the work.",
+        "ru": "Морские зайцы ищут пищу у дна с помощью чувствительных усов. Находка в песке поддержала бы эту догадку. По одному случаю трудно понять, какое чувство помогло."
+      },
+      "activity": {
+        "en": "What could you compare next?",
+        "ru": "Что ещё стоит сравнить?"
+      }
+    },
+    {
+      "source": "crabeater",
+      "title": {
+        "en": "A misleading name",
+        "ru": "Имя с подвохом"
+      },
+      "question": {
+        "en": "A museum label reads “Crabeater seal”. A second label describes the animal’s main prey in Antarctica. Which label belongs beside it?",
+        "ru": "На музейной табличке написано «Тюлень-крабоед». Рядом лежит подпись к его основной пище в Антарктике. Какую выбрать?"
+      },
+      "options": [
+        {
+          "en": "Antarctic krill",
+          "ru": "Антарктический криль"
+        },
+        {
+          "en": "Shore crab",
+          "ru": "Береговой краб"
+        },
+        {
+          "en": "Giant kelp",
+          "ru": "Бурая водоросль"
+        }
+      ],
+      "answer": 0,
+      "detail": {
+        "en": "Crabeater seals feed on Antarctic krill. A common name can come from the history of a word. Check an observation of feeding before inferring a diet from the name.",
+        "ru": "Крабоеды питаются антарктическим крилем. В названии иногда скрывается история слова. О рационе лучше судить по наблюдениям за питанием."
+      },
+      "activity": {
+        "en": "Write a more informative label.",
+        "ru": "Придумайте более точную подпись."
+      }
+    },
+    {
+      "source": "krill",
+      "title": {
+        "en": "A swarm at sea",
+        "ru": "Вместе в море"
+      },
+      "question": {
+        "en": "A sample contains tiny crustaceans, each about 6 cm long. They form enormous swarms in the Southern Ocean. Which note fits adult Antarctic krill?",
+        "ru": "В пробе небольшие рачки длиной около 6 см. В Южном океане они образуют огромные скопления. Какая запись согласуется с данными о взрослом криле?"
+      },
+      "options": [
+        {
+          "en": "It must be a fish",
+          "ru": "Это обязательно рыба"
+        },
+        {
+          "en": "It can live only alone",
+          "ru": "Он живёт только поодиночке"
+        },
+        {
+          "en": "Adults can be this small",
+          "ru": "Взрослые бывают такими мелкими"
+        }
+      ],
+      "answer": 2,
+      "detail": {
+        "en": "Adult Antarctic krill are about 6 cm long. Large swarms can colour the water reddish brown. The reported size is approximate, so measuring one animal cannot confirm the species.",
+        "ru": "Длина взрослого антарктического криля около 6 см. От больших скоплений вода порой становится красно-бурой. По одной приблизительной длине вид определить нельзя."
+      },
+      "activity": {
+        "en": "Mark 6 cm using a ruler.",
+        "ru": "Отметьте линейкой 6 см."
+      }
+    },
+    {
+      "source": "leopard",
+      "title": {
+        "en": "One set of teeth",
+        "ru": "Одни и те же зубы"
+      },
+      "question": {
+        "en": "One report says leopard seals eat penguins. Another describes these seals straining krill from water with their teeth. Which conclusion fits both?",
+        "ru": "В одной статье морской леопард охотится на пингвинов. В другой он отцеживает криль зубами. Какой вывод согласуется с обоими наблюдениями?"
+      },
+      "options": [
+        {
+          "en": "Only one report can be true",
+          "ru": "Верен только один рассказ"
+        },
+        {
+          "en": "Their diet includes both",
+          "ru": "В рацион входит и то и другое"
+        },
+        {
+          "en": "All their prey is one size",
+          "ru": "Вся добыча одного размера"
+        }
+      ],
+      "answer": 1,
+      "detail": {
+        "en": "Leopard seals can catch penguins and fish and also strain krill. Different observations can describe a varied diet. They do not tell us how often each item is eaten.",
+        "ru": "Морские леопарды ловят пингвинов и рыбу и умеют отцеживать криль зубами. Наблюдения показывают разнообразие рациона. Как часто встречается каждое блюдо, мы пока не знаем."
+      },
+      "activity": {
+        "en": "Which other card mentions krill?",
+        "ru": "Где ещё упоминается криль?"
+      }
+    },
+    {
+      "source": "weddell",
+      "title": {
+        "en": "Ice returns",
+        "ru": "Лёд возвращается"
+      },
+      "question": {
+        "en": "A winter breathing hole starts to freeze over. A Weddell seal repeatedly scrapes the new ice with its teeth. What problem is it solving?",
+        "ru": "Зимой дыхательная лунка затягивается льдом. Тюлень Уэдделла снова и снова скребёт зубами свежий лёд. Какую задачу он решает?"
+      },
+      "options": [
+        {
+          "en": "Keeping the airway open",
+          "ru": "Сохраняет доступ к воздуху"
+        },
+        {
+          "en": "Storing krill under the ice",
+          "ru": "Прячет запас криля подо льдом"
+        },
+        {
+          "en": "Building a snow shelter",
+          "ru": "Строит укрытие из снега"
+        }
+      ],
+      "answer": 0,
+      "detail": {
+        "en": "Incisors and canines help the seal clear the opening. The work wears down the teeth. A repeated action can have an immediate benefit and a cost over time.",
+        "ru": "Резцами и клыками тюлень расчищает лунку, чтобы дышать. Зубы от этого стачиваются. Одно действие может сразу приносить пользу и со временем иметь свою цену."
+      },
+      "activity": {
+        "en": "Name the benefit and the cost.",
+        "ru": "Назовите пользу и цену действия."
+      }
+    }
+  ]
+}

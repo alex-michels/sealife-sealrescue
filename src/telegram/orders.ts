@@ -3,12 +3,12 @@ import { z } from 'zod'
 import { userId, chargeId } from './api'
 import type { Client } from 'pg'
 import type { Locale } from '../i18n/config'
-import { contract, price, type Launch, type Product } from './config'
+import { contract, price, edition, type Launch, type Product } from './config'
 
 export type Buyer = { user: number }
 export type Payment = Buyer & { ref: string; stars: number; charge: string }
 export type Offer = { ref: string; lang: Locale; product: Product; stars: number }
-export type Access = Offer & { delivered: boolean }
+export type Access = Offer & { delivered: boolean; edition: string }
 
 export function orderSecrets(raw: string) {
   const key = Buffer.from(raw, 'base64url')
@@ -43,7 +43,7 @@ export function orders(client: Client, key: string) {
   const matching = (row: Row | undefined, launch: Launch) =>
     row &&
     row.legal === launch.legalRevision &&
-    row.edition === launch.contentRevision &&
+    row.edition === edition(launch, row.product) &&
     row.stars === price(launch, row.product)
   const read = async (user: number, ref: string) =>
     (
@@ -58,7 +58,7 @@ export function orders(client: Client, key: string) {
     async access(user: number, product: Product): Promise<Access | undefined> {
       return (
         await client.query<Access>(
-          `SELECT ref,product,lang,stars, (delivered_at IS NOT NULL) AS delivered
+          `SELECT ref,product,lang,stars,edition, (delivered_at IS NOT NULL) AS delivered
            FROM sealife_bot.orders WHERE buyer=$1 AND product=$2 AND paid_at IS NOT NULL
            AND refunded_at IS NULL`,
           [buyer(user), product],
@@ -82,7 +82,7 @@ export function orders(client: Client, key: string) {
           AND checkout IS NOT NULL AND refunded_at IS NULL AND voided_at IS NULL)
         AND (SELECT count(*) FROM sealife_bot.orders WHERE buyer=$2 AND created_at>now()-interval '1 hour')<10
         RETURNING ref,product,lang,stars`,
-          [ref, buyer(user), product, lang, stars, launch.legalRevision, launch.contentRevision],
+          [ref, buyer(user), product, lang, stars, launch.legalRevision, edition(launch, product)],
         )
       ).rows[0]
     },
@@ -136,7 +136,7 @@ export function orders(client: Client, key: string) {
         SET payment=$4,paid_at=coalesce(paid_at,now()),receipt=coalesce(receipt,$5)
         WHERE ref=$1 AND buyer=$2 AND stars=$3 AND checkout IS NOT NULL
         AND (payment IS NULL OR payment=$4) AND voided_at IS NULL
-        RETURNING ref,product,lang,stars,(delivered_at IS NOT NULL) AS delivered, (refunded_at IS NOT NULL) AS revoked`,
+        RETURNING ref,product,lang,stars,edition,(delivered_at IS NOT NULL) AS delivered, (refunded_at IS NOT NULL) AS revoked`,
           [ref, buyer(user), stars, secret.lookup('charge', charge), receipt],
         )
       ).rows[0]

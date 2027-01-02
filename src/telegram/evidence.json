@@ -1,0 +1,16 @@
+{
+  "evidence": {
+    "harbour": "https://faculty.washington.edu/chudler/seals.html",
+    "seaLion": "https://oceanservice.noaa.gov/facts/seal-sealion.html",
+    "ringed": "https://www.fisheries.noaa.gov/species/ringed-seal",
+    "bearded": "https://www.fisheries.noaa.gov/species/bearded-seal",
+    "crabeater": "https://www.antarctica.gov.au/about-antarctica/animals/seals/crabeater-seal/",
+    "krill": "https://www.antarctica.gov.au/about-antarctica/animals/krill/",
+    "leopard": "https://www.antarctica.gov.au/about-antarctica/animals/seals/leopard-seal/",
+    "weddell": "https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/"
+  },
+  "verified": {
+    "checkedAt": "2027-01-01",
+    "confidence": 0.95
+  }
+}

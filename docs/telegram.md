@@ -30,6 +30,8 @@ Australian Antarctic Program о [крабоеде](https://www.antarctica.gov.au
 и [тюлене Уэдделла](https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/).
 Уверенность высокая, 0,95. Перед запуском материалы читает редактор.
 
+Раздел [/classroom](classroom.md) по M4-T02 добавляет самостоятельную покупку комплекта для учителей и повторную выдачу файлов на двух языках.
+
 ## До запуска
 
 1. Установить, допустима ли работа Telegram с идентификаторами для этого проекта.
@@ -60,7 +62,7 @@ Australian Antarctic Program о [крабоеде](https://www.antarctica.gov.au
    Без дополнительных полей доступна бесплатная версия.
    - В `support` допускаются только имя публичного канала `channel`, номер
      `post` и `starReactionsVerified` после проверки владельца и доступности.
-   - В `sales` цена `questStars` — целое от 1 до 10 000. Отдельно нужны
+   - В `sales` для квеста цена `questStars` — целое от 1 до 10 000. Отдельно нужны
      `termsReviewed`, `withdrawalReviewed`, `taxesReviewed`, `disputesStaffed`,
      `deliveryTested`. До согласования цены и полного тестового расчёта
      эту секцию на рабочем контуре не задавать.

@@ -1,3 +1,4 @@
+import type { Classroom } from './classroom'
 import { z } from 'zod'
 
 export class ClosedChat extends Error {}
@@ -19,6 +20,7 @@ type Method =
   | 'refundStarPayment'
 type Params = Record<string, unknown>
 export type BotAPI = {
+  classroom?: Classroom
   call: (method: Method, params: Params) => Promise<unknown>
   file: (user: number, name: string, data: Blob) => Promise<void>
 }

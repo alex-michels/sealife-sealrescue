@@ -1,6 +1,7 @@
 import { Client } from 'pg'
 import { z } from 'zod'
 import { legalReadiness } from '../src/site/legalReadiness'
+import { readClassroom, availableSales } from '../src/telegram/classroom'
 import { telegram } from '../src/telegram/api'
 import { readLaunch, revision } from '../src/telegram/config'
 import { connectBot, poll, refundPayment } from '../src/telegram/poll'
@@ -8,13 +9,16 @@ import { connectBot, poll, refundPayment } from '../src/telegram/poll'
 async function main() {
   const args = process.argv.slice(2)
   if (args.length === 0 || args.join(' ') === '--review') {
-    const info = readLaunch(process.env.BOT_REVIEW_JSON)
+    const classroom = await readClassroom(process.env.BOT_CLASSROOM_DIR)
+    const info = availableSales(readLaunch(process.env.BOT_REVIEW_JSON), classroom)
     const launch =
       process.env.BOT_SUPPORT_ONLY !== '1' && info?.bot === process.env.BOT_USERNAME ? info : null
     console.log(
       JSON.stringify({
         legalRevision: legalReadiness().revision,
         contentRevision: revision,
+        classroomRevision: classroom?.revision ?? null,
+        classroomSales: !!launch?.sales?.classroom,
         enabled: !!launch,
         support: !!launch?.support,
         sales: !!launch?.sales,
@@ -38,6 +42,7 @@ async function main() {
     connectionTimeoutMillis: 5000,
   })
   const api = telegram(settings.BOT_TELEGRAM_TOKEN)
+  if (!refund) api.classroom = await readClassroom(process.env.BOT_CLASSROOM_DIR)
   let stop = false
   const close = () => {
     stop = true

@@ -1,20 +1,11 @@
 import { createHash } from 'node:crypto'
+import references from './evidence.json'
 import type { Locale } from '../i18n/config'
 
 export type Pair = Record<Locale, string>
 export const both = (en: string, ru: string): Pair => ({ en, ru })
 
-export const evidence = {
-  harbour: 'https://faculty.washington.edu/chudler/seals.html',
-  seaLion: 'https://oceanservice.noaa.gov/facts/seal-sealion.html',
-  ringed: 'https://www.fisheries.noaa.gov/species/ringed-seal',
-  bearded: 'https://www.fisheries.noaa.gov/species/bearded-seal',
-  crabeater: 'https://www.antarctica.gov.au/about-antarctica/animals/seals/crabeater-seal/',
-  krill: 'https://www.antarctica.gov.au/about-antarctica/animals/krill/',
-  leopard: 'https://www.antarctica.gov.au/about-antarctica/animals/seals/leopard-seal/',
-  weddell: 'https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/',
-} as const
-export const verified = { checkedAt: '2027-01-01', confidence: 0.95 }
+export const { evidence, verified } = references
 type Card = {
   question: Pair
   options: [Pair, Pair]
