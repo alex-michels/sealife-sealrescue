@@ -34,8 +34,8 @@ const copy = {
     terms: 'Terms',
     privacy: 'Privacy',
     operator: 'Operator details',
-    profile: 'Creator page. Check the amount and frequency you select.',
-    membership: 'Membership page. A subscription may renew automatically.',
+    profile: 'Confirm the creator’s name on the page. Check the amount and frequency you select.',
+    membership: 'Confirm the creator and membership terms. A subscription may renew automatically.',
     bot: 'Opens the Telegram bot. Check the terms and cost in Stars inside Telegram.',
     payment: 'Payment page. Confirm the recipient, purpose and amount before paying.',
     leaving:
@@ -85,14 +85,24 @@ export default async function SupportPage({ params }: Props) {
           <p className="text-sm text-muted">{labels.leaving}</p>
           <ul className="mt-5 grid gap-3">
             {channels.map((channel) => (
-              <li key={channel.name} className="rounded-card border border-border bg-surface p-5">
+              <li
+                key={channel.name}
+                className="min-w-0 rounded-card border border-border bg-surface p-5"
+              >
                 <a
                   href={channel.href}
-                  className={link}
+                  className={`${link} max-w-full`}
                   referrerPolicy="no-referrer"
                   rel="noreferrer noopener nofollow"
                 >
-                  {channel.name}
+                  <span className="min-w-0">
+                    {channel.name}
+                    {locale === 'en' && (
+                      <bdi dir="ltr" className="block text-sm [overflow-wrap:anywhere]">
+                        {channel.href.slice('https://'.length)}
+                      </bdi>
+                    )}
+                  </span>
                   <span aria-hidden="true" className="ms-2">
                     ↗
                   </span>
