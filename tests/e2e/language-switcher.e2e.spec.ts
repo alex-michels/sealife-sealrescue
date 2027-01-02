@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test'
 const BASE = 'http://localhost:3000'
 
 const headerSwitcher = (page: Page) =>
-  page.locator('header').locator('button[aria-haspopup="menu"]')
+  page.locator('header').locator('button[aria-controls][aria-expanded]')
 const menu = (page: Page) => page.locator('header nav[id][aria-label]')
 
 const localeCookie = async (page: Page) => {
@@ -23,12 +23,14 @@ const localeCookie = async (page: Page) => {
 }
 
 test.describe('LanguageSwitcher', () => {
-  test('aria-контракт: haspopup/expanded, текстовые названия, aria-current у активной', async ({
+  test('aria-контракт: controls/expanded, текстовые названия, aria-current у активной', async ({
     page,
   }) => {
     await page.goto(`${BASE}/en`)
     const button = headerSwitcher(page)
-    await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+    // Disclosure with regular links. It does not expose a menu widget.
+    await expect(button).not.toHaveAttribute('aria-haspopup')
+    await expect(button).toHaveAttribute('aria-controls', (await menu(page).getAttribute('id'))!)
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     await expect(menu(page)).toBeHidden()
 
@@ -127,11 +129,9 @@ test.describe('LanguageSwitcher', () => {
     await page.goto(`${BASE}/ru`)
     const footerButton = page
       .getByRole('contentinfo')
-      .locator('button[aria-haspopup="menu"]')
+      .locator('button[aria-controls][aria-expanded]')
     await expect(footerButton).toBeVisible()
     await footerButton.click()
-    await expect(
-      page.getByRole('contentinfo').locator('nav[id][aria-label]'),
-    ).toBeVisible()
+    await expect(page.getByRole('contentinfo').locator('nav[id][aria-label]')).toBeVisible()
   })
 })

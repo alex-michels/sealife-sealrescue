@@ -86,7 +86,6 @@ export function LanguageSwitcher({
         ref={trigger}
         type="button"
         aria-label={`${localeLabels[ui]} — ${t(ui, 'language')}`}
-        aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}

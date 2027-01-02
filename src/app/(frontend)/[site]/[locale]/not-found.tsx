@@ -20,7 +20,7 @@ export default async function NotFound() {
   const site: SiteId = isSite(rawSite) ? rawSite : defaultSite
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-16">
+    <div lang={locale} className="mx-auto max-w-3xl px-5 py-16">
       <p className="font-mono text-6xl text-muted" aria-hidden="true">
         404
       </p>

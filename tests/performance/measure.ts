@@ -43,7 +43,7 @@ async function interaction(browser: Browser, url: string, target: Target) {
         { reportAllChanges: true, durationThreshold: 16 },
       )
     })
-    const trigger = page.locator('header button[aria-haspopup="menu"]')
+    const trigger = page.locator('header button[aria-controls][aria-expanded]')
     await trigger.click()
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await trigger.press('Escape')

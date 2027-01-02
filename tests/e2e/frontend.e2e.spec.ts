@@ -26,7 +26,7 @@ test.describe('Frontend', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(sealife.brand[locale])
       // Инвариант: свитчер языка не прячем.
-      await expect(page.locator('button[aria-haspopup="menu"]').first()).toBeVisible()
+      await expect(page.locator('button[aria-controls][aria-expanded]').first()).toBeVisible()
     })
   }
 

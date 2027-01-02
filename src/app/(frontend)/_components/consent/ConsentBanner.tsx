@@ -37,6 +37,7 @@ export function ConsentBanner({ locale }: { locale: Locale }) {
   return (
     <section
       role="region"
+      lang={locale}
       aria-label={t(locale, 'consentTitle')}
       className="consent-banner mx-auto mb-3 w-[calc(100%-1.5rem)] max-w-2xl rounded-card border border-border bg-surface p-4 shadow-lg sm:p-5"
     >

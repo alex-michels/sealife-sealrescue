@@ -136,6 +136,30 @@
 }
 
 @layer components {
+  /* EU-04. The first Tab reveals the link, even when scripting is disabled. */
+  .skip-link {
+    position: fixed;
+    z-index: 60;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    max-inline-size: calc(100% - 1.5rem);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-btn);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .skip-link:not(:focus) {
+    transform: translateY(calc(-100% - 2rem));
+  }
+
+  /* Keep the main landmark's outline inside the viewport after the fragment jump. */
+  #main-content:focus-visible {
+    outline-offset: -2px;
+  }
+
   /* Вордмарк в header (ссылка на главную). Шрифт — по режиму сайта (§3). */
   .wordmark {
     font-family: var(--font-display);

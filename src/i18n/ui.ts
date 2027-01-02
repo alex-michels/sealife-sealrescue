@@ -23,6 +23,8 @@ type UIKey =
   | 'provSourceVerified'
   | 'provHumanReviewed'
   | 'language'
+  | 'skipToMain'
+  | 'legalNavigation'
   | 'crossRescue'
   | 'crossRescueCta'
   | 'crossRescueCurious'
@@ -211,6 +213,8 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     provSourceVerified: 'Источники подтверждены',
     provHumanReviewed: 'Проверено человеком',
     language: 'Язык',
+    skipToMain: 'Перейти к содержанию',
+    legalNavigation: 'Правовая информация',
     backHome: '← На главную',
     notFoundTitle: 'Страница не найдена',
     notFoundBodyLife: 'Эта страница уплыла — или её никогда и не было.',
@@ -355,6 +359,8 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     provSourceVerified: 'Sources verified',
     provHumanReviewed: 'Reviewed by a human',
     language: 'Language',
+    skipToMain: 'Skip to main content',
+    legalNavigation: 'Legal',
     backHome: '← Home',
     notFoundTitle: 'Page not found',
     notFoundBodyLife: 'This page swam away — or maybe it never existed.',
