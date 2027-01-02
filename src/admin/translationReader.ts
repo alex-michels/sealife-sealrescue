@@ -1,5 +1,6 @@
 import type { PayloadRequest } from 'payload'
 import type { Locale } from '../i18n/config'
+import { catalogComparison } from '../content/translationReview'
 import { provenanceMarks } from '../content/provenance'
 import {
   compareTranslations,
@@ -32,10 +33,9 @@ export async function listTranslations(
     select: {
       slug: true,
       _status: true,
-      ...(collection === 'content' && { translationStatus: true }),
+      translationStatus: true,
     },
-    where:
-      collection === 'content' && status ? { translationStatus: { equals: status } } : undefined,
+    where: status ? { translationStatus: { equals: status } } : undefined,
     sort: ['-updatedAt', '-id'],
     limit: 20,
     page,
@@ -94,12 +94,15 @@ export async function readTranslation(
   return {
     slug: en.slug,
     published: en._status === 'published',
-    comparison: compareTranslations(
-      collection,
-      en,
-      ru,
-      versions?.docs.map((doc) => doc.version),
-    ),
+    comparison:
+      collection !== 'content'
+        ? catalogComparison(collection, { ...en }, { ...ru })
+        : compareTranslations(
+            collection,
+            en,
+            ru,
+            versions?.docs.map((doc) => doc.version),
+          ),
     enMarks: 'provenance' in en || 'aiGenerated' in en ? marks(language, en) : [],
     ruMarks: 'provenance' in ru || 'aiGenerated' in ru ? marks(language, ru) : [],
   }

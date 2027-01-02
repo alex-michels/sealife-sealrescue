@@ -11,7 +11,7 @@ import { adminPreview } from '../preview/adminPreview'
  * Отдельная коллекция (не Content type=species): у вида свой набор полей
  * (латынь, ареал, размер, факты, охранный статус), которых нет у статьи/новости.
  *
- * Локализация: ru — исходная, en — перевод (как у Content). latin НЕ локализуется
+ * Локализация: en — исходная, ru — перевод (как у Content). latin НЕ локализуется
  * (научное имя одинаково во всех локалях — правило глоссария). drafts + forceAgentDrafts =
  * human-in-the-loop: агент может предложить черновик, но не опубликовать (CLAUDE.md §1).
  */
@@ -31,8 +31,7 @@ export const Species: CollectionConfig = {
     delete: isEditor, // агент удалять не может
   },
   hooks: {
-    // Только human-in-the-loop (агент → черновик). Трекинг актуальности перевода
-    // (localeStatus/translationStatus, как в Content — CR-15) подключим в M1-T08/EU-11.
+    // M1-T08. Tracking is attached to the whole collection in payload.config.ts.
     beforeChange: [forceAgentDrafts],
   },
   fields: [

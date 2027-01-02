@@ -40,6 +40,8 @@ const labels = {
     index: 'Browse translations',
     record: 'Record',
     publication: 'Publication',
+    reviewHelp:
+      'Save a Russian draft. An editor compares it with EN, checks the review box in RU, saves and publishes separately.',
     help: 'The comparison uses the latest saved version. Check the publication status before sharing a link.',
     asSaved:
       'The list shows the saved translation status. Open a record to check its text and source revision.',
@@ -74,6 +76,8 @@ const labels = {
     index: 'Выбор материала',
     record: 'Запись',
     publication: 'Публикация',
+    reviewHelp:
+      'Сохраните черновик RU. Редактор сверяет текст с EN, отмечает проверку в RU, сохраняет и отдельно публикует.',
     help: 'Для сравнения взята последняя сохранённая версия. Перед отправкой ссылки проверьте статус публикации.',
     asSaved:
       'В списке указан сохранённый статус. Откройте запись для проверки текста и версии исходника.',
@@ -127,6 +131,7 @@ async function Results({
           {data.slug} · {data.published ? t.published : t.draft}
         </h2>
         <p>{t.help}</p>
+        {collection !== 'content' && <p>{t.reviewHelp}</p>}
         {collection === 'rescue-centers' && <p>{t.centers}</p>}
         <nav aria-label={t.record} style={links}>
           <Link prefetch={false} href={url + '&page=' + page} style={linkStyle}>
@@ -157,32 +162,28 @@ async function Results({
   return (
     <>
       <h2>{t[collection]}</h2>
-      {collection === 'content' && (
-        <>
-          <p>{t.asSaved}</p>
-          <nav aria-label={t.state} style={links}>
-            <Link
-              href={collectionUrl(collection)}
-              prefetch={false}
-              aria-current={!state ? 'page' : undefined}
-              style={linkStyle}
-            >
-              {t.all}
-            </Link>
-            {translationStates.map((value) => (
-              <Link
-                key={value}
-                href={collectionUrl(collection) + '&state=' + value}
-                prefetch={false}
-                style={linkStyle}
-                aria-current={value === state ? 'page' : undefined}
-              >
-                {value === state ? <strong>{t[value]}</strong> : t[value]}
-              </Link>
-            ))}
-          </nav>
-        </>
-      )}
+      <p>{t.asSaved}</p>
+      <nav aria-label={t.state} style={links}>
+        <Link
+          href={collectionUrl(collection)}
+          prefetch={false}
+          aria-current={!state ? 'page' : undefined}
+          style={linkStyle}
+        >
+          {t.all}
+        </Link>
+        {translationStates.map((value) => (
+          <Link
+            key={value}
+            href={collectionUrl(collection) + '&state=' + value}
+            prefetch={false}
+            style={linkStyle}
+            aria-current={value === state ? 'page' : undefined}
+          >
+            {value === state ? <strong>{t[value]}</strong> : t[value]}
+          </Link>
+        ))}
+      </nav>
       {!list.docs.length ? (
         <p role="status">{t.empty}</p>
       ) : (
@@ -192,7 +193,7 @@ async function Results({
               <tr>
                 <th scope="col">{t.record}</th>
                 <th scope="col">{t.publication}</th>
-                {collection === 'content' && <th scope="col">{t.state}</th>}
+                <th scope="col">{t.state}</th>
               </tr>
             </thead>
             <tbody>
@@ -208,7 +209,7 @@ async function Results({
                     </Link>
                   </th>
                   <td>{doc.published ? t.published : t.draft}</td>
-                  {collection === 'content' && <td>{t[doc.status ?? 'unknown']}</td>}
+                  <td>{t[doc.status ?? 'unknown']}</td>
                 </tr>
               ))}
             </tbody>
@@ -239,7 +240,7 @@ export async function TranslationsView(props: AdminViewServerProps) {
   const { req, visibleEntities } = props.initPageResult
   if (!req.user || !['admin', 'editor', 'translator'].includes(req.user.role)) notFound()
   const parsed = filter.safeParse(props.searchParams ?? {})
-  if (!parsed.success || (parsed.data.state && parsed.data.collection !== 'content')) notFound()
+  if (!parsed.success) notFound()
   const language = req.i18n.language === 'ru' ? 'ru' : 'en'
   const t = labels[language]
   return (

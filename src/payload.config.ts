@@ -10,6 +10,7 @@ import { guardStaffStrategies } from './auth/staffAuthentication'
 import { Users } from './collections/Users'
 import { RescueCenters } from './collections/RescueCenters'
 import { Content } from './collections/Content'
+import { withCatalogTranslations } from './hooks/catalogTranslations'
 import { Species } from './collections/Species'
 import { Quizzes } from './collections/Quizzes'
 import { DailyStreaks } from './collections/DailyStreaks'
@@ -127,12 +128,12 @@ export default buildConfig({
   editor: lexicalEditor(),
   collections: [
     Users,
-    RescueCenters,
+    withCatalogTranslations(RescueCenters),
     Content,
-    Species,
-    Quizzes,
+    withCatalogTranslations(Species),
+    withCatalogTranslations(Quizzes),
     DailyStreaks,
-    Games,
+    withCatalogTranslations(Games),
     GameScores,
     QuizScores,
     QuizRounds,
