@@ -78,6 +78,7 @@
 | [Запросы на доступ и удаление](data-requests.md) | Порядок действий оператора (EU-02) |
 | [legal-readiness.md](legal-readiness.md) | Проверки реквизитов и редакций правовых документов (EU-07) |
 | [COMPLIANCE_EU_DE.md](COMPLIANCE_EU_DE.md) | EU/DE-комплаенс: Impressum, GDPR/TDDDG, DSA, AI Act |
+| [Материалы для юриста](legal-review.md) | Языки документов, применимость норм и проверка обоих сайтов до запуска (EU-06) |
 | [MFA для сотрудников](staff-mfa.md) | Второй фактор, ключи сотрудников, проверка сессий и восстановление доступа (M0-T15) |
 | [Резервная копия PostgreSQL](postgres-backup.md) | Ежедневный таймер, проверка восстановления и прав доступа (M0-T06) |
 | [media-delivery.md](media-delivery.md) | Обложки, варианты Sharp, зеркало Contabo и проверка CDN (M0-T04) |
