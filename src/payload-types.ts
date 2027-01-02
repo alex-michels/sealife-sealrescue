@@ -255,6 +255,35 @@ export interface RescueCenter {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Только текст описания в текущей локали. Проверка контактов остаётся в fieldChecks.
+   */
+  provenance?: {
+    /**
+     * Черновик этого текста готовил AI (человек редактировал).
+     */
+    aiAssisted?: boolean | null;
+    /**
+     * Эта локаль — машинный перевод с исходной локали.
+     */
+    aiTranslated?: boolean | null;
+    /**
+     * Факты этого текста перепроверял агент по внешним источникам.
+     */
+    aiChecked?: boolean | null;
+    /**
+     * Человек вычитал именно эту локаль. Ставит только editor/admin.
+     */
+    humanReviewed?: boolean | null;
+    /**
+     * Кто вычитал эту локаль.
+     */
+    reviewedBy?: (number | null) | User;
+    /**
+     * Когда вычитана эта локаль.
+     */
+    reviewedAt?: string | null;
+  };
   status: 'active' | 'unconfirmed' | 'link_broken' | 'needs_check';
   verificationScore?: number | null;
   lastCheckedAt?: string | null;
@@ -268,7 +297,7 @@ export interface RescueCenter {
   verifiedByHumanAt?: string | null;
   sources?: (number | Source)[] | null;
   /**
-   * Одна проверка на поле и язык. Для часов и зоны выберите текущую локаль, для остальных полей shared. Укажите официальный источник из списка выше. При повторной проверке обновите дату и время.
+   * Одна проверка на поле и язык. Для часов, описания и зоны выберите текущую локаль, для остальных полей shared. Укажите официальный источник из списка выше. При повторной проверке обновите дату и время.
    */
   fieldChecks?:
     | {
@@ -280,6 +309,7 @@ export interface RescueCenter {
           | 'location'
           | 'operatingHours'
           | 'serviceArea'
+          | 'description'
           | 'dispatchOnly'
           | 'operatorType'
           | 'email'
@@ -369,7 +399,7 @@ export interface Content {
    */
   aiGenerated?: boolean | null;
   /**
-   * Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: русский оригинал и его машинный перевод маркируются по-разному.
+   * Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: английский оригинал и его машинный перевод маркируются по-разному.
    */
   provenance?: {
     /**
@@ -566,7 +596,7 @@ export interface Species {
    */
   aiGenerated?: boolean | null;
   /**
-   * Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: русский оригинал и его машинный перевод маркируются по-разному.
+   * Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: английский оригинал и его машинный перевод маркируются по-разному.
    */
   provenance?: {
     /**
@@ -647,7 +677,7 @@ export interface Quiz {
    */
   aiGenerated?: boolean | null;
   /**
-   * Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: русский оригинал и его машинный перевод маркируются по-разному.
+   * Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: английский оригинал и его машинный перевод маркируются по-разному.
    */
   provenance?: {
     /**
@@ -1218,6 +1248,16 @@ export interface RescueCentersSelect<T extends boolean = true> {
       };
   operatingLanguages?: T;
   description?: T;
+  provenance?:
+    | T
+    | {
+        aiAssisted?: T;
+        aiTranslated?: T;
+        aiChecked?: T;
+        humanReviewed?: T;
+        reviewedBy?: T;
+        reviewedAt?: T;
+      };
   status?: T;
   verificationScore?: T;
   lastCheckedAt?: T;

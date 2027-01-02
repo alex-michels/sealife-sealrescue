@@ -1,16 +1,16 @@
-import type { Field } from 'payload'
+import type { Field, GroupField } from 'payload'
 
 /**
  * Provenance-шкала происхождения контента (CLAUDE.md инвариант №5, EU AI Act Art. 50,
  * Roadmap **M1-T08 / EU-11**). Одна фабрика на все коллекции — чтобы шкала не разъехалась
- * между `content`, `species` и `quizzes`.
+ * между материалами, видами, квизами и описаниями центров.
  *
  * ## Почему часть полей локализована, а часть нет
  * Разделение принципиальное, а не косметическое:
  *
  * - **Локализованные** (`aiAssisted`/`aiTranslated`/`aiChecked`/`humanReviewed`/`reviewedBy`/
  *   `reviewedAt`) описывают КОНКРЕТНЫЙ ТЕКСТ на конкретном языке. Именно этот случай прямо
- *   называет Art. 50(4): русский оригинал написан человеком, а английский — машинный перевод.
+ *   называет Art. 50(4): английский оригинал написан человеком, а русский — машинный перевод.
  *   Один общий флаг на документ соврал бы на одной из локалей — ровно та дыра, из-за которой
  *   старый одиночный `aiGenerated` был недостаточен.
  * - **Нелокализованные** (`sourceVerified`/`lastAgentCheckedAt`/`lastHumanVerifiedAt`) описывают
@@ -31,13 +31,13 @@ import type { Field } from 'payload'
  */
 import { isEditorField } from '../access/roles'
 
-export function provenanceField(): Field {
+export function provenanceField(): GroupField {
   return {
     name: 'provenance',
     type: 'group',
     admin: {
       description:
-        'Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: русский оригинал ' +
+        'Происхождение материала (AI Act Art. 50). Часть флагов — на локаль: английский оригинал ' +
         'и его машинный перевод маркируются по-разному.',
     },
     fields: [
@@ -103,6 +103,26 @@ export function provenanceField(): Field {
       },
     ],
   }
+}
+
+/**
+ * EU-11. Rescue facts already have source links, field checks and timestamps.
+ * Keep only localized text attribution here. Reviewer identity is staff-only.
+ */
+export function descriptionProvenance(): GroupField {
+  const group = provenanceField()
+  group.admin = {
+    description: 'Только текст описания в текущей локали. Проверка контактов остаётся в fieldChecks.',
+  }
+  group.fields = group.fields.filter(field => 'localized' in field && field.localized)
+  for(const field of group.fields) {
+    if(field.type==='relationship' && field.name==='reviewedBy') {
+      field.access = {...field.access,read:isEditorField}
+      field.admin = {...field.admin,readOnly:true}
+    }
+    if(field.type==='date' && field.name==='reviewedAt')field.admin={...field.admin,readOnly:true}
+  }
+  return group
 }
 
 /**

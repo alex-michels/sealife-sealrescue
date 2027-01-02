@@ -41,6 +41,7 @@ test('M2-T02 · only published centers in both locales, safe details and local m
         operatingLanguages: ['en', 'de'],
         location: [-6, 55],
         socialLinks: [{ platform: 'other', url: 'https://social.example/center' }],
+        provenance: { aiAssisted: true },
         description: {
           root: {
             type: 'root',
@@ -184,8 +185,13 @@ test('M2-T02 · only published centers in both locales, safe details and local m
       const html = await response.text()
       expect(html).toContain(slug)
       expect(html).not.toMatch(/hidden-path|private-token|staff-only-note/)
-      if (locale === 'ru') expect(html).not.toContain('English only blurb')
-      else expect(html).toContain('English only blurb')
+      if (locale === 'ru') {
+        expect(html).not.toContain('English only blurb')
+        expect(html).not.toContain('Черновик готовил AI')
+      } else {
+        expect(html).toContain('English only blurb')
+        expect(html).toContain('Draft written by AI')
+      }
     }
     expect(
       (await request.get(`${base}/en/rescue-centers/${slug}-draft?site=sealrescue`)).status(),

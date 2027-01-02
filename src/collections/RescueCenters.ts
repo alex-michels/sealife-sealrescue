@@ -1,12 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { isEditor, isEditorField, readPublishedOrStaff } from '../access/roles'
 
+import { descriptionProvenance } from '../fields/provenance'
+import { bindDescriptionReview } from '../rescue/descriptionReview'
 import { bindFieldChecks, checkFields } from '../rescue/verification'
 
 export const RescueCenters: CollectionConfig = {
   slug: 'rescue-centers',
   versions: { drafts: true },
-  hooks: { beforeChange: [bindFieldChecks] },
+  hooks: { beforeChange: [bindDescriptionReview, bindFieldChecks] },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'country', 'status', 'lastCheckedAt', 'verificationScore'],
@@ -115,6 +117,7 @@ export const RescueCenters: CollectionConfig = {
       options: ['ru', 'en', 'de', 'other'],
     },
     { name: 'description', type: 'richText', localized: true },
+    descriptionProvenance(),
     {
       name: 'status',
       type: 'select',
@@ -156,10 +159,10 @@ export const RescueCenters: CollectionConfig = {
       name: 'fieldChecks',
       access: { read: isEditorField },
       type: 'array',
-      maxRows: 13,
+      maxRows: 15,
       admin: {
         description:
-          'Одна проверка на поле и язык. Для часов и зоны выберите текущую локаль, для остальных полей shared. Укажите официальный источник из списка выше. При повторной проверке обновите дату и время.',
+          'Одна проверка на поле и язык. Для часов, описания и зоны выберите текущую локаль, для остальных полей shared. Укажите официальный источник из списка выше. При повторной проверке обновите дату и время.',
       },
       fields: [
         { name: 'field', type: 'select', required: true, options: [...checkFields] },
