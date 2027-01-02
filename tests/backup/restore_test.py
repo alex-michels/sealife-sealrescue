@@ -115,6 +115,51 @@ class BackupTest(unittest.TestCase):
                     job.production()
                 self.assertEqual(stages, [])
 
+    def check_digest_race(self, pg, sql, database, *, commit):
+        """Two real workers, no Telegram. The admin connection only observes locks."""
+        psql = [*pg, "psql", "-XAtq", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", database]
+        as_worker = "SET statement_timeout = '20s'; SET ROLE digest_worker; "
+        day = "(SELECT (summary->>'day')::date FROM owner_digest.previous_day)"
+        claim = f"SELECT owner_digest.claim({day});"
+
+        def worker(query):
+            return sql(as_worker + query, database)
+
+        self.assertEqual(worker(f"SELECT owner_digest.confirm({day});"), b"f")
+        self.assertEqual(worker(f"SELECT owner_digest.claim({day} + 1);"), b"f")
+        # psql reads the final COMMIT or ROLLBACK from stdin only after claiming.
+        first = ("BEGIN; SET LOCAL idle_in_transaction_session_timeout = '30s'; " + as_worker
+                 + f"SELECT pg_backend_pid(), owner_digest.claim({day});")
+        with subprocess.Popen([*psql, "-c", first, "-f", "-"], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE) as leader:
+            pid, claimed = leader.stdout.readline().strip().split(b"|")
+            self.assertEqual(claimed, b"t")
+            contender = as_worker + "SET application_name = 'digest_contender'; " + claim
+            with subprocess.Popen([*psql, "-c", contender], stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE) as follower:
+                deadline = time.monotonic() + 12
+                while sql(f"""
+                    SELECT EXISTS (SELECT FROM pg_stat_activity WHERE datname=current_database()
+                        AND application_name='digest_contender'
+                        AND {int(pid)} = ANY(pg_blocking_pids(pid)));
+                """, database) != b"t":
+                    if follower.poll() is not None or time.monotonic() >= deadline:
+                        self.fail("the second worker did not wait for the first claim")
+                    time.sleep(0.05)
+                leader.communicate(b"COMMIT;\n" if commit else b"ROLLBACK;\n", timeout=10)
+                self.assertEqual(leader.returncode, 0)
+                won, _ = follower.communicate(timeout=10)
+                self.assertEqual(follower.returncode, 0)
+                self.assertEqual(won.strip(), b"f" if commit else b"t")
+
+        state = "SELECT summary->>'state' FROM owner_digest.previous_day;"
+        self.assertEqual(worker(state), b"pending")
+        self.assertEqual(worker(claim), b"f")
+        self.assertEqual(worker(f"SELECT owner_digest.confirm({day});"), b"t")
+        self.assertEqual(worker(f"SELECT owner_digest.confirm({day});"), b"f")
+        self.assertEqual(worker(state), b"sent")
+        self.assertEqual(worker(claim), b"f")
+
     def test_round_trip(self):
         with sidecar(
             job.POSTGIS, "postgres",
@@ -243,13 +288,24 @@ class BackupTest(unittest.TestCase):
                    AND NOT has_table_privilege('sealife_backup', 'owner_digest.deliveries', 'INSERT')
                    AND NOT has_function_privilege('sealife_backup', 'owner_digest.claim(date)', 'EXECUTE')
                    AND has_function_privilege('digest_worker', 'owner_digest.claim(date)', 'EXECUTE')
-                   AND NOT has_table_privilege('digest_worker', 'public.user_submissions', 'SELECT')
-                   AND NOT has_table_privilege('digest_worker', 'owner_digest.deliveries', 'SELECT');
+                   AND has_function_privilege('digest_worker', 'owner_digest.confirm(date)', 'EXECUTE')
+                   AND NOT has_schema_privilege('digest_worker', 'owner_digest', 'CREATE')
+                   AND NOT EXISTS (
+                     SELECT FROM unnest(ARRAY['public.agent_runs','public.agent_proposals',
+                         'public.user_submissions','public.moderation_events',
+                         'owner_digest.deliveries']) AS objects(rel)
+                     WHERE has_any_column_privilege('digest_worker', rel, 'SELECT,INSERT,UPDATE,REFERENCES')
+                        OR has_table_privilege('digest_worker', rel, 'DELETE,TRUNCATE,TRIGGER,MAINTAIN')
+                   );
             """, "acl_check"), b"t")
             self.assertEqual(sql("""
                 SET ROLE digest_worker;
                 SELECT summary->>'reports' FROM owner_digest.previous_day;
             """, "acl_check"), b"0")
+
+            # The original and the restored database have independent delivery journals.
+            self.check_digest_race(pg, sql, "sealife", commit=False)
+            self.check_digest_race(pg, sql, "acl_check", commit=True)
 
             damaged = True
             with self.assertRaisesRegex(job.Failure, "^round trip$"):
