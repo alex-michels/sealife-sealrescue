@@ -503,9 +503,10 @@ Before upgrading an existing database, review and apply
 [migrations/SR-09-seal-run-scores.sql](migrations/SR-09-seal-run-scores.sql). It only adds
 nullable GameScores fields. The previously merged M2-T13 migration is a separate prerequisite.
 
-The commented `sealrun.sealife.info` block in `deploy/Caddyfile` returns a 301 to the
+The disabled `sealrun_redirect` profile for `sealrun.sealife.info` in `deploy/Caddyfile` returns a 301 to the
 canonical EN game page, preserving explicit /ru entry paths. It intentionally does not
 forward arbitrary query parameters or create a second game origin. At the separately
 authorised public launch, point DNS to the EU VPS, enable the canonical site and vanity
-blocks, validate Caddy, deploy and check both redirects, TLS and the RU/EN iframe.
+profiles, validate Caddy and check redirects with `node scripts/check-sealrun-redirect.mjs --live`.
+See [launch and rollback](domains.md) for the TLS and RU/EN iframe checks.
 No DNS, service activation, database migration or public deployment was performed by SR code work.
