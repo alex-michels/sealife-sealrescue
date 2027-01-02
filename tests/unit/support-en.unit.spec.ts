@@ -48,6 +48,35 @@ it('M3-T09 · an approved list in one locale survives a rejected list in the oth
   expect(other).not.toContain('Patreon')
 })
 
+it('M3-T09 · shows the actual public destination, including long names, and hides a lapsed approval', async () => {
+  const handles = ['coastal-coffee', 'patron_profile', 's'.repeat(64)]
+  const list = {
+    ...cfg,
+    providers: providers.map((p, i) => ({ ...p, account: handles[i] })),
+  }
+  vi.stubEnv('SUPPORT_EN_JSON', JSON.stringify(list))
+  vi.stubEnv('SUPPORT_RU_JSON', '')
+  const render = async () =>
+    renderToStaticMarkup(
+      await SupportPage({ params: Promise.resolve({ locale: 'en', site: 'sealife' }) }),
+    )
+  const markup = await render()
+  const destinations = Array.from(
+    markup.matchAll(/<a [^>]*href="https:\/\/([^"]+)"[^>]*>(.*?)<\/a>/gs),
+  )
+  expect(destinations.map((m) => m[1])).toEqual([
+    'buymeacoffee.com/' + handles[0],
+    'www.patreon.com/' + handles[1],
+    'ko-fi.com/' + handles[2],
+  ])
+  for (const [, destination, label] of destinations) {
+    expect(label).toContain('>' + destination + '</bdi>')
+  }
+  vi.stubEnv('SUPPORT_EN_JSON', JSON.stringify({ ...list, validThrough: '2026-01-02' }))
+  expect(projectSupport().enabled).toBe(false)
+  await expect(render()).rejects.toThrow()
+})
+
 it('M3-T09 · rejects arbitrary destinations, redirects and ambiguous changes to an approved profile', () => {
   const today = '2027-01-01'
   for (const invalid of [
