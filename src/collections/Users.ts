@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { requireStaffCode } from '../auth/staffAuthentication'
+import { mfaEnabled } from '../auth/staffMfa'
 import { isAdmin } from '../access/roles'
 
 export const Users: CollectionConfig = {
@@ -6,9 +8,12 @@ export const Users: CollectionConfig = {
   auth: {
     // Агенты аутентифицируются по API-ключу (свой ключ на каждого агента).
     useAPIKey: true,
+    useSessions: true,
   },
+  hooks: { beforeLogin: [requireStaffCode] },
   admin: { useAsTitle: 'email', defaultColumns: ['email', 'role', 'displayName'] },
   access: {
+    admin: ({ req: { user } }) => Boolean(user && (!mfaEnabled() || user.role !== 'agent')),
     create: isAdmin,
     // Минимизация/least-privilege: список аккаунтов (email, API-ключи) видит только admin;
     // остальные роли видят лишь себя.
