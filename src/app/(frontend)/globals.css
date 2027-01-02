@@ -322,9 +322,10 @@
     }
   }
 
-  /* Keep the banner in flow while navigating the page by keyboard or in short windows. */
+  /* Keep the banner in flow on short screens and during keyboard navigation. An open
+     map also needs stable hit targets when switching from keys to pointer input. */
   @media (min-height: 34rem) {
-    body:not(:has(:focus-visible)) .consent-banner,
+    body:not(:has(:focus-visible, #center-map-toggle[aria-expanded="true"])) .consent-banner,
     .consent-banner:focus-within {
       position: sticky;
       bottom: 0.75rem;
