@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { printStore, printPath } from '@/support/printStore'
 import { projectSupport } from '@/support/channels'
 import type { ReactNode } from 'react'
 import type { Locale } from '@/i18n/config'
@@ -108,6 +109,18 @@ export function SealifeHome({
 
       <h2 className="mb-5 text-2xl">{t(locale, 'latest')}</h2>
       {feed}
+
+      {printStore() && (
+        <div className="my-8">
+          <Link
+            className="inline-flex min-h-8 items-center text-link underline underline-offset-2"
+            prefetch={false}
+            href={'/' + locale + printPath}
+          >
+            {locale === 'ru' ? 'Реклама · Сумка «Окно в море»' : 'Advertisement · Tide window tote'}
+          </Link>
+        </div>
+      )}
 
       {projectSupport().enabled && (
         <div className="my-8">
