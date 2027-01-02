@@ -14,10 +14,15 @@ const accounts = z
   .max(1000)
 
 export function mfaEnabled() {
-  return Boolean(process.env.STAFF_MFA_REQUIRED || process.env.STAFF_MFA_KEYS)
+  // A separately installed service policy survives loss of both enrollment settings.
+  return Boolean(
+    process.env.STAFF_MFA_POLICY || process.env.STAFF_MFA_REQUIRED || process.env.STAFF_MFA_KEYS,
+  )
 }
 
 export function staffKey(id: number): string | undefined {
+  const policy = process.env.STAFF_MFA_POLICY
+  if (policy && policy !== 'required') return
   if (process.env.STAFF_MFA_REQUIRED !== '1') return
   const raw = process.env.STAFF_MFA_KEYS
   if (!raw || raw.length > 100_000) return
