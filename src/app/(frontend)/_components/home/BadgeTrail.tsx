@@ -107,6 +107,25 @@ export function BadgePocket({ spot }: { spot: Spot }) {
             </a>
             <p className="mt-2 text-sm text-muted">{t.note}</p>
             {provenance}
+            {!next && album.found.at(-1) === spot && (
+              <div data-score-guide className="mt-4 border-t border-border pt-3">
+                <p className="text-sm">{t.boards}</p>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  <a
+                    className="inline-flex min-h-11 items-center text-link underline underline-offset-4"
+                    href={`/${locale}/quizzes`}
+                  >
+                    {t.quizzes}
+                  </a>
+                  <a
+                    className="inline-flex min-h-11 items-center text-link underline underline-offset-4"
+                    href={`/${locale}/games`}
+                  >
+                    {t.games}
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

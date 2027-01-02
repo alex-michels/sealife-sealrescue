@@ -26,6 +26,10 @@ export const shore = {
     count: 'Badges found',
     complete: 'Full crew aboard! All three badges are yours.',
     save: 'Save badge',
+    boards:
+      'Ready for a leaderboard? Quizzes have weekly rankings. Games have their own scoreboards. Save your badges before you leave.',
+    quizzes: 'Quizzes',
+    games: 'Games',
     note: 'Reloading clears your collection. Save each badge to keep it.',
   },
   ru: {
@@ -50,6 +54,10 @@ export const shore = {
     count: 'Значков найдено',
     complete: 'Вся команда в сборе! У тебя три значка.',
     save: 'Скачать значок',
+    boards:
+      'Хочется посоревноваться? В квизах есть рейтинг недели, а в играх — свои таблицы рекордов. Скачайте значки перед уходом.',
+    quizzes: 'Квизы',
+    games: 'Игры',
     note: 'При перезагрузке коллекция сбросится. Можно скачать каждый значок на память.',
   },
 } satisfies Record<
@@ -59,6 +67,9 @@ export const shore = {
     complete: string
     save: string
     note: string
+    boards: string
+    quizzes: string
+    games: string
   }
 >
 
