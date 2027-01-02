@@ -7,24 +7,44 @@
 # Других доменов у проекта нет. Оба сайта и игры отдаёт ОДНО приложение на 127.0.0.1:3000:
 # маршрутизация по хосту живёт внутри Next, Caddy лишь терминирует TLS и проксирует.
 #
-# Сейчас публичная поверхность выключена: сайт-блоков нет, Caddy и приложение на боксе
-# остановлены и выключены (infra/ansible/shutdown.yml, workflow «Shutdown alpha (VPS)»).
-# Конфиг из одних комментариев валиден: даже если Caddy запустить, публично он ничего не слушает.
-#
-# Включить публичное окружение = раскомментировать нужный блок ниже (A/AAAA-запись домена
-# должна указывать на бокс — сертификат Let's Encrypt Caddy получит сам) → Actions
-# «Configure VPS (Ansible)» → «Deploy (main → VPS)» → при необходимости «Seed database» /
-# «Toggle game standalone». Раннбук — docs/DEPLOYMENT.md §5.
+# Шаблоны сами по себе ничего не слушают. Порядок запуска и проверки в docs/domains.md.
+# Для публичного запуска обоих сайтов требуется отдельное решение оператора.
+# Не добавляйте proxy-заголовки доверенных сетей, пока Caddy является внешней точкой входа.
 
-# sealife.info, www.sealife.info {
-# 	encode zstd gzip
-# 	reverse_proxy 127.0.0.1:3000
-# }
+(public_web) {
+	encode zstd gzip
+	header {
+		-Server
+		?X-Content-Type-Options nosniff
+		?Referrer-Policy strict-origin-when-cross-origin
+	}
+	# Не разрешаем общие копии страниц с локалью, входом, превью или решениями по cookie.
+	# Хешированная статика Next, варианты медиа и игровые пакеты сохраняют политику origin.
+	@dynamic {
+		path / /en /ru /de /en/* /ru/* /de/* /admin /admin/* /api /api/*
+		not path /api/media/file/*
+	}
+	header @dynamic >Cache-Control "private, no-store"
+	@small path /api/reactions/increment /api/site-search /api/leaderboard/start /api/leaderboard
+	request_body @small {
+		max_size 32KB
+	}
+	reverse_proxy 127.0.0.1:3000
+}
 
-# sealrescue.info, www.sealrescue.info {
-# 	encode zstd gzip
-# 	reverse_proxy 127.0.0.1:3000
-# }
+(public_sites) {
+	sealife.info, sealrescue.info {
+		import public_web
+	}
+	www.sealife.info {
+		redir https://sealife.info{uri} 308
+	}
+	www.sealrescue.info {
+		redir https://sealrescue.info{uri} 308
+	}
+}
+
+# import public_sites
 
 # SR-12: enable only with the canonical sealife.info launch (same-origin game storage).
 # sealrun.sealife.info {

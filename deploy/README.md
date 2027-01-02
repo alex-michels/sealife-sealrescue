@@ -5,7 +5,7 @@
 
 | Файл | Назначение |
 | --- | --- |
-| [`Caddyfile`](Caddyfile) | Reverse proxy: авто-HTTPS + проксирование на приложение (`127.0.0.1:3000`). Сайт-блоки для `sealife.info` и `sealrescue.info` лежат закомментированными — публичная поверхность сейчас выключена. |
+| [`Caddyfile`](Caddyfile) | Reverse proxy: авто-HTTPS + проксирование на приложение (`127.0.0.1:3000`). Профиль для `sealife.info` и `sealrescue.info` выключен. [Правила запуска и проверки](../docs/domains.md). |
 | [`postgres_backup.py`](postgres_backup.py), [служба](sealife-pg-backup@.service), [таймер](sealife-pg-backup.timer) | [Копия Postgres, проверка и репетиция восстановления](../docs/postgres-backup.md) для отдельной установки оператором. |
 | [`sealife.service`](sealife.service) | systemd-юнит: запускает Next standalone (`node server.js`) на `127.0.0.1:3000` из `/opt/sealife/current`. |
 
