@@ -1,3 +1,4 @@
+import { niche, siteForHost } from './niche'
 import type { Locale } from '@/i18n/config'
 
 /**
@@ -18,25 +19,8 @@ export interface SiteConfig {
 }
 
 export const sites: Record<SiteId, SiteConfig> = {
-  sealife: {
-    id: 'sealife',
-    domain: 'sealife.info',
-    // Вордмарк с точкой (DESIGN_BRIEF §5 / CLAUDE.md). DE использует латинский бренд SeaLife.Info.
-    brand: { ru: 'Тюлень.Инфо', en: 'SeaLife.Info' },
-    tagline: {
-      ru: 'Всё о тюленях: факты, новости, мемы, квизы и тюленевая наука без занудства.',
-      en: 'Everything about seals: facts, news, memes, quizzes and seal science without the boredom.',
-    },
-  },
-  sealrescue: {
-    id: 'sealrescue',
-    domain: 'sealrescue.info',
-    brand: { ru: 'Спасение тюленей', en: 'Seal Rescue' },
-    tagline: {
-      ru: 'Нашёл тюленя — что делать. Справочник центров реабилитации.',
-      en: 'Found a seal — what to do. Directory of rehabilitation centers.',
-    },
-  },
+  sealife: { ...niche.sites.sealife, id: 'sealife' },
+  sealrescue: { ...niche.sites.sealrescue, id: 'sealrescue' },
 }
 
 export const defaultSite: SiteId = 'sealife'
@@ -50,8 +34,7 @@ export const isSite = (value: string): value is SiteId =>
  */
 export function resolveSiteId(host?: string | null, override?: string | null): SiteId {
   if (override && isSite(override)) return override
-  if (host && host.toLowerCase().includes('sealrescue')) return 'sealrescue'
-  return defaultSite
+  return host ? siteForHost(niche, host) : defaultSite
 }
 
 /** Абсолютный origin сайта — для canonical/hreflang (production-URL даже в деве). */

@@ -1,5 +1,6 @@
 import { rich } from '../content/rich'
 import type { Payload } from 'payload'
+import { niche, seedPlan } from '../site/niche'
 import { contentSeed, speciesSeed, gamesSeed } from './m1SeedData'
 import { glossaryTerms } from './glossaryTerms'
 import { defaultLocale, targetLocales, type Locale } from '../i18n/config'
@@ -104,7 +105,9 @@ export async function seedGames(payload: Payload): Promise<SeedCounts> {
   let created = 0
   let updated = 0
 
+  const enabled = seedPlan(niche).games
   for (const g of gamesSeed) {
+    if (!enabled.has(g.slug)) continue
     const existing = await payload.find({
       collection: 'games',
       where: { slug: { equals: g.slug } },
@@ -156,6 +159,7 @@ export async function seedGlossary(payload: Payload): Promise<SeedCounts> {
   let created = 0
   let updated = 0
 
+  if (!seedPlan(niche).glossary) return { created, updated, skipped: glossaryTerms.length }
   for (const term of glossaryTerms) {
     // Нелокализованные поля (общие для всех локалей).
     const shared = {
@@ -245,7 +249,12 @@ export async function seedM1(
 ): Promise<{ content: SeedCounts; species: SeedCounts; games: SeedCounts }> {
   const content: SeedCounts = { created: 0, updated: 0, skipped: 0 }
 
+  const examples = seedPlan(niche).examples
   for (const item of contentSeed) {
+    if (!examples || !niche.content_types.includes(item.type)) {
+      content.skipped++
+      continue
+    }
     const existing = await payload.find({
       collection: 'content',
       where: { slug: { equals: item.slug } },
@@ -308,6 +317,10 @@ export async function seedM1(
   const species: SeedCounts = { created: 0, updated: 0, skipped: 0 }
 
   for (const sp of speciesSeed) {
+    if (!examples || !niche.entities.includes('species')) {
+      species.skipped++
+      continue
+    }
     const existing = await payload.find({
       collection: 'species',
       where: { slug: { equals: sp.slug } },

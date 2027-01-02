@@ -1,3 +1,4 @@
+import { niche } from '../site/niche'
 import { defaultLocale, type Locale } from './config'
 
 /**
@@ -157,6 +158,7 @@ type UIKey =
 
 const dict: Record<Locale, Record<UIKey, string>> = {
   ru: {
+    ...niche.crossLinks.ru,
     errorLife: 'Что-то утонуло. Перезагрузим?',
     errorRescue: 'Не удалось загрузить данные. Обновите страницу.',
     retry: 'Обновить',
@@ -209,10 +211,6 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     provSourceVerified: 'Источники подтверждены',
     provHumanReviewed: 'Проверено человеком',
     language: 'Язык',
-    crossRescue: 'Нашёл тюленя? Это не шутки.',
-    crossRescueCta: 'Что делать →',
-    crossRescueCurious: 'А как вообще спасают тюленей?',
-    crossRescueCuriousCta: 'Узнать →',
     backHome: '← На главную',
     notFoundTitle: 'Страница не найдена',
     notFoundBodyLife: 'Эта страница уплыла — или её никогда и не было.',
@@ -281,8 +279,6 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     rescueDistance: 'Если тюлень следит за вами или беспокоится, отойдите ещё дальше.',
     rescueCta: 'Открыть каталог центров →',
     centersTitle: 'Центры реабилитации',
-    crossLife: 'Устали от серьёзного?',
-    crossLifeCta: 'К тюленям →',
     consentTitle: 'Согласие на аналитику',
     consentText:
       'Мы используем Plausible — приватную аналитику без cookies. Она не собирает персональные данные, не идентифицирует вас и не передаёт данные третьим лицам. Включить аналитику?',
@@ -305,6 +301,7 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     cookiesDisable: 'Отключить аналитику',
   },
   en: {
+    ...niche.crossLinks.en,
     errorLife: 'Something sank. Reload?',
     errorRescue: 'Couldn’t load the data. Refresh the page.',
     retry: 'Reload',
@@ -358,10 +355,6 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     provSourceVerified: 'Sources verified',
     provHumanReviewed: 'Reviewed by a human',
     language: 'Language',
-    crossRescue: 'Found a seal? This is no joke.',
-    crossRescueCta: 'What to do →',
-    crossRescueCurious: 'How are seals actually rescued?',
-    crossRescueCuriousCta: 'Find out →',
     backHome: '← Home',
     notFoundTitle: 'Page not found',
     notFoundBodyLife: 'This page swam away — or maybe it never existed.',
@@ -431,8 +424,6 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     rescueDistance: 'If the seal watches you or seems disturbed, move further away.',
     rescueCta: 'Open center directory →',
     centersTitle: 'Rehabilitation centers',
-    crossLife: 'Tired of the serious stuff?',
-    crossLifeCta: 'To the seals →',
     consentTitle: 'Analytics consent',
     consentText:
       'We use Plausible — privacy-friendly analytics without cookies. It collects no personal data, does not identify you, and shares nothing with third parties. Enable analytics?',
