@@ -1,9 +1,7 @@
-# Non-secret configuration. SECRETS (DATABASE_URI, PAYLOAD_SECRET) are NOT kept here —
-# they live in /etc/sealife/.env on the box (filled once, never overwritten by Ansible),
-# or pass them at run time via --extra-vars / ansible-vault. NEVER commit real secret values.
+# Public release keys only. Store runtime credentials on the server as described in docs/secrets.md.
 ---
 node_major: 24
-app_user: deploy
+app_user: deploy-sealife
 app_dir: /opt/sealife
 env_file: /etc/sealife/.env
 
@@ -17,8 +15,6 @@ server_url: https://sealife.info
 # отказывается активировать релиз, если путь пуст, относителен или ведёт внутрь releases/.
 media_dir: /opt/sealife/shared/media
 
-# Public keys allowed to log in as `deploy` (production RELEASE_SSH_KEY).
-# Paste one or more "ssh-ed25519 AAAA... comment" lines.
-deploy_authorized_keys: []
-# Separate, reviewed keys enable the private QA layout. Keep empty until requested.
-qa_deploy_authorized_keys: []
+# Set via environment on the control machine or local inventory. Do not reuse the ops identity.
+deploy_authorized_keys: "{{ [lookup('ansible.builtin.env', 'RELEASE_PUBLIC_KEY')] | reject('equalto', '') | list }}"
+qa_deploy_authorized_keys: "{{ [lookup('ansible.builtin.env', 'QA_RELEASE_PUBLIC_KEY')] | reject('equalto', '') | list }}"

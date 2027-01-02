@@ -16,7 +16,7 @@ case "$TARGET:$BOOTSTRAP" in
     ;;
   production:false)
     root=/opt/sealife
-    user=deploy
+    user=deploy-sealife
     ;;
   *) exit 2 ;;
 esac

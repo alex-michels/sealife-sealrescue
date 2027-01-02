@@ -4,7 +4,7 @@
 #
 # The CI deploy restarts it via: sudo systemctl restart sealife
 # Allow a stop only for the same service (failed first deployment). In /etc/sudoers.d/sealife:
-#   deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife, /usr/bin/systemctl stop sealife
+#   deploy-sealife ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife, /usr/bin/systemctl stop sealife
 
 [Unit]
 Description=sealife/sealrescue (Next standalone server)
@@ -17,8 +17,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=deploy
-Group=deploy
+User=deploy-sealife
+Group=deploy-sealife
 # /opt/sealife/current is a symlink the deploy pipeline repoints to the new release.
 WorkingDirectory=/opt/sealife/current
 EnvironmentFile=/etc/sealife/.env

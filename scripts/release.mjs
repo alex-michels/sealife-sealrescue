@@ -4,79 +4,16 @@ import { lstat, readFile, realpath, readdir, rename, symlink, unlink, rm } from 
 import { request } from 'node:http'
 import { basename, dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
-import { parseEnv, promisify } from 'node:util'
+import { promisify } from 'node:util'
 import { smoke, targets } from './deploy-smoke.mjs'
 import { inspectSchema, requireSchema } from './release-schema.mjs'
+import { layout, runtimeEnv, activeEnvironment } from './runtime-settings.mjs'
+export { layout, runtimeEnv }
 
 const run = promisify(execFile)
 const releasePattern = /^[a-f0-9]{40}-[1-9]\d*-[1-9]\d*$/
 const existingPattern = /^[a-f0-9]{40}(?:-[1-9]\d*-[1-9]\d*)?$/
 const endpoints = targets('https://sealife.info', 'https://sealrescue.info')
-
-export function layout(target) {
-  if (!['qa', 'production'].includes(target)) throw Error('Unknown deployment environment')
-  const service = target === 'qa' ? 'sealife-qa' : 'sealife'
-  return {
-    target,
-    service,
-    port: target === 'qa' ? 3001 : 3000,
-    root: '/opt/' + service,
-    envFile: '/etc/' + service + '/.env',
-  }
-}
-
-export function runtimeEnv(text, where) {
-  // systemd EnvironmentFile= and parseEnv have different quoting and comment rules.
-  // Keep required values single-line and unquoted. Encode password punctuation in the URI.
-  const required = ['DEPLOY_TARGET', 'PAYLOAD_SECRET', 'DATABASE_URI', 'MEDIA_DIR', 'SERVER_URL']
-  const env = parseEnv(text)
-  for (const name of required) {
-    const lines = text
-      .split(/\r?\n/)
-      .filter((line) => new RegExp('^\\s*(?:export\\s+)?' + name + '\\s*=').test(line))
-    if (
-      lines.length !== 1 ||
-      !lines[0].startsWith(name + '=') ||
-      !env[name] ||
-      lines[0] !== name + '=' + env[name] ||
-      /[\s\\#'"]/u.test(env[name]) ||
-      /CHANGEME|YOUR_SECRET_HERE/.test(env[name])
-    )
-      throw Error('Missing or ambiguous runtime configuration')
-  }
-  for (const key of [
-    'HOSTNAME',
-    'NODE_ENV',
-    'PORT',
-    'NODE_OPTIONS',
-    'LD_PRELOAD',
-    'LD_LIBRARY_PATH',
-  ]) {
-    if (Object.hasOwn(env, key)) throw Error('Use the service unit for runtime defaults')
-  }
-  const db = URL.parse(env.DATABASE_URI)
-  if (
-    !db ||
-    !['postgresql:', 'postgres:'].includes(db.protocol) ||
-    !db.hostname ||
-    db.pathname.length < 2 ||
-    db.searchParams.has('host') ||
-    db.hash
-  )
-    throw Error('Invalid DB settings')
-  if (
-    env.PAYLOAD_SECRET.length < 32 ||
-    env.DEPLOY_TARGET !== where.target ||
-    env.MEDIA_DIR !== where.root + '/shared/media'
-  )
-    throw Error('Wrong target or incomplete release configuration')
-  const origins =
-    where.target === 'qa'
-      ? ['http://127.0.0.1:3001', 'http://localhost:3001']
-      : endpoints.map((site) => site.origin)
-  if (!origins.includes(env.SERVER_URL)) throw Error('Wrong release origin')
-  return env
-}
 
 export function localGet(port) {
   return (url, { signal }) =>
@@ -210,7 +147,7 @@ async function main() {
     throw Error('Invalid launch mode')
   if (process.cwd() !== join(where.root, 'releases', id))
     throw Error('Unexpected release directory')
-  const env = runtimeEnv(await readFile(where.envFile, 'utf8'), where)
+  const env = runtimeEnv(await readFile(await activeEnvironment(where.target), 'utf8'), where)
   const expected = JSON.parse(await readFile('.release/schema.json', 'utf8'))
   requireSchema(expected, await inspectSchema(env.DATABASE_URI))
   await activate(where.root, id, {

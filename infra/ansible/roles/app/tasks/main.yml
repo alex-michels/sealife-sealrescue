@@ -1,6 +1,14 @@
 # App layout, env-file scaffold, and the systemd unit. The service is enabled but not started
 # here — it starts on the first CI deploy (which puts code into /opt/sealife/current).
 ---
+- name: Keep SSH identities separate
+  ansible.builtin.assert:
+    that:
+      - (deploy_authorized_keys | map('split') | map(attribute=1) | list | intersect(qa_deploy_authorized_keys | map('split') | map(attribute=1) | list)) | length == 0
+
+- name: Prepare the unprivileged production user
+  ansible.builtin.include_tasks: identity.yml
+
 - name: App directories
   ansible.builtin.file:
     path: "{{ item }}"
@@ -22,8 +30,7 @@
     group: "{{ app_user }}"
     mode: "0750"
 
-# Created ONCE with placeholders, then never overwritten (force: false). Fill the real
-# DATABASE_URI / PAYLOAD_SECRET on the box, or pass them via --extra-vars / ansible-vault.
+# Optional legacy scaffold only. The restricted profile uses a separate root-owned directory.
 - name: Environment file (create once, never clobber real secrets)
   ansible.builtin.template:
     src: env.j2
@@ -32,6 +39,9 @@
     group: "{{ app_user }}"
     mode: "0640"
     force: false
+    # Diff and task output must never include a pre-existing runtime file.
+  no_log: true
+  diff: false
 
 # Reuses the repo's canonical unit (deploy/sealife.service).
 - name: Install systemd unit
@@ -39,12 +49,15 @@
     src: "{{ playbook_dir }}/../../deploy/sealife.service"
     dest: /etc/systemd/system/sealife.service
     mode: "0644"
+  register: sealife_unit
   notify: reload systemd
 
 - name: Enable sealife service (starts on first deploy)
   ansible.builtin.systemd:
     name: sealife
     enabled: true
+  # The unit is still absent on first-install dry runs. A real provision always enables it.
+  when: not ansible_check_mode or not sealife_unit.changed
 
 - name: Set up private QA when explicitly requested
   ansible.builtin.include_tasks: qa.yml

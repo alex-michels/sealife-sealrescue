@@ -1,14 +1,8 @@
 name: Shutdown alpha (VPS)
 
-# Гасит публичную поверхность VPS: останавливает и выключает systemd-сервисы `sealife`
-# (приложение) и `caddy` (reverse proxy) через infra/ansible/shutdown.yml. Так была выведена
-# из эксплуатации публичная альфа игры; тот же выключатель годится для будущих QA/stage.
-# Бокс, Node, каталоги и /etc/sealife/.env остаются — поднять обратно = Configure → Deploy
-# (раннбук в docs/DEPLOYMENT.md §5). Идемпотентно.
-#
-# Защита от случайного клика: в поле confirm надо вписать ровно `shutdown-alpha`.
-#
-# Secrets: SSH_HOST, SSH_USER, SSH_KEY (как у configure.yml; БД не нужна).
+# Manual infrastructure changes on main only, using a separate administrative identity.
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
@@ -19,15 +13,19 @@ on:
         required: true
 
 concurrency:
-  group: configure-vps # общая группа с Configure — не гоняться с ним за один бокс
+  group: deploy-main
   cancel-in-progress: false
 
 jobs:
   shutdown:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'shutdown-alpha'
     runs-on: ubuntu-latest
-    if: inputs.confirm == 'shutdown-alpha'
+    environment: infrastructure
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
@@ -39,18 +37,11 @@ jobs:
           python -m pip install ansible==15.1.0
           ansible-galaxy collection install -r infra/ansible/requirements.yml
 
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/sealife_deploy
-          chmod 600 ~/.ssh/sealife_deploy
-          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
-
-      - name: Run shutdown playbook
-        working-directory: infra/ansible
-        run: |
-          printf '[sealife]\n%s ansible_user=%s\n' \
-            "${{ secrets.SSH_HOST }}" "${{ secrets.SSH_USER }}" > /tmp/ci-inventory.ini
-          ansible-playbook shutdown.yml \
-            -i /tmp/ci-inventory.ini \
-            --private-key ~/.ssh/sealife_deploy
+      - name: Run the selected administrator playbook
+        env:
+          OPS_HOST: ${{ secrets.OPS_SSH_HOST }}
+          OPS_USER: ${{ secrets.OPS_SSH_USER }}
+          OPS_KEY: ${{ secrets.OPS_SSH_KEY }}
+          OPS_KNOWN_HOSTS: ${{ secrets.OPS_KNOWN_HOSTS }}
+          OPS_ENV: ${{ vars.OPS_ENV }}
+        run: bash scripts/run-infrastructure.sh shutdown

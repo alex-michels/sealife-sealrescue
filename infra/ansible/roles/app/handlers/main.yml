@@ -2,3 +2,4 @@
 - name: reload systemd
   ansible.builtin.systemd:
     daemon_reload: true
+  when: not ansible_check_mode

@@ -1,0 +1,10 @@
+[Unit]
+Requires=sealife-credentials@{{ release_service }}.service
+After=sealife-credentials@{{ release_service }}.service
+
+[Service]
+EnvironmentFile=
+ExecStart=
+ExecStart=/usr/bin/node --env-file=/run/sealife-credentials-{{ release_service }}/runtime.env server.js
+InaccessiblePaths=-/etc/{{ release_service }}/private -/etc/{{ release_service }}/.env
+LimitCORE=0

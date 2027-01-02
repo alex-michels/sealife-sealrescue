@@ -1,19 +1,18 @@
 name: Seed database
 
-# Manually seed the database pointed to by the DATABASE_URI secret. Use this to bootstrap a fresh
-# DB (new Neon branch, prod, etc.) with the MUST-HAVE baseline records. Idempotent.
-#
-# Uses secrets: DATABASE_URI (the target DB), PAYLOAD_SECRET.
+# Only a separate, disposable QA database. Never configure a production connection here.
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
     inputs:
       seed:
-        description: Which seed to run against DATABASE_URI
+        description: Which seed to run against QA_DATABASE_URI
         type: choice
         default: baseline
         options:
-          - baseline   # must-have records only (games) — safe for prod
+          - baseline   # must-have records only (games) — requires review
           - glossary   # i18n glossary
           - m1         # baseline + demo content (articles/species/memes) — dev/alpha only
       confirm:
@@ -27,7 +26,10 @@ concurrency:
 
 jobs:
   seed:
+    if: github.ref == 'refs/heads/main'
+    environment: qa-data
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # CR-03: до этого шага сид был тремя кликами в UI против единственного репозиторного
       # DATABASE_URI, без environment-гейта и без подтверждения — то есть ничто не отличало
@@ -39,6 +41,8 @@ jobs:
           exit 1
 
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -46,11 +50,16 @@ jobs:
           check-latest: true
           cache: npm
 
+      - name: Confirm the dedicated QA data environment
+        env:
+          DATA_TARGET: ${{ vars.DATA_TARGET }}
+        run: test "$DATA_TARGET" = qa-data
+
       - run: npm ci
 
       - name: Seed (${{ inputs.seed }})
         run: npm run "seed:$SEED"
         env:
           SEED: ${{ inputs.seed }}
-          DATABASE_URI: ${{ secrets.DATABASE_URI }}
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          DATABASE_URI: ${{ secrets.QA_DATABASE_URI }}
+          PAYLOAD_SECRET: ${{ secrets.QA_PAYLOAD_SECRET }}

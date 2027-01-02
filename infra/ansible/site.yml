@@ -1,10 +1,39 @@
-# Convergent day-2 configuration of the app server. Idempotent — safe to re-run on a LIVE box.
-# Adding Postgres later = add a `postgres` role here and re-run; no reinstall. See docs/INFRA.md.
 ---
-- name: Configure sealife/sealrescue app server
+- name: Configure sealife and sealrescue
   hosts: sealife
+  become: true
+  pre_tasks:
+    - name: Review the existing deployment identity before provisioning
+      tags: always
+      block:
+        - name: Verify the administrative user
+          ansible.builtin.assert:
+            that:
+              - ansible_user | default('') not in ['', 'deploy', 'deploy-qa', 'deploy-sealife']
+              - app_user == 'deploy-sealife'
+              - app_dir == '/opt/sealife'
+              - env_file == '/etc/sealife/.env'
+
+        - name: Check ownership of the current application tree and existing .env
+          ansible.builtin.stat:
+            path: "{{ item }}"
+            get_checksum: false
+            get_mime: false
+          loop:
+            - "{{ app_dir }}"
+            - "{{ env_file }}"
+          register: deployment_paths
+
+        - name: Require a reviewed handoff before changing an existing installation
+          ansible.builtin.assert:
+            that:
+              - not item.stat.exists or (not item.stat.islnk and item.stat.gr_name | default('') == app_user)
+            fail_msg: "Check the dedicated release identity and group ownership in docs/secrets.md before continuing."
+          loop: "{{ deployment_paths.results }}"
+          loop_control:
+            label: "{{ item.item }}"
   roles:
-    - base   # hardening, firewall, deploy user, sshd
-    - node   # Node 24 (NodeSource), at /usr/bin/node for the systemd unit
-    - caddy  # reverse proxy + the committed Caddyfile
-    - app    # /opt/sealife, /etc/sealife/.env scaffold, systemd unit
+    - { role: base, tags: [base] }
+    - { role: node, tags: [node] }
+    - { role: caddy, tags: [caddy] }
+    - { role: app, tags: [app] }

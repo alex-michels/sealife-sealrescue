@@ -10,11 +10,13 @@
     group: deploy-qa
     groups: ""
     shell: /bin/bash
+    home: "/home/deploy-qa"
     create_home: true
 
 - name: Authorize reviewed staging keys
   ansible.posix.authorized_key:
     user: deploy-qa
+    path: "/home/deploy-qa/.ssh/authorized_keys"
     key: "{{ qa_deploy_authorized_keys | join('\n') }}"
     state: present
     exclusive: true
@@ -54,6 +56,8 @@
     group: deploy-qa
     mode: "0640"
     force: false
+  no_log: true
+  diff: false
 
 - name: Allow QA service restart and failed first release stop
   ansible.builtin.copy:
