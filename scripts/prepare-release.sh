@@ -5,7 +5,8 @@ set -euo pipefail
 dir="${1:?missing standalone directory}"
 test -f "$dir/server.js"
 test -f "$dir/.next/BUILD_ID"
-if find "$dir" -maxdepth 1 -name '.env*' -print -quit | grep -q .; then
+settings=$(find "$dir" -iname '.env*' -print -quit)
+if [[ -n "$settings" ]]; then
   echo 'Unexpected environment file in standalone output' >&2
   exit 1
 fi
