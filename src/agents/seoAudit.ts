@@ -39,7 +39,7 @@ function plan(groups: SeoGroup[], report: (row: SeoFinding) => void) {
 }
 
 // XML can only inform coverage. An unexpected URL in it must never become a request target.
-async function sitemapLocations(page: Page, xml: string) {
+export async function sitemapLocations(page: Page, xml: string) {
   if (/<!DOCTYPE/i.test(xml)) throw new AgentError('invalid_sitemap')
   return page.evaluate((source) => {
     const doc = new DOMParser().parseFromString(source, 'application/xml')
