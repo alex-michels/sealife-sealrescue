@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import { it, expect, vi } from 'vitest'
 import config from '@/payload.config'
 import { deliverySources } from '@/media/delivery'
+import { checkDelivery } from '@/media/deliveryProbe'
 
 const capture = vi.hoisted(() => new Map<string, Buffer>())
 vi.mock('@/media/variantStore', async (importOriginal) => {
@@ -65,6 +66,22 @@ it('M0-T04 · create, edit, replace and delete a real upload against an in-memor
       expect(meta.exif).toBeUndefined()
       expect(data.includes('must-not-leak')).toBe(false)
     }
+    // Feed the real upload outputs to the same probe used to validate both CDN aliases.
+    const request: typeof fetch = async (target) => {
+      const path = new URL(String(target)).pathname.slice(1)
+      const data = capture.get(path)
+      if (!data) throw Error('Missing fixture')
+      return new Response(new Uint8Array(data), {
+        headers: {
+          'content-type': 'image/' + path.split('.').at(-1),
+          'content-length': String(data.length),
+        },
+      })
+    }
+    if (!first.deliveryKey) throw Error('Expected generated key')
+    const checks = []
+    for await (const row of checkDelivery(first.deliveryKey, 400, request)) checks.push(row.status)
+    expect(checks).toEqual(Array(12).fill('OK'))
     const edit = await payload.update({
       collection: 'media',
       locale: 'ru',
