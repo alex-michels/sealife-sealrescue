@@ -36,10 +36,10 @@
   loop: "{{ deploy_authorized_keys }}"
   when: deploy_authorized_keys | length > 0
 
-- name: Narrow passwordless sudo for the CI restart only
+- name: Narrow passwordless sudo for restart and failed initial release cleanup
   ansible.builtin.copy:
     dest: /etc/sudoers.d/sealife
-    content: "{{ app_user }} ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife\n"
+    content: "{{ app_user }} ALL=(root) NOPASSWD: /usr/bin/systemctl restart sealife, /usr/bin/systemctl stop sealife\n"
     mode: "0440"
     validate: "visudo -cf %s"
 

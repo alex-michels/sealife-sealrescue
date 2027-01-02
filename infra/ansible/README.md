@@ -16,13 +16,13 @@ plug in — adding Postgres later is a new role + re-run, **never a reinstall**.
 | `base` | apt upgrade, base packages, `deploy` user + authorized keys, narrow CI sudo, ufw, fail2ban, unattended-upgrades, sshd hardening |
 | `node` | Node `{{ node_major }}` via NodeSource at `/usr/bin/node` |
 | `caddy` | install Caddy + deploy the canonical `deploy/Caddyfile` |
-| `app`  | `/opt/sealife` dirs, `/etc/sealife/.env` scaffold (created once), the `deploy/sealife.service` unit |
+| `app`  | Optional [private QA](../../docs/releases.md) via `qa_deploy_authorized_keys`. Production includes  `/opt/sealife` dirs, `/etc/sealife/.env` scaffold (created once), the `deploy/sealife.service` unit |
 
 ## Playbooks
 | Playbook | Does |
 |---|---|
 | `site.yml` | full day-2 convergence — all roles above |
-| `shutdown.yml` | stops + disables `sealife` and `caddy`, i.e. kills the public surface without touching the box. Used to decommission the public game alpha; also the kill-switch for a future QA/stage. Run it from the [`Shutdown alpha (VPS)`](../../.github/workflows/shutdown-alpha.yml) workflow. |
+| `shutdown.yml` | stops + disables `sealife` and `caddy`, i.e. kills the public surface without touching the box. Used to decommission the public game alpha; the separate private QA service remains unaffected. Run it from the [`Shutdown alpha (VPS)`](../../.github/workflows/shutdown-alpha.yml) workflow. |
 
 ## Variables worth knowing
 `group_vars/all.yml` → **`server_url`** is templated into `/etc/sealife/.env` as `SERVER_URL`, so it

@@ -1,42 +1,22 @@
 name: Deploy (main → VPS)
 
-# Single source of truth = main. Build a lean Next standalone artifact in CI → rsync it to the
-# VPS → repoint the `current` symlink → restart systemd. See docs/DEPLOYMENT.md.
-#
-# ── 2026-07-12: публичная альфа игры выведена из эксплуатации (сервисы на боксе остановлены,
-# см. shutdown-alpha.yml) — АВТО-деплой по push в main ВЫКЛЮЧЕН на время локальной разработки.
-# Workflow остаётся для будущего QA/prod (ручной запуск). Проект живёт только на sealife.info
-# и sealrescue.info (плюс их поддомены), поэтому цель финального health-check задаётся входом
-# `health_url` и при наличии второго домена `other_health_url`. Для push потребуются явные адреса окружения.
-#
-# Why build in CI: the box is 8 GB and `next build` runs with --max-old-space-size=8000; building
-# on-box next to Postgres risks OOM. CI builds; the box just runs `node server.js`.
-#
-# Required repo secrets:
-#   SSH_HOST        VPS IP / hostname
-#   SSH_USER        deploy user (non-root, sudo for `systemctl restart sealife`)
-#   SSH_KEY         private key (ed25519) whose public key is in deploy@VPS authorized_keys
-#   DATABASE_URI    Disposable QA database. Sync DB schema can drop data before the build.
-#                   Seed also writes to this database. Never point it at production.
-#   PAYLOAD_SECRET  any non-empty build-time value (real prod secret lives in /etc/sealife/.env)
-
+# Operator-only. Approval is separate for each GitHub Environment and commit.
 on:
-  # push:
-  #   branches: [main]
   workflow_dispatch:
     inputs:
-      health_url:
-        description: HTTPS-адрес первого сайта без пути (sealife.info / sealrescue.info или их поддомен)
-        type: string
+      target:
+        description: Private QA or the two public sites
+        type: choice
+        options: [qa, production]
+        default: qa
         required: true
-      other_health_url:
-        description: HTTPS-адрес второго сайта. Пустое поле проверит второй сайт через ?site= на первом хосте
-        type: string
-        required: false
       health_bootstrap:
-        description: Только для первого запуска до baseline. Разрешить 404 страниц игры с предупреждением
+        description: Private QA only, permit missing game pages before the baseline seed
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-main
@@ -44,146 +24,106 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgis/postgis@sha256:ff98c115b17f2291395442fc1f376e20591a3e64f3c10758624532c4f2e2d7a6
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sealife_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sealife_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URI: postgres://postgres:postgres@localhost:5432/sealife_test
+      PAYLOAD_SECRET: ci-only-build-not-a-runtime-secret
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_PLAUSIBLE_SRC: ''
+      SERVER_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v7
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           check-latest: true
           cache: npm
-
-      - name: Validate smoke targets before any database or server changes
+      - name: Validate deployment mode
         env:
-          HEALTH_URL: ${{ inputs.health_url }}
-          OTHER_HEALTH_URL: ${{ inputs.other_health_url }}
-        run: node scripts/deploy-smoke.mjs --validate
-
+          TARGET: ${{ inputs.target }}
+          BOOTSTRAP: ${{ inputs.health_bootstrap }}
+        run: |
+          case "$TARGET:$BOOTSTRAP" in
+            qa:true|qa:false|production:false) ;;
+            *) echo 'Unrecognized target or unsafe bootstrap' >&2; exit 1 ;;
+          esac
       - run: npm ci
-
-      # Persist Next's build cache across runs (silences the "No build cache found" notice).
-      - name: Cache Next.js build
-        uses: actions/cache@v6
-        with:
-          path: .next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
-
-      # Схема пока push-based (миграций нет): `next build` (NODE_ENV=production) push НЕ делает,
-      # а пререндер читает БД живьём — новая коллекция/global без этого шага валит сборку
-      # («relation … does not exist», инцидент PR #53). Идемпотентно; тот же скрипт, что в CI e2e.
-      # Заодно актуализирует схему БД окружения ДО рестарта рантайма (он смотрит в ту же ветку).
-      # `echo y |` авто-подтверждает data-loss prompt drizzle (интерактивный TTY-вопрос в CI иначе
-      # виснет; первый случай — удаление колонки `board` в SH-11). Осознанный трейдофф push-фазы:
-      # данные лидерборда в не-prod окружениях анонимны и прунятся; перед prod — миграции (Roadmap).
-      - name: Sync DB schema (drizzle push)
-        run: echo y | npx tsx scripts/push-dev-schema.mts
+      - name: Require operator details and completed legal templates before public release
+        if: inputs.target == 'production'
+        run: |
+          test -f scripts/legal-readiness.mts || { echo 'EU-07 is required for public launch.' >&2; exit 1; }
+          npx --no-install tsx scripts/legal-readiness.mts
+      - name: Prepare disposable schema and export an empty database baseline for manual review
         env:
-          DATABASE_URI: ${{ secrets.DATABASE_URI }}
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-
-      - name: Build (Next standalone)
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          npx --no-install tsx scripts/push-dev-schema.mts
+          bash scripts/rehearse-schema.sh
+      - name: Build Next standalone
         run: npm run build
-        env:
-          DATABASE_URI: ${{ secrets.DATABASE_URI }}
-          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-          NEXT_PUBLIC_PLAUSIBLE_SRC: ''
-          # No-tracking project: keep Next telemetry off in CI too.
-          NEXT_TELEMETRY_DISABLED: '1'
-
-      - name: Assemble artifact (standalone + static + public)
-        run: bash scripts/assemble-standalone.sh artifact
-
+      - name: Assemble, compare restored schema and package
+        run: |
+          bash scripts/assemble-standalone.sh "$RUNNER_TEMP/sea-release"
+          CHECK_RESTORE=1 bash scripts/prepare-release.sh "$RUNNER_TEMP/sea-release"
+          cd "$RUNNER_TEMP/sea-release"
+          tar -czf "$GITHUB_WORKSPACE/release.tgz" .
       - uses: actions/upload-artifact@v7
         with:
-          name: app
-          path: artifact
+          name: release
+          path: |
+            release.tgz
+            baseline.sql
           retention-days: 3
-          include-hidden-files: true
+          if-no-files-found: error
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: app
-          path: artifact
-
-      - name: Configure SSH
-        run: |
-          set -e
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
-
-      - name: Rsync release to VPS
-        run: |
-          set -e
-          REL="/opt/sealife/releases/${{ github.sha }}"
-          # CR-04: каталог загрузок живёт ВНЕ releases/ — этот шаг только гарантирует его наличие
-          # и никогда не трогает содержимое. Внутри релиза он лежать не может: rsync --delete ниже
-          # и очистка старых релизов удалили бы все загруженные картинки.
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
-            "mkdir -p $REL /opt/sealife/shared/media"
-          rsync -az --delete -e "ssh -i ~/.ssh/id_ed25519" artifact/ \
-            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:$REL/"
-
-      # CR-18: каталог загрузок должен лежать ВНЕ releases/. Проверяем ДО активации релиза:
-      # шаблон Ansible создаётся с force: false, поэтому на уже поднятом боксе правка шаблона
-      # ничего не меняет — реальную защиту даёт только эта проверка. Отказ здесь ничего не роняет:
-      # текущий релиз продолжает работать, деплой просто не активируется.
-      - name: Verify MEDIA_DIR before activating (uploads must survive the deploy)
-        run: |
-          set -e
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" bash -s <<'REMOTE'
-          set -eu
-          ENV_FILE=/etc/sealife/.env
-          line=$(grep -E '^MEDIA_DIR=' "$ENV_FILE" 2>/dev/null | tail -n1 || true)
-          val=$(printf '%s' "${line#MEDIA_DIR=}" | tr -d '"' | tr -d "'")
-          hint="Добавьте строку MEDIA_DIR=/opt/sealife/shared/media в $ENV_FILE и повторите деплой (docs/DEPLOYMENT.md §7a)."
-          if [ -z "$val" ]; then
-            echo "MEDIA_DIR не задан в $ENV_FILE — загрузки попадут в каталог релиза и исчезнут при следующем деплое."
-            echo "$hint"; exit 1
-          fi
-          case "$val" in
-            /*) ;;
-            *) echo "MEDIA_DIR должен быть абсолютным путём (сейчас: $val)."; echo "$hint"; exit 1 ;;
-          esac
-          case "$val" in
-            /opt/sealife/releases/*) echo "MEDIA_DIR ведёт внутрь releases/ ($val) — этот каталог удаляется деплоем."; echo "$hint"; exit 1 ;;
-          esac
-          echo "MEDIA_DIR ok: $val"
-          REMOTE
-
-      - name: Activate release + restart service
-        run: |
-          ssh -i ~/.ssh/id_ed25519 "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
-            "set -e; \
-             ln -sfn /opt/sealife/releases/${{ github.sha }} /opt/sealife/current; \
-             sudo systemctl restart sealife; \
-             ls -1dt /opt/sealife/releases/*/ | tail -n +6 | xargs -r rm -rf"
-
-  smoke:
-    needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 25
+    environment: ${{ inputs.target }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: ${{ runner.temp }}/incoming
+      - name: Verify the approved environment and send the release
+        env:
+          TARGET: ${{ inputs.target }}
+          BOOTSTRAP: ${{ inputs.health_bootstrap }}
+          APPROVED_ENV: ${{ vars.RELEASE_TARGET }}
+          APPROVED_SHA: ${{ vars.REVIEWED_RELEASE_SHA }}
+          HOST: ${{ secrets.RELEASE_SSH_HOST }}
+          KNOWN_HOSTS: ${{ secrets.RELEASE_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.RELEASE_SSH_KEY }}
+        run: bash scripts/send-release.sh
       - uses: actions/setup-node@v7
+        if: inputs.target == 'production'
         with:
           node-version-file: .nvmrc
           check-latest: true
-
-      - name: Check both sites and the game after restart
+      - name: Check both public sites externally
+        if: inputs.target == 'production'
         env:
-          HEALTH_URL: ${{ inputs.health_url }}
-          OTHER_HEALTH_URL: ${{ inputs.other_health_url }}
-          HEALTH_BOOTSTRAP: ${{ inputs.health_bootstrap }}
+          HEALTH_URL: https://sealife.info
+          OTHER_HEALTH_URL: https://sealrescue.info
         run: node scripts/deploy-smoke.mjs

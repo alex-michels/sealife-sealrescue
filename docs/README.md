@@ -76,7 +76,7 @@
 | [MFA для сотрудников](staff-mfa.md) | Второй фактор, ключи сотрудников, проверка сессий и восстановление доступа (M0-T15) |
 | [Резервная копия PostgreSQL](postgres-backup.md) | Ежедневный таймер, проверка восстановления и прав доступа (M0-T06) |
 | [media-delivery.md](media-delivery.md) | Обложки, варианты Sharp, зеркало Contabo и проверка CDN (M0-T04) |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Хостинг (Contabo VPS), CI-деплой из `main` (Next standalone → Caddy + systemd), окружения (Neon dev / self-hosted prod), публичный alpha игры. Инфра-конфиги — [`deploy/`](../deploy/) |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Хостинг (Contabo VPS), [Ручной выпуск из main](releases.md) (Next standalone → Caddy + systemd), окружения (Neon dev / self-hosted prod), частное QA, отключённая альфа игры. Инфра-конфиги — [`deploy/`](../deploy/) |
 | [Домены и прокси](domains.md) | Подготовка DNS, TLS, кэш и проверка Caddy (M0-T03) |
 | [INFRA.md](INFRA.md) | IaC-стратегия: day‑0 vs day‑2, слои (Terraform / cloud-init / Ansible / Actions / justfile), Postgres без reinstall, media на object storage, хостинг AI-агентов (OpenClaw), секреты, дорожная карта |
 | [sealife-masterplan-v1.md](sealife-masterplan-v1.md) | Исходное продуктовое видение (frozen v1) — «почему» продукта; при расхождении с остальными доками верить им |

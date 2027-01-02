@@ -10,3 +10,6 @@ cp -a .next/static/. "$dest/.next/static/"
 cp -a public/. "$dest/public/"
 test -f "$dest/server.js"
 test -f "$dest/.next/BUILD_ID"
+if [[ "${VERIFY_RELEASE:-}" == 1 ]]; then
+  CHECK_RESTORE=1 bash scripts/prepare-release.sh "$dest"
+fi

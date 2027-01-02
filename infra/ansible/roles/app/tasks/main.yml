@@ -7,10 +7,12 @@
     state: directory
     owner: "{{ app_user }}"
     group: "{{ app_user }}"
-    mode: "0755"
+    mode: "0750"
   loop:
     - "{{ app_dir }}"
     - "{{ app_dir }}/releases"
+    - "{{ app_dir }}/shared"
+    - "{{ app_dir }}/shared/media"
 
 - name: Secrets directory
   ansible.builtin.file:
@@ -43,3 +45,7 @@
   ansible.builtin.systemd:
     name: sealife
     enabled: true
+
+- name: Set up private QA when explicitly requested
+  ansible.builtin.include_tasks: qa.yml
+  when: (qa_deploy_authorized_keys | default([]) | length) > 0
