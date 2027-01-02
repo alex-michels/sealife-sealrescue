@@ -28,6 +28,29 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:locale(ru|en|de)/:path*', headers },
       { source: '/games/:path*', headers },
+      {
+        source: '/games/:game/index.html',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'self'",
+              "script-src 'self'",
+              "connect-src 'self'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob:",
+              "media-src 'self' data: blob:",
+              "worker-src 'self' blob:",
+              "font-src 'self' data:",
+              "form-action 'none'",
+              "frame-src 'none'",
+              "frame-ancestors 'self'",
+              "object-src 'none'",
+              "base-uri 'none'",
+            ].join('; '),
+          },
+        ],
+      },
       { source: '/api/leaderboard', headers },
     ]
   },

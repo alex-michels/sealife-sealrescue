@@ -1,18 +1,36 @@
-import type { CollectionConfig } from 'payload'
+import { ValidationError, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload'
+import type { Game } from '../payload-types'
 import { readPublishedOrStaff, canCreateContent, canUpdateContent, isEditor } from '../access/roles'
+import { reviewedFrame } from '../games/reviewedFrame'
 import { forceAgentDrafts } from '../hooks/contentHooks'
 
 /**
  * Мини-игры (sealife.info). Отдельная коллекция: у игры свой набор полей (встраиваемый
  * фрейм, «как играть», заставка), которых нет у статьи/квиза.
  *
- * Локализация: ru — исходная, en — перевод (как у Content/Species). slug НЕ локализуется
+ * Локализация: en — исходная, ru — перевод (как у Content/Species). slug НЕ локализуется
  * (canonical, общий для локалей). drafts + forceAgentDrafts = human-in-the-loop: агент может
  * предложить черновик, но не опубликовать и не удалить (CLAUDE.md §1).
  *
  * Сама игра (HTML/CSS/JS) лежит в /public/games/<...> и встраивается по `embed`-пути;
  * язык интерфейса игры передаётся фронтендом через ?lang=<locale>.
  */
+const validateFrame: CollectionBeforeChangeHook<Game> = ({ data, originalDoc }) => {
+  const embed = data.embed === undefined ? originalDoc?.embed : data.embed
+  const slug = data.slug ?? originalDoc?.slug
+  if (embed && (!slug || !reviewedFrame(slug, embed))) {
+    throw new ValidationError({
+      errors: [
+        {
+          path: 'embed',
+          message: 'Use the reviewed local game path for this slug or leave the field empty.',
+        },
+      ],
+    })
+  }
+  return data
+}
+
 export const Games: CollectionConfig = {
   slug: 'games',
   admin: {
@@ -27,7 +45,7 @@ export const Games: CollectionConfig = {
     update: canUpdateContent,
     delete: isEditor, // агент удалять не может
   },
-  hooks: { beforeChange: [forceAgentDrafts] },
+  hooks: { beforeChange: [forceAgentDrafts, validateFrame] },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true },
     {
@@ -35,7 +53,9 @@ export const Games: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      admin: { description: 'Canonical slug — общий для локалей (/ru/games/slug, /en/games/slug).' },
+      admin: {
+        description: 'Canonical slug — общий для локалей (/ru/games/slug, /en/games/slug).',
+      },
     },
     { name: 'excerpt', type: 'textarea', localized: true },
     {
