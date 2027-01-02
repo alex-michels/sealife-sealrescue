@@ -27,11 +27,11 @@ function readCookie(name: string): string | null {
 
 /** Separate strictly necessary preference. No analytics choice grants reaction storage. */
 export function hasReactionConsent() {
-  return readCookie(REACTION_CONSENT_COOKIE) === `granted.v${CONSENT_VERSION}`
+  return readCookie(REACTION_CONSENT_COOKIE) === `granted.v${CONSENT_VERSION.reactions}`
 }
 
 export function writeReactionConsent(enabled: boolean): boolean {
-  const choice = (enabled ? 'granted.v' : 'denied.v') + CONSENT_VERSION
+  const choice = (enabled ? 'granted.v' : 'denied.v') + CONSENT_VERSION.reactions
   try {
     const secure = window.location.protocol === 'https:' ? '; Secure' : ''
     document.cookie = `${REACTION_CONSENT_COOKIE}=${choice}; Path=/; Max-Age=${REACTION_MAX_AGE}; SameSite=Lax${secure}`
@@ -47,7 +47,9 @@ export function getConsent(): ConsentValue | null {
   if (!raw) return null
   const [value, version, ...extra] = raw.split('.')
   if (extra.length) return null
-  if (version !== `v${CONSENT_VERSION}`) return null
+  // Respect an earlier refusal until its cookie expires. V1 grants cannot load analytics.
+  if (value === 'denied' && version === 'v1') return 'denied'
+  if (version !== `v${CONSENT_VERSION.analytics}`) return null
   return value === 'granted' || value === 'denied' ? value : null
 }
 
@@ -56,7 +58,7 @@ export function setConsent(value: ConsentValue): void {
   if (typeof document === 'undefined') return
   try {
     const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-    document.cookie = `${CONSENT_COOKIE}=${value}.v${CONSENT_VERSION}; path=/; max-age=${MAX_AGE}; samesite=lax${secure}`
+    document.cookie = `${CONSENT_COOKIE}=${value}.v${CONSENT_VERSION.analytics}; path=/; max-age=${MAX_AGE}; samesite=lax${secure}`
   } catch {
     // A blocked cookie cannot enable analytics or prevent opting out of other storage.
     return

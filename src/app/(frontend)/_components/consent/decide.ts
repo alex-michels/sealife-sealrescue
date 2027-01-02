@@ -36,7 +36,7 @@ export async function decide(
     method,
     site: root.dataset.site,
     language: root.lang === 'ru' ? 'ru' : 'en',
-    revision: CONSENT_VERSION,
+    revision: CONSENT_VERSION[purpose],
   }
 
   // Withdrawal and rejection work immediately, even offline or during an in-flight grant.

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { routeLocales, isRouteLocale, chromeLocale } from '@/i18n/config'
 import { siteIds, isSite, sites } from '@/site/config'
+import { analyticsSource } from '@/site/analytics'
 import { fontDisplay, fontBody, fontMono } from '@/app/(frontend)/fonts'
 import { SiteHeader } from '@/app/(frontend)/_components/SiteHeader'
 import { SiteFooter } from '@/app/(frontend)/_components/SiteFooter'
@@ -11,9 +12,6 @@ import { PreviewBanner } from '@/app/(frontend)/_components/PreviewBanner'
 import { Analytics } from '@/app/(frontend)/_components/consent/Analytics'
 import { ConsentBanner } from '@/app/(frontend)/_components/consent/ConsentBanner'
 import '@/app/(frontend)/globals.css'
-
-// Аналитика + баннер согласия включаются только если задан скрипт Plausible.
-const PLAUSIBLE_SRC = process.env.NEXT_PUBLIC_PLAUSIBLE_SRC
 
 // Список комбинаций сайт × локаль. Доступ к styleguide проверяется на каждом запросе.
 // routeLocales, а не locales: под /de живут только legal-страницы (немецкий Impressum),
@@ -67,10 +65,10 @@ export default async function SiteLocaleLayout({
         <SiteHeader site={sites[site].id} lang={locale} />
         <main>{children}</main>
         <SiteFooter lang={locale} />
-        {PLAUSIBLE_SRC && (
+        {analyticsSource && (
           <>
             {/* Plausible грузится только после согласия (M0-T11/T12). */}
-            <Analytics domain={sites[site].domain} src={PLAUSIBLE_SRC} />
+            <Analytics domain={sites[site].domain} src={analyticsSource} />
             <ConsentBanner locale={chrome} />
           </>
         )}

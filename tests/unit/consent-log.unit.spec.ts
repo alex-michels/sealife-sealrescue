@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { PayloadRequest } from 'payload'
 import { ConsentEvents, consentEvent, expiryDay } from '@/collections/ConsentEvents'
 import { decide } from '@/app/(frontend)/_components/consent/decide'
+import { getConsent, hasReactionConsent } from '@/app/(frontend)/_components/consent/consent'
 
 const entry = {
   site: 'sealife',
@@ -9,7 +10,7 @@ const entry = {
   decision: 'granted',
   method: 'banner',
   language: 'en',
-  revision: 1,
+  revision: 2,
 }
 const create = vi.fn()
 const query = vi.fn()
@@ -57,6 +58,9 @@ it('EU-08 · rejects foreign hosts, oversize bodies, identifiers, old revisions 
     { url: '/' },
     { purpose: 'unknown' },
     { revision: 0 },
+    { revision: 1 },
+    { revision: 3 },
+    { purpose: 'reactions', method: 'settings', revision: 2 },
     { purpose: 'reactions' },
     { site: 'sealrescue', purpose: 'reactions', method: 'settings' },
     { method: 'reject_all' },
@@ -69,6 +73,40 @@ it('EU-08 · rejects foreign hosts, oversize bodies, identifiers, old revisions 
   expect((await post(entry, 'sealrescue.info')).status).toBe(403)
   expect((await post('x'.repeat(300))).status).toBe(413)
   expect(create).not.toHaveBeenCalled()
+})
+
+it('M0-T13 · analytics grants require v2 while v1 refusals and reaction choices still apply', () => {
+  for (const [cookie, value] of [
+    ['granted.v1', null],
+    ['granted.v2', 'granted'],
+    ['denied.v1', 'denied'],
+    ['denied.v2', 'denied'],
+    ['denied.v1.extra', null],
+    ['granted.v2.extra', null],
+    ['granted.v3', null],
+    ['%ZZ', null],
+  ] as const) {
+    vi.stubGlobal('document', {
+      cookie: 'sl-consent=' + cookie + '; sl-reaction-consent=granted.v1',
+    })
+    expect(getConsent()).toBe(value)
+    expect(hasReactionConsent()).toBe(true)
+  }
+})
+
+it('M0-T13 · reactions retain their separate revision on the client and server', async () => {
+  const reaction = { ...entry, method: 'reaction', purpose: 'reactions', revision: 1 }
+  expect((await post(reaction)).status).toBe(204)
+  const send = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+  vi.stubGlobal('fetch', send)
+  vi.stubGlobal('document', {
+    documentElement: { dataset: { site: 'sealife' }, lang: 'en' },
+    cookie: '',
+  })
+  await decide('reactions', 'granted', 'reaction', () => {
+    document.cookie = 'sl-reaction-consent=granted.v1'
+  })
+  expect(JSON.parse(send.mock.calls[0][1].body)).toEqual(reaction)
 })
 
 it('EU-08 · handles database failures, withdrawal and per-minute limits', async () => {

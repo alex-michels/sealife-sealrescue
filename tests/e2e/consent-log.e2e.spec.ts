@@ -25,7 +25,7 @@ test('EU-08 · record only explicit choices, no credentials or referrer, on eith
   expect(response.status()).toBe(204)
   const sent = response.request()
   expect(sent.postDataJSON()).toEqual({
-    revision: 1,
+    revision: 2,
     site: 'sealrescue',
     language: 'ru',
     decision: 'granted',
@@ -59,7 +59,7 @@ test('EU-08 · missing audit acknowledgement cannot start tracking or block reje
   await banner.getByRole('button', { name: 'Decline' }).click()
   await expect(banner).toBeHidden()
   expect((await page.context().cookies(base)).find((c) => c.name === 'sl-consent')?.value).toBe(
-    'denied.v1',
+    'denied.v2',
   )
   await page.goto(base + '/en/cookies')
   const memory = page.getByRole('checkbox', { name: /Remember my reactions/ })

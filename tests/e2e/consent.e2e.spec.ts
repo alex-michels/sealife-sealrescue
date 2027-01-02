@@ -86,7 +86,7 @@ test.describe('Consent / TDDDG', () => {
     await banner.getByRole('button', { name: 'Decline' }).click()
     await expect(banner).toBeHidden()
 
-    expect(await consentCookie(page)).toBe('denied.v1')
+    expect(await consentCookie(page)).toBe('denied.v2')
     // Выбор НЕ дублируется в localStorage (инвариант №4 / COMPLIANCE §3).
     expect(await localStorageKeys(page)).toEqual([])
 
@@ -107,7 +107,7 @@ test.describe('Consent / TDDDG', () => {
 
     // Скрипт подгружается сразу, без перезагрузки (CONSENT_EVENT).
     await expect.poll(() => hits.length).toBeGreaterThan(0)
-    expect(await consentCookie(page)).toBe('granted.v1')
+    expect(await consentCookie(page)).toBe('granted.v2')
     expect(await localStorageKeys(page)).toEqual([])
 
     const before = hits.length
@@ -136,7 +136,7 @@ test.describe('Consent / TDDDG', () => {
     await page.getByRole('button', { name: 'Disable analytics' }).click()
     await page.waitForURL(`${BASE}/en/cookies`) // компонент перезагружает страницу
     await expect(page.getByText('analytics disabled')).toBeVisible()
-    expect(await consentCookie(page)).toBe('denied.v1')
+    expect(await consentCookie(page)).toBe('denied.v2')
     // После отзыва скрипт больше не запрашивается.
     await page.goto(`${BASE}/en`)
     expect(hits.length).toBe(loadedBefore)
@@ -152,6 +152,6 @@ test.describe('Consent / TDDDG', () => {
     await page.getByRole('button', { name: 'Enable analytics' }).click()
     await expect(page.getByText('analytics enabled')).toBeVisible()
     await expect.poll(() => hits.length).toBeGreaterThan(0)
-    expect(await consentCookie(page)).toBe('granted.v1')
+    expect(await consentCookie(page)).toBe('granted.v2')
   })
 })

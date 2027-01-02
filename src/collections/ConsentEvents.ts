@@ -13,10 +13,11 @@ const choice = z
     purpose: z.enum(['analytics', 'reactions']),
     decision: z.enum(['granted', 'denied', 'withdrawn']),
     method: z.enum(['banner', 'settings', 'reaction', 'reject_all']),
-    revision: z.literal(CONSENT_VERSION),
+    revision: z.int().positive(),
   })
   .refine(
     (row) =>
+      row.revision === CONSENT_VERSION[row.purpose] &&
       !(row.site !== 'sealife' && row.purpose === 'reactions') &&
       !(row.method === 'banner' && (row.purpose !== 'analytics' || row.decision === 'withdrawn')) &&
       !(row.method === 'reaction' && row.purpose !== 'reactions') &&

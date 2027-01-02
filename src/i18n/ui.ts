@@ -155,6 +155,9 @@ type UIKey =
   | 'cookiesNone'
   | 'cookiesEnable'
   | 'cookiesDisable'
+  | 'cookiesUnavailable'
+  | 'cookiesPreviousGrant'
+  | 'cookiesRejectAll'
 
 const dict: Record<Locale, Record<UIKey, string>> = {
   ru: {
@@ -281,24 +284,26 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     centersTitle: 'Центры реабилитации',
     consentTitle: 'Согласие на аналитику',
     consentText:
-      'Мы используем Plausible — приватную аналитику без cookies. Она не собирает персональные данные, не идентифицирует вас и не передаёт данные третьим лицам. Включить аналитику?',
+      'Разрешить аналитику Plausible без cookie для подсчёта посещений? При подсчёте используются адрес страницы, IP-адрес и сведения о браузере.',
     consentMore: 'Подробнее',
     consentAccept: 'Принять',
     consentDecline: 'Отклонить',
     footerCookies: 'Настройки cookie',
     cookiesTitle: 'Аналитика и cookie',
     cookiesIntro:
-      'Сайт использует Plausible Analytics — приватный аналитический сервис. Он не использует cookies, не собирает персональные данные и не идентифицирует посетителей. Данные о посещаемости обрабатываются в агрегированном виде и не передаются третьим лицам.',
+      'С вашего разрешения Plausible измеряет посещаемость сайта без аналитических cookie. Сервис получает адрес страницы и использует IP-адрес и сведения о браузере для подсчёта посетителей за день.',
     cookiesPlausible:
-      'Аналитика включается только с вашего явного согласия (opt-in): до согласия скрипт не загружается. Ваш выбор согласия хранится в строго необходимом cookie.',
-    cookiesWithdraw:
-      'Вы можете в любой момент изменить или отозвать своё решение ниже — это так же просто, как дать согласие.',
+      'Скрипт загружается только после согласия. Ваш выбор хранится в cookie sl-consent до 180 дней.',
+    cookiesWithdraw: 'Изменить решение или отозвать согласие можно ниже в любой момент.',
     cookiesStatusLabel: 'Текущий выбор:',
     cookiesGranted: 'аналитика включена',
     cookiesDenied: 'аналитика отключена',
     cookiesNone: 'не задан',
     cookiesEnable: 'Включить аналитику',
     cookiesDisable: 'Отключить аналитику',
+    cookiesUnavailable: 'На этом сайте аналитика отключена. Скрипт Plausible не загружается.',
+    cookiesPreviousGrant: 'Сохранено прежнее разрешение. Его можно отозвать ниже.',
+    cookiesRejectAll: 'Отклонить всё',
   },
   en: {
     ...niche.crossLinks.en,
@@ -426,24 +431,26 @@ const dict: Record<Locale, Record<UIKey, string>> = {
     centersTitle: 'Rehabilitation centers',
     consentTitle: 'Analytics consent',
     consentText:
-      'We use Plausible — privacy-friendly analytics without cookies. It collects no personal data, does not identify you, and shares nothing with third parties. Enable analytics?',
+      'Allow Plausible to count visits without analytics cookies? It uses the page address, your IP address and browser information.',
     consentMore: 'Learn more',
     consentAccept: 'Accept',
     consentDecline: 'Decline',
     footerCookies: 'Cookie settings',
     cookiesTitle: 'Analytics & cookies',
     cookiesIntro:
-      'This site uses Plausible Analytics — a privacy-friendly analytics service. It uses no cookies, collects no personal data, and does not identify visitors. Traffic data is processed in aggregate and never shared with third parties.',
+      'With your permission, Plausible measures traffic without analytics cookies. It receives the page address and uses your IP address and browser information to count visitors each day.',
     cookiesPlausible:
-      'Analytics is enabled only with your explicit consent (opt-in): the script is not loaded before you agree. Your consent choice is stored in a strictly necessary cookie.',
-    cookiesWithdraw:
-      'You can change or withdraw your decision at any time below — it is as easy as giving consent.',
+      'The script loads only after you agree. The sl-consent cookie stores your choice for up to 180 days.',
+    cookiesWithdraw: 'You can change your choice or withdraw consent below at any time.',
     cookiesStatusLabel: 'Current choice:',
     cookiesGranted: 'analytics enabled',
     cookiesDenied: 'analytics disabled',
     cookiesNone: 'not set',
     cookiesEnable: 'Enable analytics',
     cookiesDisable: 'Disable analytics',
+    cookiesUnavailable: 'Analytics is off on this site. The Plausible script does not load.',
+    cookiesPreviousGrant: 'Your previous permission is still saved. You can withdraw it below.',
+    cookiesRejectAll: 'Reject all',
   },
 }
 
