@@ -26,7 +26,7 @@ export function SiteHeader({ site, lang }: { site: SiteId; lang: RouteLocale }) 
   const chrome = chromeLocale(lang)
 
   return (
-    <header className="border-b border-border">
+    <header lang={chrome} className="border-b border-border">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-5">
         <Link
           href={`/${chrome}`}

@@ -137,7 +137,10 @@ test.describe('Legal shell', () => {
   ] as const) {
     test(`футер (${name}): все legal-ссылки на языке страницы`, async ({ page }) => {
       await page.goto(`${BASE}${path}`)
-      const nav = page.getByRole('contentinfo').getByRole('navigation', { name: 'Legal' })
+      const nav = page.getByRole('contentinfo').getByRole('navigation', {
+        name: locale === 'ru' ? 'Правовая информация' : 'Legal',
+        exact: true,
+      })
       for (const item of legalNav[locale]) {
         await expect(
           nav.getByRole('link', { name: item.label, exact: true }),

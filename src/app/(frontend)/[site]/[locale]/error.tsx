@@ -33,7 +33,7 @@ export default function LocaleError({
   const site: SiteId = siteAttr && isSite(siteAttr) ? siteAttr : defaultSite
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-16">
+    <div lang={locale} className="mx-auto max-w-3xl px-5 py-16">
       <ErrorBlock
         site={site}
         locale={locale}

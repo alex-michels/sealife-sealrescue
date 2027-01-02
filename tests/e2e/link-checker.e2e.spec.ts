@@ -141,7 +141,7 @@ test('QA-37 / QA-02: sitemap, hreflang, navigation and footer links on both site
               (el) => el.getAttribute('href') ?? '',
             ),
             menu: !!doc.querySelector('header nav:not([hidden]) a[href]'),
-            footer: !!doc.querySelector('footer nav[aria-label="Legal"] a[href]'),
+            footer: !!doc.querySelector('footer nav[aria-label] a[href$="/legal-notice"]'),
             alternate: !!doc.querySelector('link[rel~="alternate"][hreflang][href]'),
           }
         },

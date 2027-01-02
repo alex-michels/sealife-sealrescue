@@ -33,7 +33,7 @@ export default async function CookiesPage({
   const ui = chromeLocale(locale)
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10">
+    <div lang={ui} className="mx-auto max-w-3xl px-5 py-10">
       <h1 className="text-4xl">{t(ui, 'cookiesTitle')}</h1>
       <div className="article-body mt-6">
         <p>{t(ui, 'cookiesIntro')}</p>

@@ -22,6 +22,7 @@ export async function PreviewBanner({ locale }: { locale: RouteLocale }) {
   return (
     <div
       role="status"
+      lang={chromeLocale(locale)}
       className="flex flex-wrap items-center justify-center gap-3 bg-critical px-4 py-2 text-center font-mono text-xs text-white"
     >
       <span>{t.note}</span>

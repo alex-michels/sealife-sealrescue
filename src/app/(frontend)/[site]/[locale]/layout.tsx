@@ -2,6 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { routeLocales, isRouteLocale, chromeLocale } from '@/i18n/config'
+import { t } from '@/i18n/ui'
 import { siteIds, isSite, sites } from '@/site/config'
 import { fontDisplay, fontBody, fontMono } from '@/app/(frontend)/fonts'
 import { SiteHeader } from '@/app/(frontend)/_components/SiteHeader'
@@ -62,10 +63,15 @@ export default async function SiteLocaleLayout({
   return (
     <html lang={locale} data-site={sites[site].id} className={fontVars}>
       <body>
+        <a href="#main-content" lang={chrome} className="skip-link">
+          {t(chrome, 'skipToMain')}
+        </a>
         {/* CR-08: виден только в draft-режиме, иначе не рендерится вовсе. */}
         <PreviewBanner locale={locale} />
         <SiteHeader site={sites[site].id} lang={locale} />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
         <SiteFooter lang={locale} />
         {PLAUSIBLE_SRC && (
           <>

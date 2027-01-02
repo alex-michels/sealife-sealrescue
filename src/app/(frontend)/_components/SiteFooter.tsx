@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import type { RouteLocale } from '@/i18n/config'
+import { chromeLocale, type RouteLocale } from '@/i18n/config'
+import { t } from '@/i18n/ui'
 import { legalNav, legalHref } from '@/site/legal'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
@@ -11,13 +12,18 @@ import { LanguageSwitcher } from './LanguageSwitcher'
  * подписи, на legal-only локали de — «Impressum»/«Datenschutz». Свитчер (RU/EN) виден везде.
  */
 export function SiteFooter({ lang }: { lang: RouteLocale }) {
+  const chrome = chromeLocale(lang)
   return (
-    <footer className="mt-16 border-t border-border">
+    <footer lang={chrome} className="mt-16 border-t border-border">
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8">
-        <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <nav
+          aria-label={t(chrome, 'legalNavigation')}
+          className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
+        >
           {legalNav[lang].map((item) => (
             <Link
               key={item.slug}
+              lang={lang}
               href={legalHref(lang, item.slug)}
               className="inline-flex min-h-6 items-center text-muted hover:text-link"
             >
