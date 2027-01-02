@@ -1,12 +1,14 @@
 // M0-T03 · fixed production names only. Run after operator approval and DNS propagation.
 import { resolve4, resolve6 } from 'node:dns/promises'
+import { request as httpRequest } from 'node:http'
+import { request as httpsRequest } from 'node:https'
 import { isIP } from 'node:net'
 import { connect } from 'node:tls'
 import { pathToFileURL } from 'node:url'
 
 const hosts = ['sealife.info', 'sealrescue.info']
 function address(ip) {
-  return isIP(ip) === 6 ? new URL('http://[' + ip + ']/').hostname : ip
+  return isIP(ip) === 6 ? new URL('http://[' + ip + ']/').hostname.slice(1, -1) : ip
 }
 async function resolve(name, lookup) {
   try {
@@ -16,10 +18,17 @@ async function resolve(name, lookup) {
     throw error
   }
 }
-async function expires(host) {
+// Use exactly the address checked in DNS. Preserve the hostname in HTTP and TLS.
+// A second implicit lookup can choose another family and mask a broken listener.
+async function expires(host, ip) {
   return new Promise((ok, fail) => {
-    const socket = connect({ host, port: 443, servername: host, rejectUnauthorized: true })
-    socket.setTimeout(8000, () => socket.destroy(Error('TLS timeout')))
+    const socket = connect({
+      host: ip,
+      port: 443,
+      servername: host,
+      rejectUnauthorized: true,
+      signal: AbortSignal.timeout(8000),
+    })
     socket.once('error', fail)
     socket.once('secureConnect', () => {
       const until = Date.parse(socket.getPeerCertificate().valid_to)
@@ -29,14 +38,66 @@ async function expires(host) {
   })
 }
 
-async function probe(url) {
-  const response = await fetch(url, {
-    method: 'HEAD',
-    redirect: 'manual',
-    signal: AbortSignal.timeout(10000),
-    cache: 'no-store',
+async function probe(url, ip) {
+  const { protocol, hostname, pathname } = new URL(url)
+  const request = protocol === 'https:' ? httpsRequest : httpRequest
+  return new Promise((ok, fail) => {
+    const req = request(
+      {
+        hostname: ip,
+        method: 'HEAD',
+        path: pathname,
+        headers: { Host: hostname, 'Cache-Control': 'no-cache' },
+        servername: hostname,
+        rejectUnauthorized: true,
+        agent: false,
+        signal: AbortSignal.timeout(10000),
+      },
+      (response) => {
+        const headers = new Headers()
+        for (const name of ['location', 'cache-control', 'x-content-type-options']) {
+          for (const value of response.headersDistinct[name] ?? []) headers.append(name, value)
+        }
+        response.resume()
+        ok({ status: response.statusCode, headers })
+      },
+    )
+    req.once('error', fail)
+    req.end()
   })
-  return response
+}
+
+async function inspectAddress(root, host, ip, certificate, head, now) {
+  const endpoint = host + ' IPv' + isIP(ip)
+  const days = Math.floor(((await certificate(host, ip)) - now) / 86400000)
+  if (!Number.isFinite(days) || days < 14)
+    throw Error(endpoint + ' certificate lifetime below 14 days')
+  const path = '/en/terms'
+  const http = await head('http://' + host + path, ip)
+  if (
+    ![301, 308].includes(http.status) ||
+    http.headers.get('location') !== 'https://' + host + path
+  )
+    throw Error(endpoint + ' HTTP redirect')
+  const response = await head('https://' + host + path, ip)
+  if (host !== root) {
+    if (response.status !== 308 || response.headers.get('location') !== 'https://' + root + path)
+      throw Error(endpoint + ' canonical redirect')
+  } else {
+    const directives = (response.headers.get('cache-control') ?? '')
+      .toLowerCase()
+      .split(',')
+      .map((d) => d.trim())
+    if (
+      response.status !== 200 ||
+      !directives.includes('no-store') ||
+      !directives.includes('private') ||
+      directives.includes('public') ||
+      response.headers.get('x-content-type-options') !== 'nosniff'
+    )
+      throw Error(endpoint + ' dynamic page policy')
+  }
+  return days
 }
 
 /** Direct-to-origin profile. Every IPv4 and IPv6 answer must belong to this VPS. */
@@ -61,30 +122,9 @@ export async function inspectDomains(
       const answers = new Set([...a, ...aaaa].map(address))
       if (answers.size !== expected.length || expected.some((ip) => !answers.has(ip)))
         throw Error(host + ' DNS mismatch')
-      const until = await certificate(host)
-      const days = Math.floor((until - now) / 86400000)
-      if (!Number.isFinite(days) || days < 14)
-        throw Error(host + ' certificate lifetime below 14 days')
-      const path = '/en/terms'
-      const http = await head('http://' + host + path)
-      if (
-        ![301, 308].includes(http.status) ||
-        http.headers.get('location') !== 'https://' + host + path
-      )
-        throw Error(host + ' HTTP redirect')
-      const response = await head('https://' + host + path)
-      if (host !== root) {
-        if (
-          response.status !== 308 ||
-          response.headers.get('location') !== 'https://' + root + path
-        )
-          throw Error(host + ' canonical redirect')
-      } else if (
-        response.status !== 200 ||
-        !/\bno-store\b/i.test(response.headers.get('cache-control') ?? '') ||
-        response.headers.get('x-content-type-options') !== 'nosniff'
-      ) {
-        throw Error(host + ' dynamic page policy')
+      let days = Infinity
+      for (const ip of expected) {
+        days = Math.min(days, await inspectAddress(root, host, ip, certificate, head, now))
       }
       report.push({ host, days })
     }

@@ -53,3 +53,100 @@ test('M0-T03 · unexpected AAAA, expiry, untrusted redirects and cacheable HTML 
   for (const input of [{}, { DOMAIN_IPV4: 'name.test' }, { DOMAIN_IPV6: '127.0.0.1' }])
     await assert.rejects(inspectDomains(input, preview))
 })
+
+test('M0-T03 · exercise both families for every host and report the earlier expiry', async () => {
+  const calls = []
+  const report = await inspectDomains(settings, {
+    ...preview,
+    certificate: async (host, ip) => {
+      calls.push([host, ip])
+      return (ip === '2001:db8::1' ? 14 : 40) * 86400000
+    },
+    head: async (url, ip) => {
+      calls.push([url, ip])
+      return preview.head(url)
+    },
+  })
+  assert.equal(report.length, 4)
+  assert.deepEqual(
+    calls,
+    report.flatMap(({ host }) =>
+      ['192.0.2.1', '2001:db8::1'].flatMap((ip) => [
+        [host, ip],
+        ['http://' + host + '/en/terms', ip],
+        ['https://' + host + '/en/terms', ip],
+      ]),
+    ),
+  )
+  assert.ok(report.every(({ days }) => days === 14))
+  const onlyV6 = await inspectDomains(
+    { DOMAIN_IPV6: settings.DOMAIN_IPV6 },
+    {
+      ...preview,
+      v4: async () => [],
+      head: async (url, ip) => {
+        assert.equal(ip, '2001:db8::1')
+        return preview.head(url)
+      },
+    },
+  )
+  assert.equal(onlyV6.length, 4)
+})
+
+test('M0-T03 · a working IPv4 path cannot hide a bad IPv6 certificate, redirect or cache policy', async () => {
+  await assert.rejects(
+    inspectDomains(settings, {
+      ...preview,
+      certificate: async (host, ip) =>
+        ip === '2001:db8::1' ? 13 * 86400000 : preview.certificate(),
+    }),
+    /IPv6 certificate/,
+  )
+  for (const [target, bad, error] of [
+    [
+      'http://sealife.info/en/terms',
+      Response.redirect('https://other.test/', 308),
+      /IPv6 HTTP redirect/,
+    ],
+    [
+      'https://www.sealrescue.info/en/terms',
+      Response.redirect('https://sealife.info/en/terms', 308),
+      /IPv6 canonical redirect/,
+    ],
+    ...['private, x-no-store', 'public, no-store', 'private, no-store, public'].map((value) => [
+      'https://sealrescue.info/en/terms',
+      new Response(null, {
+        headers: { 'cache-control': value, 'x-content-type-options': 'nosniff' },
+      }),
+      /IPv6 dynamic page policy/,
+    ]),
+  ]) {
+    await assert.rejects(
+      inspectDomains(settings, {
+        ...preview,
+        head: async (url, ip) => (ip === '2001:db8::1' && url === target ? bad : preview.head(url)),
+      }),
+      error,
+    )
+  }
+})
+
+test('M0-T03 · verify the whole DNS answer before opening any socket for a name', async () => {
+  let opened = false
+  await assert.rejects(
+    inspectDomains(settings, {
+      ...preview,
+      v6: async () => ['2001:db8::1', '2001:db8::2'],
+      certificate: async () => {
+        opened = true
+        return preview.certificate()
+      },
+      head: async (url) => {
+        opened = true
+        return preview.head(url)
+      },
+    }),
+    /DNS mismatch/,
+  )
+  assert.equal(opened, false)
+})
