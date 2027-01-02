@@ -30,6 +30,7 @@
 | [Недельный рейтинг квизов](quiz-ranking.md) | Участие, удаление и проверка баллов (M1-T28) |
 | [data-model.md](data-model.md) | Все коллекции Payload: назначение, ключевые поля, связи, матрица доступа (RBAC) |
 | [api.md](api.md) | Endpoints (лидерборд), авто-REST/GraphQL Payload, какие маршруты публичны, route guards |
+| [Добровольная поддержка](support.md) | Способы поддержки медиа и ограничения перед запуском |
 | [Тюлень дня](daily-seal.md) | Выбор материалов, ответ и добровольная серия дней (M1-T24) |
 | [Журнал решений](consent-log.md) | Выбор посетителя, отказы, сроки и проверка журнала EU-08 |
 | [localization.md](localization.md) | Контентные локали `ru`/`en` + legal-only `de` (Impressum/Datenschutz), мультидомен, роутинг (`proxy.ts`), legal-роуты, hreflang/sitemap |
