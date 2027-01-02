@@ -140,6 +140,17 @@ export async function createPackDraft(req: PayloadRequest, doc: AgentProposal) {
     })
     return draft.id
   }
+  // These flags describe the bilingual text only. The contact fields remain unverified.
+  const description = (locale: 'en' | 'ru') => ({
+    description: rich([entry.description[locale]]),
+    provenance: {
+      aiAssisted: true,
+      aiTranslated: locale === 'ru',
+      aiChecked: true,
+      humanReviewed: false,
+    },
+    _status: 'draft' as const,
+  })
   const draft = await req.payload.create({
     ...common,
     collection: 'rescue-centers',
@@ -154,8 +165,7 @@ export async function createPackDraft(req: PayloadRequest, doc: AgentProposal) {
       website: entry.website,
       status: 'needs_check',
       sources,
-      description: rich([entry.description.en]),
-      _status: 'draft',
+      ...description('en'),
     },
   })
   await req.payload.update({
@@ -163,10 +173,7 @@ export async function createPackDraft(req: PayloadRequest, doc: AgentProposal) {
     collection: 'rescue-centers',
     id: draft.id,
     locale: 'ru',
-    data: {
-      description: rich([entry.description.ru]),
-      _status: 'draft',
-    },
+    data: description('ru'),
   })
   return draft.id
 }

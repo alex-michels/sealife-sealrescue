@@ -3,10 +3,30 @@ import { AgentCMSClient } from '@/agents/cmsClient'
 import { queuePack } from '@/agents/queuePack'
 import { entrySchema, packProposal, citations, readPack } from '@/agents/editorialPack'
 import type { AgentProposal } from '@/payload-types'
+import { phoneLink } from '@/rescue/directory'
 import centers from '../../docs/rescue-centers/candidates.json'
 import article from '../../docs/editorial/drafts/antarctic-fur-seal-family-calls.json'
 
 describe('Editorial review pack', () => {
+  it('keeps reporting numbers dialable without turning research into human verification', () => {
+    for (const center of centers) {
+      expect(center.status).toBe('needs_check')
+      if (center.phone) expect(phoneLink(center.phone), center.slug).toMatch(/^tel:\+?\d+$/)
+    }
+    expect(entrySchema.safeParse({ ...centers[0], phone: '0031 (0)88 27 47 780' }).success).toBe(
+      false,
+    )
+    expect(entrySchema.safeParse({ ...centers[0], phone: '144' }).success).toBe(false)
+    expect(entrySchema.safeParse({ ...centers[0], phone: undefined }).success).toBe(true)
+    const dial = (slug: string) => phoneLink(centers.find((entry) => entry.slug === slug)?.phone)
+    expect(dial('a-seal-stellendam')).toBe('tel:0031882747780')
+    expect(dial('zeehondencentrum-pieterburen')).toBe('tel:+31595526526')
+    expect(dial('the-marine-mammal-center')).toBe('tel:4152897325')
+    expect(centers.find((entry) => entry.slug === 'the-marine-mammal-center')?.confidence).toBe(
+      'medium',
+    )
+  })
+
   it('rejects missing evidence, unpublished fields, unsafe URLs and unmapped changes', () => {
     expect(
       entrySchema.safeParse({

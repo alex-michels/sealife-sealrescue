@@ -16,7 +16,7 @@
       "https://www.visitsealife.com/blankenberge/natuurbehoud/zeehondenopvangcentrum/",
       "https://www.visitsealife.com/blankenberge/policies/algemene-voorwaarden/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The seal rescue page identifies the Belgian coast and a dedicated seal line. The operator lists its address in the terms."
   },
@@ -35,11 +35,12 @@
     "sources": [
       "https://www.vammr.org/rescue/report-an-animal-in-distress/",
       "https://www.vammr.org/contact-us",
-      "https://www.vammr.org/rescue"
+      "https://www.vammr.org/rescue",
+      "https://www.pac.dfo-mpo.gc.ca/fm-gp/mammals-mammiferes/docs/distance-seals-phoques-eng.html"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "medium",
-    "rationale": "The society lists a 24-hour rescue line, specifies its use for seal pups and gives a Vancouver mailing location. Exact dispatch boundaries are unclear. No province-wide coverage or street address is assumed."
+    "rationale": "The society and Fisheries and Oceans Canada both list this line for seals. The society specifies 24-hour service and a Vancouver mailing location. The sources do not guarantee dispatch across the province."
   },
   {
     "name": "Seehundstation Friedrichskoog",
@@ -58,7 +59,7 @@
       "https://www.seehundstation-friedrichskoog.de/strandungsnetzwerk/",
       "https://www.seehundstation-friedrichskoog.de/anreise-parken/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The stranding network page gives the jurisdiction, reporting number and collection rules. The directions page identifies the station."
   },
@@ -79,7 +80,7 @@
       "https://seehundstation-norddeich.de/website/seehundstation/der-seehund/verhalten-bei-heulerfund/",
       "https://seehundstation-norddeich.de/website/seehundstation/seehundstation/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The station specifies its Wadden Sea remit. Its reporting instructions give the emergency number and distinguish the station address from Waloseum."
   },
@@ -99,7 +100,7 @@
       "https://bdmlr.org.uk/a-new-rescue-season-begins-in-cornwall",
       "https://bdmlr.org.uk/save-our-seals-help-build-a-new-seal-pup-hospital"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The 2026 season report documents care for a pup from St Ives Bay. The hospital page confirms the shared hotline and visitor restriction. The East Sussex office address is omitted."
   },
@@ -120,7 +121,7 @@
       "https://sealsanctuary.sealifetrust.org/en/how-to-help/what-to-do-if-you-come-across-a-seal-pup/",
       "https://sealsanctuary.sealifetrust.org/en/visiting-us/contact-us/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The pup advice page specifies the Cornwall remit and invites calls on this number. The contact page confirms the digits and shared office use. No 24-hour service is assumed."
   },
@@ -140,7 +141,7 @@
       "https://www.hillswickwildlifesanctuary.org/advice/",
       "https://www.hillswickwildlifesanctuary.org/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The sanctuary states its Shetland role and the limits of its marine mammal service. The advice page identifies the landline as an emergency contact."
   },
@@ -161,7 +162,7 @@
       "https://www.sealrescueireland.org/contact-us/",
       "https://www.sealrescueireland.org/rescue-network-volunteering/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The contact page separates live seal reports from visitor calls. The volunteer guidance describes the Republic of Ireland coverage and assessment process."
   },
@@ -171,16 +172,17 @@
     "country": "NL",
     "region": "Stellendam",
     "website": "https://www.aseal.nl/",
+    "phone": "0031 88 27 47 780",
     "address": "Haringvlietplein 3A, 3251 LD Stellendam",
     "description": {
-      "en": "The centre cares for weakened, sick and orphaned seals from Zeeland and South Holland. Its reporting page lists ways to contact a seal responder who can check the location and assess the need for help.",
-      "ru": "Центр принимает ослабленных, больных и осиротевших тюленей с побережья Зеландии и Южной Голландии. На сайте указано, как связаться со специалистами, которые уточнят место и оценят, нужна ли помощь."
+      "en": "A Seal cares for weak, sick and orphaned seals from Zeeland and South Holland. During opening hours, you can call the centre directly. A responder may call back to confirm the location.",
+      "ru": "A Seal выхаживает ослабленных, больных и осиротевших тюленей с побережья Зеландии и Южной Голландии. В часы работы можно позвонить прямо в центр. Специалист может перезвонить, чтобы уточнить место."
     },
     "status": "needs_check",
     "sources": ["https://www.aseal.nl/zeehond-gevonden/", "https://www.aseal.nl/"],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "medium",
-    "rationale": "The centre states its coastal remit and address. Its reporting page gives a short national service code and a direct number with an optional trunk prefix. Confirm a dialable format before adding a phone link."
+    "rationale": "The reporting page and home page link to tel:0031882747780. The optional (0) in the display text is absent from both dial links. The direct line is for opening hours only. Do not treat 144 as a direct number for this centre."
   },
   {
     "name": "Ecomare",
@@ -196,7 +198,7 @@
     },
     "status": "needs_check",
     "sources": ["https://www.ecomare.nl/bruinvis-zeehond-nood/", "https://www.ecomare.nl/contact/"],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "Both the emergency instructions for Texel and the contact page identify this number for animals in distress. The emergency instructions specify the daylight limit."
   },
@@ -206,20 +208,24 @@
     "country": "NL",
     "region": "Lauwersoog",
     "website": "https://www.zeehondencentrum.nl/",
+    "phone": "+31 595 526 526",
     "address": "Haven 6, 9976 VN Lauwersoog",
     "description": {
-      "en": "The seal centre now cares for seals in Lauwersoog. Reports are assessed before a responder is sent. The Dutch and English pages give different reporting numbers.",
-      "ru": "Сейчас центр выхаживает тюленей в посёлке Лауверсог. Перед выездом специалисты оценивают сообщение. На нидерландской и английской страницах указаны разные номера для обращений."
+      "en": "The seal centre in Lauwersoog takes reports of seals in distress. Staff assess the report before deciding whether a responder should visit the site.",
+      "ru": "В центре в Лауверсоге принимают сообщения о тюленях в беде. Специалисты оценивают ситуацию и решают, нужен ли выезд на место."
     },
     "status": "needs_check",
     "sources": [
       "https://www.zeehondencentrum.nl/help-mee/meld-een-zeehond/",
       "https://www.zeehondencentrum.nl/over-ons/contact/",
-      "https://www.zeehondencentrum.nl/en/activities-2/visitor-centre/"
+      "https://www.zeehondencentrum.nl/en/activities-2/visitor-centre/",
+      "https://www.zeehondencentrum.nl/en/how-to-help-2/report-a-seal-2/",
+      "https://www.zeehondencentrum.nl/en/how-to-help-2/report-a-seal-2/seal-encounter-2/",
+      "https://www.politie.nl/informatie/hoe-en-wanneer-bereik-ik-144.html"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "medium",
-    "rationale": "The current visitor address is in Lauwersoog. The Dutch and English reporting prompts list different numbers. Confirm the direct reporting route and service boundaries before adding a phone."
+    "rationale": "The Dutch reporting link is tel:+31595526526. The English reporting instructions and encounter guide agree. The English footer points to 144, a different service with limited hours according to the Dutch police. The visitor office has a separate line. Confirm hours and dispatch area before publication."
   },
   {
     "name": "Фонд друзей балтийской нерпы",
@@ -229,14 +235,18 @@
     "website": "https://www.balticseal.org/",
     "phone": "+7 (812) 699-23-99",
     "description": {
-      "en": "The foundation supports rehabilitation of ringed and grey seal pups from the Gulf of Finland and Lake Ladoga region. It asks anyone finding a seal on shore to report it by phone.",
-      "ru": "Фонд поддерживает реабилитацию детёнышей кольчатой нерпы и серого тюленя из района Финского залива и Ладожского озера. О встрече с тюленем на берегу фонд просит сообщить по телефону."
+      "en": "The foundation helps rehabilitate ringed seal pups from the Gulf of Finland and Lake Ladoga, as well as grey seal pups from the Baltic. It asks people who find a seal on shore to call its hotline.",
+      "ru": "Фонд помогает выхаживать детёнышей кольчатой нерпы из Финского залива и Ладожского озера, а также балтийского серого тюленя. Если вы встретили на берегу тюленя, фонд просит позвонить на горячую линию."
     },
     "status": "needs_check",
-    "sources": ["https://www.balticseal.org/", "https://www.balticseal.org/donation"],
-    "checkedAt": "2026-12-15",
+    "sources": [
+      "https://www.balticseal.org/",
+      "https://www.balticseal.org/donation",
+      "https://www.gov.spb.ru/gov/otrasl/ingen/news/316080/"
+    ],
+    "checkedAt": "2027-01-02",
     "confidence": "medium",
-    "rationale": "The foundation gives the local hotline in its beach guidance and the full number in its footer. Some centre history is dated and refers to different locations. Recheck operations and omit the registered address."
+    "rationale": "The foundation gives the local hotline in its beach guidance and the full number in its footer. A city report dated 18 May 2026 places rehabilitation in Repino. The foundation also mentions Solnechnoye. No public admission address or opening hours are inferred."
   },
   {
     "name": "Реабилитационный центр морских млекопитающих «Тюлень»",
@@ -256,9 +266,9 @@
       "https://largahelp.com/-memo",
       "https://largahelp.com/-contacts"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
-    "rationale": "The homepage labels three organisational hotline numbers. The first is also on the reporting guidance and contact pages. The guidance covers spotted seal pups in Primorye."
+    "rationale": "The guidance for spotted seal pups in Primorye and the contact page both list this number among the hospital contacts. The contact page also gives the Tavrichanka address."
   },
   {
     "name": "Alaska SeaLife Center",
@@ -276,7 +286,7 @@
       "https://www.alaskasealife.org/stranding_guidelines",
       "https://www.alaskasealife.org/news_item/211"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The hotline guidelines specify hours and voicemail handling. The 2026 Cordova pup case confirms the statewide remit and reporting line."
   },
@@ -298,7 +308,7 @@
       "https://www.fisheries.noaa.gov/report",
       "https://marinemammalcare.org/report-an-animal/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The 2026 field reports describe pup care and request calls or texts. NOAA lists Malibu only, and the neighbouring responder explicitly routes Malibu to this number."
   },
@@ -315,7 +325,7 @@
     },
     "status": "needs_check",
     "sources": ["https://www.cimwi.org/rescue", "https://www.fisheries.noaa.gov/report"],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The institute specifies both counties, species and rescue line. The NOAA California list independently matches the coverage and number."
   },
@@ -336,7 +346,7 @@
       "https://marinemammalcare.org/report-an-animal/",
       "https://www.fisheries.noaa.gov/report"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The centre distinguishes live reports, the Malibu exception and the physical location. NOAA provides the numeric form of the centre’s hotline."
   },
@@ -354,7 +364,7 @@
     },
     "status": "needs_check",
     "sources": ["https://mmsc.org/faqs", "https://mmsc.org/contact-us"],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The FAQ confirms statewide coverage, seal care, live call handling and restricted hospital access. The contact page gives the public centre address and phone."
   },
@@ -375,7 +385,7 @@
       "https://www.mmome.org/mission/",
       "https://www.mmome.org/contact-us/"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The mission page distinguishes the field team’s territory from the statewide reporting line. The stranding and contact pages confirm the number."
   },
@@ -392,7 +402,7 @@
     },
     "status": "needs_check",
     "sources": ["https://aqua.org/support/conservation/animal-rescue"],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The aquarium explicitly limits this reporting line to Maryland and describes the roles of the Ocean City and Baltimore facilities. No single drop-off address is implied."
   },
@@ -410,7 +420,7 @@
     },
     "status": "needs_check",
     "sources": ["https://nymarinerescue.org/what-we-do/", "https://nymarinerescue.org/contact/"],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The centre states its statewide scope, the 24-hour reporting number and the seal rehabilitation process. Its contact page identifies the Riverhead location."
   },
@@ -432,7 +442,7 @@
       "https://northcoastmmc.org/about/",
       "https://www.fisheries.noaa.gov/report"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The centre distinguishes its rescue line, office line, physical facility and mailing address. NOAA confirms the two counties and rescue number."
   },
@@ -454,7 +464,7 @@
       "https://www.pacificmmc.org/plan-your-visit",
       "https://www.fisheries.noaa.gov/report"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "high",
     "rationale": "The centre gives the coastline endpoints and hotline hours in its visitor FAQ. Its reporting number and NOAA’s entry for Orange County agree."
   },
@@ -464,6 +474,7 @@
     "country": "US",
     "region": "California",
     "website": "https://www.marinemammalcenter.org/",
+    "phone": "415-289-7325",
     "address": "2000 Bunker Road, Fort Cronkhite, Sausalito, CA 94965-2619",
     "description": {
       "en": "The centre responds to stranded marine mammals from Mendocino County to San Luis Obispo County and rehabilitates harbour seal pups. Its California reporting instructions are separate from those for Hawaiʻi.",
@@ -476,8 +487,8 @@
       "https://www.marinemammalcenter.org/contact/",
       "https://www.fisheries.noaa.gov/report"
     ],
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2027-01-02",
     "confidence": "medium",
-    "rationale": "The centre confirms its California remit and Sausalito location. Its own reporting line and the NOAA directory differ in the last four digits. Resolve the discrepancy before adding a number."
+    "rationale": "Both the centre’s contact page and its harbour seal pup guide explicitly give 415-289-7325 as the California response hotline. NOAA lists a different ending (7350). The proposed number follows the centre’s own instructions. Confirm it directly before publication and do not use it for Hawaiʻi."
   }
 ]

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { silhouetteCues } from '../content/quiz'
 import { topicSlugs } from '../content/topics'
 import type { AgentProposal } from '../payload-types'
+import { phoneLink } from '../rescue/directory'
 import manifest from './editorialManifest.json'
 
 const text = z.string().trim().min(1).max(5000)
@@ -57,7 +58,9 @@ const center = z.strictObject({
   country: z.string().regex(/^[A-Z]{2}$/),
   region: text,
   website: url,
-  phone: text.optional(),
+  phone: text
+    .refine((value) => phoneLink(value) !== null, 'Confirm the dial link or omit the phone')
+    .optional(),
   address: text.optional(),
   description: bilingual,
   status: z.literal('needs_check'),
