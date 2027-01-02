@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { chromeLocale, type Locale, type RouteLocale } from '@/i18n/config'
 import { sites, type SiteId } from '@/site/config'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { searchEnabled } from '@/search/client'
 import { SectionNav } from './SectionNav'
 import { SealMascot } from './ui/SealMascot'
 
@@ -36,7 +37,34 @@ export function SiteHeader({ site, lang }: { site: SiteId; lang: RouteLocale }) 
           <SealMascot size={32} className="shrink-0" />
           <span className="wordmark">{config.brand[chrome]}</span>
         </Link>
-        <LanguageSwitcher current={lang} />
+        {searchEnabled() ? (
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <Link
+              href={'/' + chrome + '/search'}
+              prefetch={false}
+              aria-label={chrome === 'ru' ? 'Поиск по сайту' : 'Search this site'}
+              className="inline-flex min-h-11 min-w-8 items-center justify-center gap-1 text-link hover:underline"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <span className="hidden sm:inline">{chrome === 'ru' ? 'Поиск' : 'Search'}</span>
+            </Link>
+            <LanguageSwitcher current={lang} />
+          </div>
+        ) : (
+          <LanguageSwitcher current={lang} />
+        )}
       </div>
       <SectionNav site={site} locale={chrome} />
     </header>
