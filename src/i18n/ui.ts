@@ -451,3 +451,10 @@ const dict: Record<Locale, Record<UIKey, string>> = {
 // в язык, на котором строки пишутся, иначе английскому читателю молча покажут русский текст.
 export const t = (locale: Locale, key: UIKey): string =>
   dict[locale]?.[key] ?? dict[defaultLocale][key]
+
+// The release review covers the notice in every analytics configuration, not unrelated UI.
+export function cookieNoticeText(locale: Locale) {
+  return Object.entries(dict[locale])
+    .filter(([key]) => key.startsWith('cookies') || key.startsWith('consent'))
+    .map(([, value]) => value)
+}

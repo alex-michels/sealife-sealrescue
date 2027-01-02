@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { routeLocales } from '@/i18n/config'
 import { legalDocs } from '@/site/legal'
-import { legalReadiness, type LegalSnapshot } from '@/site/legalReadiness'
+import { legalReadiness, legalSupplement, type LegalSnapshot } from '@/site/legalReadiness'
 
 function fixture(): LegalSnapshot {
   const docs = structuredClone(legalDocs)
@@ -58,4 +58,53 @@ it('EU-07 · rejects inconsistent operator contacts, and reviewed texts have a d
 it('EU-07 · published configuration cannot claim a revision while it still contains templates', () => {
   if (JSON.stringify(legalDocs).includes('[email@example.org]'))
     expect(legalReadiness().revision).toBeNull()
+})
+
+it('EU-07 · fingerprints the visible AI, consent, reaction and navigation texts', () => {
+  const snapshot = fixture()
+  const original = legalReadiness(snapshot).revision
+  expect(original).toMatch(/^[a-f0-9]{64}$/)
+  for (const locale of routeLocales) {
+    for (const section of ['ai', 'cookies', 'reactions', 'navigation'] as const) {
+      const copy = legalSupplement(locale)
+      expect(copy[section].length).toBeGreaterThan(1)
+      copy[section][1] += ' Updated'
+      const changed = legalReadiness({ ...snapshot, supplements: { [locale]: copy } })
+      expect(changed.problems).toEqual([])
+      expect(changed.revision).not.toBe(original)
+      copy[section][1] = ' '
+      expect(legalReadiness({ ...snapshot, supplements: { [locale]: copy } }).problems).toContain(
+        `${locale}.${section}.missing`,
+      )
+    }
+  }
+  expect(legalSupplement('de').cookies).toContain('Enable analytics')
+  expect(legalSupplement('de').navigation).toContain('Impressum')
+  expect(legalSupplement('de').ai).toContain('/en/legal-notice#ai-transparency')
+  expect(legalReadiness(snapshot).revision).toBe(original)
+})
+
+it('EU-07 · issues only problem codes for unreviewed supplemental material', () => {
+  const copy = legalSupplement('en')
+  copy.cookies[0] = 'Contact [private@example.org]'
+  copy.ai[1] = 'https://ec.europa.eu/consumers/odr'
+  const result = legalReadiness({ ...fixture(), supplements: { en: copy } })
+  expect(result.revision).toBeNull()
+  expect(result.problems).toEqual(['en.cookies.placeholder', 'en.ai.obsolete-link'])
+  expect(JSON.stringify(result)).not.toMatch(/private|@|https/)
+})
+
+it('EU-07 · checks the editorial address in its own section and the document date', () => {
+  const data = fixture()
+  const section = data.docs.legalNotice.en.sections[1]
+  section.paragraphs[1] = 'Verantwortlich i.S.d. § 18 Abs. 2 MStV: Test Editor'
+  data.docs.legalNotice.en.sections.push({ paragraphs: ['Unrelated section'] })
+  expect(legalReadiness(data).problems).toEqual(['en.editor.address'])
+  section.paragraphs.push('Test street 1, 10101 Test City')
+  expect(legalReadiness(data).problems).toEqual([])
+  section.paragraphs[1] += ', address as above.'
+  section.paragraphs.pop()
+  expect(legalReadiness(data).problems).toEqual([])
+  data.docs.privacy.de.updated = '2027-02-29'
+  expect(legalReadiness(data).problems).toEqual(['de.privacy.date'])
 })
