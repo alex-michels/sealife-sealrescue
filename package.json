@@ -36,6 +36,7 @@
     "test:seal-run": "cross-env SEAL_RUN_STATIC=1 playwright test --config=playwright.seal-run.config.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1200.0",
     "@langchain/core": "1.5.7",
     "@langchain/langgraph": "1.8.2",
     "@payloadcms/db-postgres": "3.97.0",
