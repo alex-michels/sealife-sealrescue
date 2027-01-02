@@ -1,4 +1,5 @@
-import { draftNote, type LegalDoc, type LegalLang } from '@/site/legal'
+import { AiTransparency } from './AiTransparency'
+import { legalDocs, draftNote, type LegalDoc, type LegalLang } from '@/site/legal'
 
 /** Единый рендер legal-страницы (Impressum/Privacy/Terms) — RU/EN/DE. */
 export function LegalArticle({ doc, lang }: { doc: LegalDoc; lang: LegalLang }) {
@@ -20,6 +21,7 @@ export function LegalArticle({ doc, lang }: { doc: LegalDoc; lang: LegalLang }) 
             ))}
           </section>
         ))}
+        {doc === legalDocs.legalNotice[lang] && <AiTransparency lang={lang} />}
         <p className="mt-8 font-mono text-xs text-muted">
           {lang === 'de' ? 'Stand' : lang === 'en' ? 'Last updated' : 'Обновлено'}: {doc.updated}
         </p>
