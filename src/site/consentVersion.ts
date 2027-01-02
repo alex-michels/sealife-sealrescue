@@ -1,2 +1,2 @@
-// EU-08. Increment with any change to the meaning or scope of a consent.
-export const CONSENT_VERSION = 1
+// Increase only the revision for the purpose whose notice or scope changed.
+export const CONSENT_VERSION = { analytics: 2, reactions: 1 } as const

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { chromeLocale, isRouteLocale, type RouteLocale } from '@/i18n/config'
 import { isSite, sites } from '@/site/config'
+import { analyticsSource } from '@/site/analytics'
 import { buildLegalAlternates } from '@/i18n/alternates'
 import { t } from '@/i18n/ui'
 import { CookieControls } from '@/app/(frontend)/_components/consent/CookieControls'
@@ -36,9 +37,13 @@ export default async function CookiesPage({
     <div className="mx-auto max-w-3xl px-5 py-10">
       <h1 className="text-4xl">{t(ui, 'cookiesTitle')}</h1>
       <div className="article-body mt-6">
-        <p>{t(ui, 'cookiesIntro')}</p>
-        <p>{t(ui, 'cookiesPlausible')}</p>
-        <p>{t(ui, 'cookiesWithdraw')}</p>
+        {analyticsSource && (
+          <>
+            <p>{t(ui, 'cookiesIntro')}</p>
+            <p>{t(ui, 'cookiesPlausible')}</p>
+            <p>{t(ui, 'cookiesWithdraw')}</p>
+          </>
+        )}
         <section lang={locale}>
           <h2>{consentLogNotice[locale].heading}</h2>
           {consentLogNotice[locale].paragraphs.map((p) => (
@@ -46,7 +51,7 @@ export default async function CookiesPage({
           ))}
         </section>
       </div>
-      <CookieControls lang={ui} site={site} />
+      <CookieControls lang={ui} site={site} analyticsAvailable={Boolean(analyticsSource)} />
     </div>
   )
 }
